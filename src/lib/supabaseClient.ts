@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   AppShowcaseDetail,
   AppShowcaseListItem,
@@ -14,15 +14,26 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
 
 export const isLiveSupabase = Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase: SupabaseClient | null = isLiveSupabase
-  ? createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    })
-  : null;
+let supabasePromise: Promise<SupabaseClient | null> | null = null;
+
+export async function getSupabaseClient(): Promise<SupabaseClient | null> {
+  if (!isLiveSupabase) return null;
+  if (!supabasePromise) {
+    supabasePromise = import('@supabase/supabase-js').then(({ createClient }) =>
+      createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        },
+        global: {
+          fetch: (...args) => globalThis.fetch(...args)
+        }
+      })
+    );
+  }
+  return supabasePromise;
+}
 
 const PAGE_SIZE = 12;
 
@@ -31,8 +42,9 @@ export async function fetchAppsPage(params: {
   category: string;
   search: string;
 }): Promise<{ items: AppShowcaseListItem[]; total: number }> {
-  if (supabase) {
-    let query = supabase
+  const client = await getSupabaseClient();
+  if (client) {
+    let query = client
       .from('apps_showcase')
       .select(
         'id, slug, title, summary, category, badge_type, app_url, thumbnail_url, is_featured',
@@ -57,7 +69,6 @@ export async function fetchAppsPage(params: {
     return { items: (data as AppShowcaseListItem[]) || [], total: count || 0 };
   }
 
-  // Fallback simulasi lokal (tanpa Supabase live)
   const q = params.search.trim().toLowerCase();
   const filtered = SEED_APPS.filter((item) => {
     const matchCat = params.category === 'Semua' || item.category === params.category;
@@ -73,8 +84,9 @@ export async function fetchAppsPage(params: {
 }
 
 export async function fetchAppDetail(slug: string): Promise<AppShowcaseDetail | null> {
-  if (supabase) {
-    const { data, error } = await supabase
+  const client = await getSupabaseClient();
+  if (client) {
+    const { data, error } = await client
       .from('apps_showcase')
       .select('*')
       .eq('slug', slug)
@@ -89,8 +101,9 @@ export async function fetchGuidesList(params: {
   guideType: 'all' | 'guide' | 'tip';
   search: string;
 }): Promise<GuideListItem[]> {
-  if (supabase) {
-    let query = supabase
+  const client = await getSupabaseClient();
+  if (client) {
+    let query = client
       .from('guides')
       .select('id, slug, title, excerpt, guide_type, category, access_level, reading_time_min')
       .eq('is_published', true)
@@ -122,8 +135,9 @@ export async function fetchGuideDetail(
   slug: string,
   hasActiveMembership: boolean
 ): Promise<GuideDetail | null> {
-  if (supabase) {
-    const { data, error } = await supabase
+  const client = await getSupabaseClient();
+  if (client) {
+    const { data, error } = await client
       .from('guides')
       .select('*')
       .eq('slug', slug)
@@ -141,8 +155,9 @@ export async function fetchGuideDetail(
 }
 
 export async function fetchWebinarsList(): Promise<WebinarListItem[]> {
-  if (supabase) {
-    const { data, error } = await supabase
+  const client = await getSupabaseClient();
+  if (client) {
+    const { data, error } = await client
       .from('webinars')
       .select('id, slug, title, summary, speaker_name, scheduled_at, duration_min, status, recording_url')
       .order('scheduled_at', { ascending: true });
@@ -153,8 +168,9 @@ export async function fetchWebinarsList(): Promise<WebinarListItem[]> {
 }
 
 export async function signInWithGoogle(): Promise<void> {
-  if (!supabase) return;
-  const { error } = await supabase.auth.signInWithOAuth({
+  const client = await getSupabaseClient();
+  if (!client) return;
+  const { error } = await client.auth.signInWithOAuth({
     provider: 'google',
     options: {
       redirectTo: window.location.origin
@@ -164,14 +180,16 @@ export async function signInWithGoogle(): Promise<void> {
 }
 
 export async function signOutUser(): Promise<void> {
-  if (!supabase) return;
-  const { error } = await supabase.auth.signOut();
+  const client = await getSupabaseClient();
+  if (!client) return;
+  const { error } = await client.auth.signOut();
   if (error) throw new Error(error.message);
 }
 
 export async function fetchCurrentMemberProfile(userId: string): Promise<MemberProfile | null> {
-  if (!supabase) return null;
-  const { data, error } = await supabase
+  const client = await getSupabaseClient();
+  if (!client) return null;
+  const { data, error } = await client
     .from('member_profiles')
     .select('id, email, full_name, role, membership_status, source_channel')
     .eq('id', userId)

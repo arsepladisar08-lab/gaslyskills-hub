@@ -6,10 +6,10 @@ import { ActiveTab, MemberProfile } from './types/hub';
 import { SEED_APPS, SEED_GUIDES, SEED_WEBINARS } from './data/seedData';
 import {
   fetchCurrentMemberProfile,
+  getSupabaseClient,
   isLiveSupabase,
   signInWithGoogle,
-  signOutUser,
-  supabase
+  signOutUser
 } from './lib/supabaseClient';
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -64,29 +64,38 @@ function HubContent() {
   }
 
   useEffect(() => {
-    if (!supabase) return;
-    void supabase.auth.getSession().then(async ({ data }) => {
-      const authUser = data.session?.user;
-      if (authUser) {
-        const profile = await fetchCurrentMemberProfile(authUser.id);
-        setUser(
-          profile || {
-            id: authUser.id,
-            email: authUser.email || '',
-            full_name: authUser.user_metadata?.full_name || 'Member',
-            role: 'USER',
-            membership_status: 'PENDING'
-          }
-        );
-      }
+    if (!isLiveSupabase) return;
+    let unsubscribe: (() => void) | null = null;
+
+    void getSupabaseClient().then((client) => {
+      if (!client) return;
+      void client.auth.getSession().then(async ({ data }) => {
+        const authUser = data.session?.user;
+        if (authUser) {
+          const profile = await fetchCurrentMemberProfile(authUser.id);
+          setUser(
+            profile || {
+              id: authUser.id,
+              email: authUser.email || '',
+              full_name: authUser.user_metadata?.full_name || 'Member',
+              role: 'USER',
+              membership_status: 'PENDING'
+            }
+          );
+        }
+      });
+
+      const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+        if (!session?.user) {
+          setUser(null);
+        }
+      });
+      unsubscribe = () => sub.subscription.unsubscribe();
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) {
-        setUser(null);
-      }
-    });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   function handleToggleAppFavorite(appId: string) {
@@ -130,7 +139,6 @@ function HubContent() {
       await signInWithGoogle();
       return;
     }
-    // Simulasi login lokal aktif hanya saat VITE_SUPABASE_URL belum diisi (Gate W-09)
     setUser({
       id: 'preview-member-01',
       email: 'member@gaslyskills.id',
@@ -154,7 +162,6 @@ function HubContent() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg-base)', color: 'var(--text-primary)' }}>
-      {/* Stacked Toast */}
       <div aria-live="polite" className="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none">
         {toasts.map((t) => (
           <div
@@ -270,7 +277,6 @@ function HubContent() {
         </Suspense>
       </main>
 
-      {/* Footer */}
       <footer
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
         className="border-t py-6 pb-24 lg:pb-6"
@@ -287,7 +293,6 @@ function HubContent() {
 
       <MobileBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
 
-      {/* Login Modal */}
       {loginModalOpen && (
         <div
           role="dialog"

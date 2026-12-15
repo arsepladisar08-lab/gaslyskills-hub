@@ -8,6 +8,26 @@
       name="description"
       content="Rumah ekosistem Gaslyskills: galeri WebApps siap pakai, panduan lengkap, tips & trik, serta jadwal webinar komunitas."
     />
+    <script>
+      (function () {
+        try {
+          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (desc && desc.get && !desc.set && desc.configurable) {
+            var nativeFetch = window.fetch.bind(window);
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: true,
+              get: function () {
+                return nativeFetch;
+              },
+              set: function () {
+                // Abaikan upaya polyfill menimpa window.fetch di sandbox AI Studio
+              }
+            });
+          }
+        } catch (_) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
