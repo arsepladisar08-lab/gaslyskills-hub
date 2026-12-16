@@ -19,12 +19,12 @@
       (function () {
         try {
           var saved = localStorage.getItem('gaslyskills_theme');
-          var prefersDark =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
+          if (saved === 'dark') {
             document.documentElement.classList.add('dark');
             var m = document.querySelector('meta[name="theme-color"]');
             if (m) m.setAttribute('content', '#13141B');
+          } else {
+            document.documentElement.classList.remove('dark');
           }
         } catch (_) {}
       })();

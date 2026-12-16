@@ -6,7 +6,7 @@
   --bg-base: #FFFFFF;
   --bg-surface: #FFFFFF;
   --bg-soft: #F4F4F5;
-  --grid-line: rgba(228, 228, 231, 0.55);
+  --grid-line: rgba(228, 228, 231, 0.52);
   --text-primary: #18181B;
   --text-secondary: #52525B;
   --text-helper: #71717A;
@@ -25,6 +25,9 @@
   --status-success-text: #166534;
   --status-danger-bg: #FEE2E2;
   --status-danger-text: #991B1B;
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 14px -4px rgba(24, 24, 27, 0.05);
+  --shadow-card-hover: 0 4px 12px rgba(24, 24, 27, 0.06), 0 14px 32px -10px rgba(24, 24, 27, 0.12);
+  --shadow-modal: 0 24px 64px -16px rgba(24, 24, 27, 0.24), 0 0 0 1px rgba(24, 24, 27, 0.05);
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-eyebrow: 'Newsreader', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -35,7 +38,7 @@ html.dark {
   --bg-base: #13141B;
   --bg-surface: #1B1D27;
   --bg-soft: #242735;
-  --grid-line: rgba(180, 188, 214, 0.065);
+  --grid-line: rgba(180, 188, 214, 0.06);
   --text-primary: #F2F3F8;
   --text-secondary: #C1C5D6;
   --text-helper: #9197AD;
@@ -54,6 +57,9 @@ html.dark {
   --status-success-text: #A7F3C4;
   --status-danger-bg: #3A2026;
   --status-danger-text: #FECACA;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-card-hover: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-modal: 0 28px 72px -14px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 html {
@@ -74,7 +80,62 @@ body {
   background-size: 24px 24px;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition: background-color 240ms ease, color 240ms ease;
+}
+
+/* Precision SaaS Elevation Surfaces */
+.saas-card {
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.saas-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.saas-modal {
+  box-shadow: var(--shadow-modal);
+}
+
+/* Shimmer Skeleton Loader */
+@keyframes shimmerSlide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.saas-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-soft) 25%,
+    color-mix(in srgb, var(--border-subtle) 55%, var(--bg-soft)) 50%,
+    var(--bg-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.5s infinite linear;
+}
+
+/* Custom Subtle Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-helper);
 }
 
 .font-eyebrow {

@@ -2,16 +2,17 @@ export type ThemeMode = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'gaslyskills_theme';
 
+/**
+ * Default tema aplikasi selalu TERANG ('light'),
+ * kecuali pengguna secara eksplisit memilih mode gelap pastel.
+ */
 export function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
+    if (saved === 'dark') return 'dark';
   } catch {
     // Abaikan jika localStorage dibatasi
-  }
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
   }
   return 'light';
 }
@@ -86,7 +87,7 @@ export function transitionThemeRadial(
             ]
           },
           {
-            duration: 520,
+            duration: 540,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             pseudoElement: '::view-transition-new(root)'
           }
@@ -107,7 +108,7 @@ export function transitionThemeRadial(
     'pointer-events:none',
     `background:${nextMode === 'dark' ? '#13141B' : '#FFFFFF'}`,
     `clip-path:circle(0px at ${x}px ${y}px)`,
-    'transition:clip-path 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
+    'transition:clip-path 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
   ].join(';');
   document.body.appendChild(veil);
 

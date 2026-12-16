@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Download,
@@ -17,7 +17,7 @@ import { BrandLogo } from './BrandLogo';
 interface NavbarProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
-  onFocusSearch: () => void;
+  onOpenCommandPalette: () => void;
   user: MemberProfile | null;
   onOpenLogin: () => void;
   onLogout: () => void;
@@ -39,7 +39,7 @@ const NAV_ITEMS: Array<{ id: ActiveTab; label: string }> = [
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   onSelectTab,
-  onFocusSearch,
+  onOpenCommandPalette,
   user,
   onOpenLogin,
   onLogout,
@@ -49,23 +49,44 @@ export const Navbar: React.FC<NavbarProps> = ({
   onInstallPwa,
   onOpenShortcuts
 }) => {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border-subtle transition-colors duration-200">
+    <header
+      className={`sticky top-0 z-30 backdrop-blur-xl border-b transition-all duration-200 ${
+        scrolled
+          ? 'bg-surface/92 border-border-subtle shadow-[0_4px_20px_-8px_rgba(24,24,27,0.12)]'
+          : 'bg-surface/80 border-border-subtle/80'
+      }`}
+    >
       <div className="max-w-6xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-2 lg:gap-4">
+        {/* Brand Identity */}
         <motion.button
           type="button"
-          whileHover={{ scale: 1.02 }}
+          whileHover={{ scale: 1.015 }}
           whileTap={{ scale: 0.97 }}
           onClick={() => onSelectTab('beranda')}
           className="inline-flex items-center gap-2.5 shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
         >
           <BrandLogo size={36} className="shadow-sm rounded-[10px]" />
-          <span className="font-display font-extrabold text-base sm:text-[17px] text-text-primary tracking-tight">
-            Gaslyskills<span className="text-accent-stroke">.hub</span>
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="font-display font-extrabold text-base sm:text-[17px] text-text-primary tracking-tight">
+              Gaslyskills<span className="text-accent-stroke">.hub</span>
+            </span>
+            <span className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-md bg-bg-soft border border-border-subtle font-mono text-[10px] font-bold text-text-helper">
+              PRO
+            </span>
+          </div>
         </motion.button>
 
-        <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-7">
+        {/* Primary Desktop Nav */}
+        <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-6">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -104,6 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
+        {/* Action Cluster */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {canInstallPwa && (
             <motion.button
@@ -111,24 +133,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.96 }}
               onClick={onInstallPwa}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-accent-sage text-on-accent-sage text-xs font-bold shadow-sm hover:brightness-95 transition"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-accent-sage text-on-accent-sage text-xs font-bold shadow-sm hover:brightness-95 transition"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Install App</span>
             </motion.button>
           )}
 
+          {/* Command Palette Trigger */}
           <motion.button
             type="button"
-            whileTap={{ scale: 0.94 }}
-            onClick={onFocusSearch}
-            aria-label="Cari di galeri (Pintasan /)"
-            title="Cari (/ atau Ctrl+K)"
-            className="inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft transition-colors"
+            whileTap={{ scale: 0.96 }}
+            onClick={onOpenCommandPalette}
+            aria-label="Buka Command Palette (Ctrl+K)"
+            title="Cari cepat & perintah (Ctrl+K)"
+            className="inline-flex items-center justify-center gap-2 min-w-[38px] min-h-[38px] px-2.5 md:px-3.5 rounded-full bg-bg-soft/90 border border-border-subtle text-text-secondary hover:text-text-primary hover:border-accent-tangerine/70 transition-colors"
           >
-            <Search className="w-4 h-4" aria-hidden="true" />
-            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-bg-soft border border-border-subtle font-mono text-[10px] text-text-helper">
-              /
+            <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="hidden md:inline text-xs font-medium text-text-helper">
+              Cari cepat...
+            </span>
+            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md bg-surface border border-border-subtle font-mono text-[10px] font-bold text-text-helper">
+              ⌘K
             </kbd>
           </motion.button>
 
@@ -138,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenShortcuts}
             aria-label="Pintasan keyboard (?)"
             title="Pintasan keyboard (?)"
-            className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft transition-colors"
+            className="hidden xl:inline-flex items-center justify-center w-9 h-9 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft transition-colors"
           >
             <Keyboard className="w-4 h-4" aria-hidden="true" />
           </motion.button>
@@ -155,9 +181,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 y: Math.round(rect.top + rect.height / 2)
               });
             }}
-            aria-label={theme === 'dark' ? 'Aktifkan mode terang (Pintasan D)' : 'Aktifkan mode gelap pastel (Pintasan D)'}
-            title="Ganti tema (D)"
-            className="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-border-subtle bg-bg-soft text-text-primary hover:border-accent-tangerine transition-colors overflow-hidden"
+            aria-label={
+              theme === 'dark'
+                ? 'Aktifkan mode terang (Pintasan D)'
+                : 'Aktifkan mode gelap pastel (Pintasan D)'
+            }
+            title={theme === 'dark' ? 'Mode Terang (D)' : 'Mode Gelap Pastel (D)'}
+            className="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-border-subtle bg-bg-soft text-text-primary hover:border-accent-tangerine transition-colors overflow-hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               {theme === 'dark' ? (
@@ -189,14 +219,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               whileTap={{ scale: 0.95 }}
               onClick={() => onSelectTab('admin')}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full text-xs font-bold border transition-colors ${
+              className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full text-xs font-bold border transition-colors ${
                 activeTab === 'admin'
-                  ? 'bg-badge-dark text-on-badge-dark border-badge-dark'
+                  ? 'bg-badge-dark text-on-badge-dark border-badge-dark shadow-sm'
                   : 'bg-bg-soft text-text-primary border-border-subtle hover:bg-accent-cream hover:text-on-accent-cream'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Admin</span>
+              <span className="hidden sm:inline">Admin</span>
             </motion.button>
           )}
 
@@ -206,19 +236,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => onSelectTab('member')}
-                className="hidden sm:inline-flex items-center gap-2 min-h-[40px] pl-1.5 pr-3.5 rounded-full bg-bg-soft border border-border-subtle text-sm font-semibold text-text-primary hover:border-accent-tangerine transition-colors"
+                className="hidden sm:inline-flex items-center gap-2 min-h-[38px] pl-1.5 pr-3.5 rounded-full bg-bg-soft border border-border-subtle text-sm font-semibold text-text-primary hover:border-accent-tangerine transition-colors"
               >
-                <span className="w-7 h-7 rounded-full bg-accent-cream text-on-accent-cream text-xs font-bold inline-flex items-center justify-center">
+                <span className="relative w-7 h-7 rounded-full bg-accent-cream text-on-accent-cream text-xs font-bold inline-flex items-center justify-center">
                   {user.full_name.slice(0, 2).toUpperCase()}
+                  {user.membership_status === 'ACTIVE' && (
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-status-success-text ring-2 ring-surface"
+                      aria-hidden="true"
+                    />
+                  )}
                 </span>
-                <span className="max-w-[100px] truncate">{user.full_name.split(' ')[0]}</span>
+                <span className="max-w-[96px] truncate">{user.full_name.split(' ')[0]}</span>
               </motion.button>
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.94 }}
                 onClick={onLogout}
                 aria-label="Keluar"
-                className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-full border border-border-subtle text-text-secondary hover:text-text-primary hover:bg-bg-soft transition-colors"
+                title="Keluar sesi"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-border-subtle text-text-secondary hover:text-status-danger-text hover:border-status-danger-text/40 hover:bg-status-danger-bg/40 transition-colors"
               >
                 <LogOut className="w-4 h-4" aria-hidden="true" />
               </motion.button>
@@ -229,11 +266,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.96 }}
               onClick={onOpenLogin}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-text-primary bg-surface text-text-primary text-sm font-bold hover:bg-accent-tangerine hover:text-on-accent-tangerine hover:border-accent-tangerine transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-full bg-badge-dark text-on-badge-dark text-xs sm:text-sm font-bold shadow-sm hover:bg-accent-tangerine hover:text-on-accent-tangerine transition-colors"
             >
-              <LogIn className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Masuk Member</span>
-              <span className="sm:hidden">Masuk</span>
+              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Masuk</span>
             </motion.button>
           )}
         </div>
