@@ -2,14 +2,18 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
 import { AlertCircle, CheckCircle2, LogIn, X } from 'lucide-react';
-import { ActiveTab, MemberProfile } from './types/hub';
+import { ActiveTab, AppShowcaseDetail, MemberProfile } from './types/hub';
 import { SEED_APPS, SEED_GUIDES, SEED_WEBINARS } from './data/seedData';
 import {
   fetchCurrentMemberProfile,
+  fetchMemberFavorites,
+  fetchMyWebinarRegistrations,
   getSupabaseClient,
   isLiveSupabase,
+  registerWebinarOneClick,
   signInWithGoogle,
-  signOutUser
+  signOutUser,
+  syncToggleFavorite
 } from './lib/supabaseClient';
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -48,6 +52,7 @@ function HubContent() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('beranda');
   const [user, setUser] = useState<MemberProfile | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [catalogApps, setCatalogApps] = useState<AppShowcaseDetail[]>(SEED_APPS);
   const [favoriteAppIds, setFavoriteAppIds] = useState<string[]>([]);
   const [favoriteGuideIds, setFavoriteGuideIds] = useState<string[]>([]);
   const [registeredWebinarIds, setRegisteredWebinarIds] = useState<string[]>([]);
@@ -72,7 +77,11 @@ function HubContent() {
       void client.auth.getSession().then(async ({ data }) => {
         const authUser = data.session?.user;
         if (authUser) {
-          const profile = await fetchCurrentMemberProfile(authUser.id);
+          const [profile, favs, regIds] = await Promise.all([
+            fetchCurrentMemberProfile(authUser.id),
+            fetchMemberFavorites(authUser.id),
+            fetchMyWebinarRegistrations(authUser.id)
+          ]);
           setUser(
             profile || {
               id: authUser.id,
@@ -82,12 +91,18 @@ function HubContent() {
               membership_status: 'PENDING'
             }
           );
+          setFavoriteAppIds(favs.appIds);
+          setFavoriteGuideIds(favs.guideIds);
+          setRegisteredWebinarIds(regIds);
         }
       });
 
       const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
         if (!session?.user) {
           setUser(null);
+          setFavoriteAppIds([]);
+          setFavoriteGuideIds([]);
+          setRegisteredWebinarIds([]);
         }
       });
       unsubscribe = () => sub.subscription.unsubscribe();
@@ -98,40 +113,69 @@ function HubContent() {
     };
   }, []);
 
-  function handleToggleAppFavorite(appId: string) {
+  async function handleToggleAppFavorite(appId: string) {
     if (!user) {
       setLoginModalOpen(true);
       pushToast('Silakan masuk terlebih dahulu untuk menyimpan favorit.', 'info');
       return;
     }
-    setFavoriteAppIds((prev) => {
-      const exists = prev.includes(appId);
-      pushToast(exists ? 'Dihapus dari favorit.' : 'Disimpan ke favorit.', 'success');
-      return exists ? prev.filter((id) => id !== appId) : [...prev, appId];
-    });
+    const exists = favoriteAppIds.includes(appId);
+    setFavoriteAppIds((prev) => (exists ? prev.filter((id) => id !== appId) : [...prev, appId]));
+    pushToast(exists ? 'Dihapus dari favorit.' : 'Disimpan ke favorit.', 'success');
+    try {
+      await syncToggleFavorite({
+        userId: user.id,
+        targetType: 'app',
+        targetId: appId,
+        currentlyFavorited: exists
+      });
+    } catch {
+      setFavoriteAppIds((prev) => (exists ? [...prev, appId] : prev.filter((id) => id !== appId)));
+      pushToast('Gagal menyinkronkan favorit ke server.', 'error');
+    }
   }
 
-  function handleToggleGuideFavorite(guideId: string) {
+  async function handleToggleGuideFavorite(guideId: string) {
     if (!user) {
       setLoginModalOpen(true);
       pushToast('Silakan masuk terlebih dahulu untuk menyimpan favorit.', 'info');
       return;
     }
-    setFavoriteGuideIds((prev) => {
-      const exists = prev.includes(guideId);
-      pushToast(exists ? 'Dihapus dari favorit.' : 'Disimpan ke favorit.', 'success');
-      return exists ? prev.filter((id) => id !== guideId) : [...prev, guideId];
-    });
+    const exists = favoriteGuideIds.includes(guideId);
+    setFavoriteGuideIds((prev) =>
+      exists ? prev.filter((id) => id !== guideId) : [...prev, guideId]
+    );
+    pushToast(exists ? 'Dihapus dari favorit.' : 'Disimpan ke favorit.', 'success');
+    try {
+      await syncToggleFavorite({
+        userId: user.id,
+        targetType: 'guide',
+        targetId: guideId,
+        currentlyFavorited: exists
+      });
+    } catch {
+      setFavoriteGuideIds((prev) =>
+        exists ? [...prev, guideId] : prev.filter((id) => id !== guideId)
+      );
+      pushToast('Gagal menyinkronkan favorit ke server.', 'error');
+    }
   }
 
-  function handleRegisterWebinar(webinarId: string) {
+  async function handleRegisterWebinar(webinarId: string) {
     if (!user) {
       setLoginModalOpen(true);
       pushToast('Masuk dengan Google untuk mendaftar webinar 1-klik.', 'info');
       return;
     }
-    setRegisteredWebinarIds((prev) => (prev.includes(webinarId) ? prev : [...prev, webinarId]));
+    if (registeredWebinarIds.includes(webinarId)) return;
+    setRegisteredWebinarIds((prev) => [...prev, webinarId]);
     pushToast('Pendaftaran webinar berhasil dicatat.', 'success');
+    try {
+      await registerWebinarOneClick({ webinarId, user });
+    } catch {
+      setRegisteredWebinarIds((prev) => prev.filter((id) => id !== webinarId));
+      pushToast('Pendaftaran webinar gagal tersimpan di server.', 'error');
+    }
   }
 
   async function handleGoogleLogin() {
@@ -147,7 +191,7 @@ function HubContent() {
       membership_status: 'ACTIVE'
     });
     setLoginModalOpen(false);
-    pushToast('Masuk sebagai Member Pratinjau.', 'success');
+    pushToast('Masuk sebagai Member Pratinjau (Akses Admin aktif).', 'success');
   }
 
   async function handleLogout() {
@@ -161,28 +205,35 @@ function HubContent() {
   const hasActiveMembership = Boolean(user && user.membership_status === 'ACTIVE');
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg-base)', color: 'var(--text-primary)' }}>
-      <div aria-live="polite" className="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none">
+    <div className="min-h-screen flex flex-col bg-bg-base text-text-primary">
+      <div
+        aria-live="polite"
+        className="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"
+      >
         {toasts.map((t) => (
           <div
             key={t.id}
             role="status"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              borderLeftWidth: '4px',
-              borderLeftColor: t.variant === 'error' ? '#991B1B' : t.variant === 'success' ? '#166534' : 'var(--accent-solid)'
-            }}
-            className="pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl border shadow-md text-xs font-medium"
+            className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl bg-surface border border-border-subtle border-l-4 shadow-md text-xs font-medium ${
+              t.variant === 'error'
+                ? 'border-l-status-danger-text'
+                : t.variant === 'success'
+                  ? 'border-l-status-success-text'
+                  : 'border-l-accent-tangerine'
+            }`}
           >
             {t.variant === 'error' ? (
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-700" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-status-danger-text" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-status-success-text" aria-hidden="true" />
             )}
-            <span className="flex-1">{t.message}</span>
-            <button type="button" aria-label="Tutup notifikasi" onClick={() => setToasts((p) => p.filter((x) => x.id !== t.id))}>
-              <X className="w-4 h-4" aria-hidden="true" />
+            <span className="flex-1 text-text-primary">{t.message}</span>
+            <button
+              type="button"
+              aria-label="Tutup notifikasi"
+              onClick={() => setToasts((p) => p.filter((x) => x.id !== t.id))}
+            >
+              <X className="w-4 h-4 text-text-helper" aria-hidden="true" />
             </button>
           </div>
         ))}
@@ -204,7 +255,7 @@ function HubContent() {
         {activeTab === 'beranda' && (
           <>
             <HeroSection
-              appsCount={SEED_APPS.length}
+              appsCount={catalogApps.length}
               guidesCount={SEED_GUIDES.length}
               upcomingWebinarsCount={SEED_WEBINARS.filter((w) => w.status === 'upcoming').length}
               onExploreGallery={() => {
@@ -215,7 +266,7 @@ function HubContent() {
             />
             <GallerySection
               favoriteAppIds={favoriteAppIds}
-              onToggleFavorite={handleToggleAppFavorite}
+              onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
               searchInputRef={gallerySearchRef}
             />
           </>
@@ -224,7 +275,7 @@ function HubContent() {
         {activeTab === 'galeri' && (
           <GallerySection
             favoriteAppIds={favoriteAppIds}
-            onToggleFavorite={handleToggleAppFavorite}
+            onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
             searchInputRef={gallerySearchRef}
           />
         )}
@@ -233,7 +284,7 @@ function HubContent() {
           <GuidesSection
             hasActiveMembership={hasActiveMembership}
             favoriteGuideIds={favoriteGuideIds}
-            onToggleFavorite={handleToggleGuideFavorite}
+            onToggleFavorite={(id) => void handleToggleGuideFavorite(id)}
             onOpenLogin={() => setLoginModalOpen(true)}
           />
         )}
@@ -242,7 +293,7 @@ function HubContent() {
           <WebinarSection
             registeredWebinarIds={registeredWebinarIds}
             hasActiveMembership={hasActiveMembership}
-            onRegisterWebinar={handleRegisterWebinar}
+            onRegisterWebinar={(id) => void handleRegisterWebinar(id)}
             onOpenLogin={() => setLoginModalOpen(true)}
           />
         )}
@@ -250,41 +301,51 @@ function HubContent() {
         <Suspense
           fallback={
             <div className="max-w-5xl mx-auto px-4 py-12">
-              <div className="h-48 rounded-2xl animate-pulse" style={{ backgroundColor: 'var(--bg-surface)' }} />
+              <div className="h-48 rounded-2xl bg-bg-soft animate-pulse" />
             </div>
           }
         >
           {activeTab === 'member' && (
             <MemberSection
               user={user}
-              apps={SEED_APPS}
+              apps={catalogApps}
               guides={SEED_GUIDES}
               webinars={SEED_WEBINARS}
               favoriteAppIds={favoriteAppIds}
               favoriteGuideIds={favoriteGuideIds}
               registeredWebinarIds={registeredWebinarIds}
               onOpenLogin={() => setLoginModalOpen(true)}
-              onToggleAppFav={handleToggleAppFavorite}
-              onToggleGuideFav={handleToggleGuideFavorite}
+              onToggleAppFav={(id) => void handleToggleAppFavorite(id)}
+              onToggleGuideFav={(id) => void handleToggleGuideFavorite(id)}
             />
           )}
 
           {activeTab === 'admin' && user?.role === 'ADMIN' && (
-            <AdminSection apps={SEED_APPS} guides={SEED_GUIDES} webinars={SEED_WEBINARS} onNotify={pushToast} />
+            <AdminSection
+              apps={catalogApps}
+              guides={SEED_GUIDES}
+              webinars={SEED_WEBINARS}
+              onAppSaved={(saved) => {
+                setCatalogApps((prev) => [saved, ...prev.filter((a) => a.slug !== saved.slug)]);
+                void queryClient.invalidateQueries({ queryKey: ['apps-showcase'] });
+              }}
+              onNotify={pushToast}
+            />
           )}
 
           {activeTab === 'privacy' && <PrivacySection />}
         </Suspense>
       </main>
 
-      <footer
-        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-        className="border-t py-6 pb-24 lg:pb-6"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 text-xs" style={{ color: 'var(--text-helper)' }}>
-          <p>© {new Date().getFullYear()} Gaslyskills Hub — Ekosistem WebApps &amp; Komunitas.</p>
+      <footer className="bg-surface border-t border-border-subtle py-6 pb-24 lg:pb-6">
+        <div className="max-w-6xl mx-auto px-4 lg:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-text-helper">
+          <p>© {new Date().getFullYear()} Gaslyskills.hub — Ekosistem WebApps &amp; Komunitas.</p>
           <div className="flex items-center gap-4">
-            <button type="button" onClick={() => setActiveTab('privacy')} className="hover:underline">
+            <button
+              type="button"
+              onClick={() => setActiveTab('privacy')}
+              className="hover:text-text-primary hover:underline font-medium"
+            >
               Kebijakan Privasi
             </button>
           </div>
@@ -298,34 +359,33 @@ function HubContent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="login-modal-title"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setLoginModalOpen(false);
           }}
         >
-          <div
-            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border p-6 space-y-4"
-          >
+          <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-surface border border-border-subtle p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 id="login-modal-title" className="text-lg font-extrabold">Masuk ke Gaslyskills Hub</h2>
+              <h2 id="login-modal-title" className="font-display font-extrabold text-lg text-text-primary">
+                Masuk ke Gaslyskills.hub
+              </h2>
               <button
                 type="button"
                 aria-label="Tutup modal login"
                 onClick={() => setLoginModalOpen(false)}
-                className="min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center hover:bg-black/5"
+                className="w-10 h-10 rounded-full border border-border-subtle flex items-center justify-center hover:bg-bg-soft"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Gunakan akun Google untuk menyimpan favorit, mendaftar webinar 1-klik, dan membuka panduan eksklusif member.
+            <p className="text-sm text-text-secondary">
+              Gunakan akun Google untuk menyimpan favorit, mendaftar webinar 1-klik, dan membuka
+              panduan eksklusif member.
             </p>
             <button
               type="button"
               onClick={() => void handleGoogleLogin()}
-              style={{ backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }}
-              className="w-full min-h-[44px] rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
               {isLiveSupabase ? 'Lanjutkan dengan Google' : 'Masuk Mode Pratinjau'}

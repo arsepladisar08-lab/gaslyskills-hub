@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
-  AppWindow,
   Bookmark,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Layers,
+  Globe,
   Lock,
   Search,
-  Sparkles,
   X
 } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { AppShowcaseListItem } from '../types/hub';
 import { fetchAppDetail, fetchAppsPage } from '../lib/supabaseClient';
+import { AppShowcaseListItem } from '../types/hub';
 
 interface GallerySectionProps {
   favoriteAppIds: string[];
@@ -21,7 +19,7 @@ interface GallerySectionProps {
   searchInputRef?: React.RefObject<HTMLInputElement>;
 }
 
-const CATEGORIES = ['Semua', 'Kasir & UMKM', 'Inventaris', 'Reservasi', 'Dashboard'];
+const CATEGORIES = ['Semua', 'Kasir & UMKM', 'Inventaris', 'CRM & Layanan', 'Produktivitas'];
 
 export const GallerySection: React.FC<GallerySectionProps> = ({
   favoriteAppIds,
@@ -29,395 +27,348 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   searchInputRef
 }) => {
   const [category, setCategory] = useState('Semua');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [rawSearch, setRawSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(0);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(rawSearch);
       setPage(0);
     }, 250);
-    return () => clearTimeout(t);
-  }, [searchTerm]);
+    return () => clearTimeout(timer);
+  }, [rawSearch]);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['apps_showcase', page, category, debouncedSearch],
-    queryFn: () => fetchAppsPage({ page, category, search: debouncedSearch }),
-    staleTime: 60_000
+    queryKey: ['apps-showcase', page, category, debouncedSearch],
+    queryFn: () => fetchAppsPage({ page, category, search: debouncedSearch })
   });
 
   const detailQuery = useQuery({
-    queryKey: ['app_detail', selectedSlug],
+    queryKey: ['app-detail', selectedSlug],
     queryFn: () => (selectedSlug ? fetchAppDetail(selectedSlug) : Promise.resolve(null)),
-    enabled: Boolean(selectedSlug),
-    staleTime: 120_000
+    enabled: Boolean(selectedSlug)
   });
 
   const items = data?.items || [];
   const total = data?.total || 0;
   const totalPages = Math.max(1, Math.ceil(total / 12));
 
+  function getCategoryPillClass(cat: string): string {
+    if (cat === 'Inventaris' || cat === 'Produktivitas') {
+      return 'bg-accent-sage text-on-accent-sage';
+    }
+    return 'bg-accent-cream text-on-accent-cream';
+  }
+
   return (
-    <section id="galeri-section" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Section Header (Matching Reference) */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
-          <p className="font-display italic text-sm sm:text-base mb-1" style={{ color: 'var(--accent-solid)' }}>
-            Pilihan ekosistem Gaslyskills
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-            <span>Galeri WebApps</span>
-            <svg viewBox="0 0 64 26" className="w-12 h-6 inline-block" fill="none" aria-hidden="true">
+    <section id="galeri-section" className="max-w-6xl mx-auto px-4 lg:px-6 pt-4 pb-10">
+      {/* Header + Pill Search */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div className="flex flex-col gap-1">
+          <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
+            Pilihan kurasi komunitas
+          </span>
+          <div className="flex items-center gap-3">
+            <h2 className="font-display font-extrabold text-2xl lg:text-[32px] lg:leading-[38px] tracking-[-0.02em] text-text-primary">
+              Galeri WebApps
+            </h2>
+            <svg width="48" height="24" viewBox="0 0 64 26" className="w-12 h-6 shrink-0 hidden sm:block" fill="none" aria-hidden="true">
               <path
-                d="M2 18C12 8 22 20 33 13C42 7 49 11 58 8M58 8L51 4M58 8L53 15"
-                stroke="#F59E0B"
+                d="M3 18C18 22 36 16 56 6M56 6L46 4M56 6L52 16"
+                stroke="#E67E17"
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
-          </h2>
+          </div>
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full md:w-72">
-          <label htmlFor="gallery-search" className="sr-only">
-            Cari WebApp di galeri
-          </label>
+        <div className="relative w-full sm:w-80">
           <Search
-            className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2"
-            style={{ color: 'var(--text-helper)' }}
+            className="w-4 h-4 text-text-helper absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
             ref={searchInputRef}
             id="gallery-search"
             type="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Cari WebApp..."
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)'
-            }}
-            className="w-full min-h-[42px] pl-10 pr-4 rounded-full border text-base sm:text-sm"
+            value={rawSearch}
+            onChange={(e) => setRawSearch(e.target.value)}
+            placeholder="Cari WebApp atau kegunaan..."
+            aria-label="Cari WebApp di galeri"
+            className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-full bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper focus:outline-none focus:border-text-primary"
           />
         </div>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-7">
-        {CATEGORIES.map((cat) => {
-          const active = category === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => {
-                setCategory(cat);
-                setPage(0);
-              }}
-              style={
-                active
-                  ? { backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }
-                  : { backgroundColor: 'var(--bg-interactive)', color: 'var(--text-secondary)' }
-              }
-              className="min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
-            >
-              {cat}
-            </button>
-          );
-        })}
+      {/* Filter Pill Track + Live Count */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div
+          role="tablist"
+          aria-label="Filter kategori WebApps"
+          className="inline-flex items-center gap-1 p-1 rounded-full bg-bg-soft overflow-x-auto max-w-full"
+        >
+          {CATEGORIES.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => {
+                  setCategory(cat);
+                  setPage(0);
+                }}
+                className={`inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors duration-150 ${
+                  active
+                    ? 'bg-accent-tangerine text-on-accent-tangerine'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+        <span className="font-mono text-xs font-semibold text-text-helper tabular-nums">
+          Menampilkan {items.length} dari {total} WebApps
+        </span>
       </div>
 
-      {/* States */}
-      {isError ? (
-        <div
-          role="alert"
-          style={{ backgroundColor: 'var(--danger-soft-bg)', color: 'var(--danger-soft-text)' }}
-          className="p-5 rounded-2xl flex flex-wrap items-center justify-between gap-3"
-        >
-          <span className="text-sm font-medium">Gagal memuat galeri WebApps.</span>
+      {/* Error State */}
+      {isError && (
+        <div className="rounded-2xl border border-border-subtle bg-status-danger-bg/50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-sm font-semibold text-status-danger-text">
+            Gagal memuat galeri WebApps. Periksa koneksi Anda lalu coba lagi.
+          </p>
           <button
             type="button"
             onClick={() => void refetch()}
-            style={{ backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }}
-            className="min-h-[40px] px-4 rounded-full text-xs font-semibold"
+            className="min-h-[40px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold"
           >
-            Coba Lagi
+            Muat Ulang
           </button>
         </div>
-      ) : isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[0, 1, 2, 3, 4, 5].map((idx) => (
+      )}
+
+      {/* Skeleton Loader */}
+      {isLoading && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-              className="rounded-2xl border p-4 space-y-3 animate-pulse"
+              className="rounded-2xl border border-border-subtle bg-surface overflow-hidden animate-pulse"
             >
-              <div className="aspect-[16/9] rounded-xl" style={{ backgroundColor: 'var(--bg-interactive)' }} />
-              <div className="h-4 w-24 rounded" style={{ backgroundColor: 'var(--bg-interactive)' }} />
-              <div className="h-5 w-3/4 rounded" style={{ backgroundColor: 'var(--bg-interactive)' }} />
-              <div className="h-4 w-full rounded" style={{ backgroundColor: 'var(--bg-interactive)' }} />
-              <div className="h-10 w-full rounded-full" style={{ backgroundColor: 'var(--bg-interactive)' }} />
+              <div className="aspect-video bg-bg-soft" />
+              <div className="p-5 space-y-3">
+                <div className="h-5 w-3/4 rounded bg-bg-soft" />
+                <div className="h-4 w-full rounded bg-bg-soft" />
+                <div className="h-10 w-full rounded-full bg-bg-soft mt-4" />
+              </div>
             </div>
           ))}
         </div>
-      ) : items.length === 0 ? (
-        <div
-          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-          className="rounded-2xl border py-14 px-4 text-center space-y-3"
-        >
-          <div
-            style={{ backgroundColor: 'var(--bg-interactive)', color: 'var(--text-helper)' }}
-            className="w-12 h-12 rounded-full mx-auto flex items-center justify-center"
-          >
-            <AppWindow className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <p className="text-base font-bold">Belum ada WebApp yang cocok</p>
-          <p className="text-xs sm:text-sm" style={{ color: 'var(--text-helper)' }}>
-            Coba ubah kata kunci pencarian atau pilih kategori lain.
+      )}
+
+      {/* Empty State */}
+      {!isLoading && !isError && items.length === 0 && (
+        <div className="rounded-2xl border border-border-subtle bg-bg-soft p-10 text-center space-y-3">
+          <p className="font-display font-bold text-base text-text-primary">
+            Tidak ada WebApp yang cocok dengan pencarian Anda.
           </p>
           <button
             type="button"
             onClick={() => {
               setCategory('Semua');
-              setSearchTerm('');
+              setRawSearch('');
             }}
-            style={{ backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }}
-            className="min-h-[40px] px-5 rounded-full text-xs font-semibold"
+            className="min-h-[40px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-sm font-bold"
           >
             Reset Filter
           </button>
         </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((app: AppShowcaseListItem, idx: number) => {
-              const isFav = favoriteAppIds.includes(app.id);
-              const isMemberBadge = app.badge_type === 'MEMBER';
-              const hasImgError = imgErrors[app.id];
+      )}
 
-              return (
-                <article
-                  key={app.id}
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-subtle)'
-                  }}
-                  className="rounded-2xl border p-3.5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <div>
-                    {/* Thumbnail 16:9 */}
-                    <div className="relative aspect-[16/9] rounded-xl overflow-hidden mb-3.5 bg-[#F2EFE9]">
-                      {!hasImgError && app.thumbnail_url ? (
-                        <img
-                          src={app.thumbnail_url}
-                          alt={`Pratinjau ${app.title}`}
-                          loading={idx < 3 ? 'eager' : 'lazy'}
-                          onError={() => setImgErrors((prev) => ({ ...prev, [app.id]: true }))}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center gap-1.5" style={{ color: 'var(--text-helper)' }}>
-                          <AppWindow className="w-8 h-8" aria-hidden="true" />
-                          <span className="text-xs font-medium">{app.category}</span>
-                        </div>
-                      )}
+      {/* Card Grid 1:1 Stitch */}
+      {!isLoading && !isError && items.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {items.map((item: AppShowcaseListItem) => {
+            const isFav = favoriteAppIds.includes(item.id);
+            return (
+              <article
+                key={item.id}
+                className="group rounded-2xl border border-border-subtle bg-surface overflow-hidden flex flex-col hover:border-text-primary/40 transition-colors duration-150"
+              >
+                <div className="relative aspect-video bg-bg-soft overflow-hidden">
+                  <img
+                    src={item.thumbnail_url}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                  />
+                  <span
+                    className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${getCategoryPillClass(
+                      item.category
+                    )}`}
+                  >
+                    {item.category}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={isFav ? 'Hapus dari favorit' : 'Simpan ke favorit'}
+                    aria-pressed={isFav}
+                    onClick={() => onToggleFavorite(item.id)}
+                    className={`absolute top-3 right-3 w-10 h-10 rounded-full inline-flex items-center justify-center border shadow-sm transition-colors duration-150 ${
+                      isFav
+                        ? 'bg-accent-tangerine text-on-accent-tangerine border-accent-tangerine'
+                        : 'bg-surface/95 text-text-primary border-border-subtle hover:bg-accent-cream'
+                    }`}
+                  >
+                    <Bookmark className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} aria-hidden="true" />
+                  </button>
+                </div>
 
-                      {/* Top-Left Category Pill */}
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <span
-                        style={{
-                          backgroundColor: isMemberBadge ? 'var(--accent-warm-soft)' : 'var(--accent-sage-soft)',
-                          color: isMemberBadge ? 'var(--warning-soft-text)' : 'var(--accent-sage-text)'
-                        }}
-                        className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm"
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          item.badge_type === 'MEMBER'
+                            ? 'bg-badge-dark text-on-badge-dark'
+                            : 'bg-bg-soft text-text-secondary'
+                        }`}
                       >
-                        {app.category}
-                      </span>
-
-                      {/* Top-Right Favorite Button (40x40px touch target) */}
-                      <button
-                        type="button"
-                        aria-label={isFav ? `Hapus ${app.title} dari favorit` : `Simpan ${app.title} ke favorit`}
-                        onClick={() => onToggleFavorite(app.id)}
-                        style={{
-                          backgroundColor: 'rgba(255,255,255,0.92)',
-                          color: isFav ? 'var(--accent-solid)' : 'var(--text-primary)'
-                        }}
-                        className="absolute top-2 right-2 w-10 h-10 rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
-                      >
-                        <Bookmark className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} aria-hidden="true" />
-                      </button>
-                    </div>
-
-                    {/* Metadata Row */}
-                    <div className="flex items-center gap-3 text-xs mb-2" style={{ color: 'var(--text-helper)' }}>
-                      <span className="inline-flex items-center gap-1 font-medium">
-                        {isMemberBadge ? (
-                          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                        {item.badge_type === 'MEMBER' ? (
+                          <Lock className="w-3 h-3" aria-hidden="true" />
                         ) : (
-                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Globe className="w-3 h-3" aria-hidden="true" />
                         )}
-                        {isMemberBadge ? 'Eksklusif Member' : 'Akses Publik'}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                        Gaslyskills
+                        {item.badge_type === 'MEMBER' ? 'Eksklusif Member' : 'Akses Publik'}
                       </span>
                     </div>
 
-                    {/* Title & Summary */}
-                    <h3
-                      className="text-base sm:text-[17px] font-bold leading-snug line-clamp-2 mb-1.5"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {app.title}
+                    <h3 className="font-display font-bold text-[17px] leading-[23px] text-text-primary">
+                      {item.title}
                     </h3>
-                    <p
-                      className="text-xs sm:text-sm line-clamp-2 mb-4"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {app.summary}
-                    </p>
+                    <p className="text-sm text-text-secondary line-clamp-2">{item.summary}</p>
                   </div>
 
-                  {/* Card Footer */}
-                  <div
-                    className="pt-3 border-t flex items-center justify-between gap-2"
-                    style={{ borderColor: 'var(--border-subtle)' }}
-                  >
+                  <div className="pt-3 border-t border-border-subtle flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setSelectedSlug(app.slug)}
-                      style={{ color: 'var(--text-secondary)' }}
-                      className="min-h-[40px] px-3 rounded-lg text-xs font-semibold hover:bg-black/5 transition-colors"
+                      onClick={() => setSelectedSlug(item.slug)}
+                      className="flex-1 min-h-[42px] px-4 rounded-full border border-border-subtle bg-surface text-text-primary text-sm font-bold hover:bg-bg-soft transition-colors"
                     >
                       Lihat Detail
                     </button>
-
                     <a
-                      href={app.app_url}
+                      href={item.app_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{
-                        backgroundColor: 'var(--accent-solid)',
-                        color: 'var(--accent-text-on-solid)'
-                      }}
-                      className="min-h-[40px] px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 transition-opacity"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold transition-colors"
                     >
                       <span>Buka App</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-primary)'
-                }}
-                className="min-w-[42px] min-h-[42px] px-3 rounded-full border inline-flex items-center justify-center disabled:opacity-40"
-                aria-label="Halaman sebelumnya"
-              >
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-              </button>
-              <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                Halaman {page + 1} dari {totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page + 1 >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-primary)'
-                }}
-                className="min-w-[42px] min-h-[42px] px-3 rounded-full border inline-flex items-center justify-center disabled:opacity-40"
-                aria-label="Halaman berikutnya"
-              >
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
 
-      {/* App Detail Modal / Mobile Bottom Sheet */}
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            disabled={page === 0}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            className="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full border border-border-subtle text-sm font-bold disabled:opacity-40"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            Sebelumnya
+          </button>
+          <span className="font-mono text-xs font-semibold text-text-secondary tabular-nums">
+            Halaman {page + 1} / {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={page + 1 >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+            className="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full border border-border-subtle text-sm font-bold disabled:opacity-40"
+          >
+            Berikutnya
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {/* Detail Modal / Bottom Sheet (Lazy Loads description_md) */}
       {selectedSlug && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="app-detail-title"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedSlug(null);
           }}
         >
-          <div
-            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-            className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 border space-y-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span
-                  style={{ backgroundColor: 'var(--accent-warm-soft)', color: 'var(--warning-soft-text)' }}
-                  className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1.5"
-                >
-                  {detailQuery.data?.category || 'WebApp'}
-                </span>
-                <h3 id="app-detail-title" className="text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
-                  {detailQuery.isLoading ? 'Memuat detail...' : detailQuery.data?.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Tutup detail WebApp"
-                onClick={() => setSelectedSlug(null)}
-                className="min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center hover:bg-black/5"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
+          <div className="w-full sm:max-w-xl max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-surface border border-border-subtle p-6 space-y-5">
             {detailQuery.isLoading ? (
-              <div className="space-y-2.5 animate-pulse">
-                <div className="h-4 rounded w-full" style={{ backgroundColor: 'var(--bg-interactive)' }} />
-                <div className="h-4 rounded w-5/6" style={{ backgroundColor: 'var(--bg-interactive)' }} />
-                <div className="h-24 rounded w-full" style={{ backgroundColor: 'var(--bg-interactive)' }} />
+              <div className="space-y-3 animate-pulse">
+                <div className="h-6 w-2/3 rounded bg-bg-soft" />
+                <div className="aspect-video rounded-xl bg-bg-soft" />
+                <div className="h-20 rounded bg-bg-soft" />
               </div>
             ) : detailQuery.data ? (
               <>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {detailQuery.data.summary}
-                </p>
-                <div
-                  style={{ backgroundColor: 'var(--bg-base)', borderColor: 'var(--border-subtle)' }}
-                  className="p-4 rounded-xl border text-xs sm:text-sm whitespace-pre-line leading-relaxed"
-                >
-                  {detailQuery.data.description_md}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <span
+                      className={`inline-flex px-3 py-0.5 rounded-full text-xs font-bold ${getCategoryPillClass(
+                        detailQuery.data.category
+                      )}`}
+                    >
+                      {detailQuery.data.category}
+                    </span>
+                    <h3 id="app-detail-title" className="font-display font-extrabold text-xl text-text-primary">
+                      {detailQuery.data.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Tutup detail WebApp"
+                    onClick={() => setSelectedSlug(null)}
+                    className="w-10 h-10 shrink-0 rounded-full border border-border-subtle inline-flex items-center justify-center hover:bg-bg-soft"
+                  >
+                    <X className="w-5 h-5" aria-hidden="true" />
+                  </button>
                 </div>
-                <div className="pt-2 flex items-center justify-end gap-2">
+
+                <div className="aspect-video rounded-xl overflow-hidden bg-bg-soft border border-border-subtle">
+                  <img
+                    src={detailQuery.data.thumbnail_url}
+                    alt={detailQuery.data.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                <div className="space-y-2 text-sm text-text-secondary leading-relaxed whitespace-pre-line">
+                  {detailQuery.data.description_md || detailQuery.data.summary}
+                </div>
+
+                <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setSelectedSlug(null)}
-                    style={{ backgroundColor: 'var(--bg-interactive)', color: 'var(--text-primary)' }}
-                    className="min-h-[42px] px-4 rounded-full text-xs font-semibold"
+                    className="min-h-[44px] px-5 rounded-full border border-border-subtle text-sm font-bold hover:bg-bg-soft"
                   >
                     Tutup
                   </button>
@@ -425,15 +376,16 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     href={detailQuery.data.app_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }}
-                    className="min-h-[42px] px-5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold"
                   >
-                    <span>Buka App Sekarang</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Buka Aplikasi</span>
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   </a>
                 </div>
               </>
-            ) : null}
+            ) : (
+              <p className="text-sm text-text-secondary">Detail aplikasi tidak ditemukan.</p>
+            )}
           </div>
         </div>
       )}

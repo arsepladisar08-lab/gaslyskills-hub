@@ -1,5 +1,6 @@
--- GASLYSKILLS HUB — SUPABASE POSTGRESQL SCHEMA, INDEXES & RLS
--- Region yang disarankan: ap-southeast-1 (Singapura)
+-- GASLYSKILLS HUB — SUPABASE POSTGRESQL SCHEMA, INDEXES, TRIGGERS & RLS
+-- Architecture Tier: TIER_3_HYBRID_SAAS (GASLY v3.5.0)
+-- Region disarankan: ap-southeast-1 (Singapura)
 
 create extension if not exists "pgcrypto";
 
@@ -74,7 +75,7 @@ create table if not exists public.member_favorites (
   unique (user_id, target_type, target_id)
 );
 
--- 6. Tabel Pendaftaran Webinar
+-- 6. Tabel Pendaftaran Webinar (dengan jejak sinkronisasi Google Sheets)
 create table if not exists public.webinar_registrations (
   id uuid primary key default gen_random_uuid(),
   webinar_id uuid not null references public.webinars(id) on delete cascade,
@@ -92,6 +93,55 @@ create index if not exists idx_apps_showcase_list on public.apps_showcase (is_pu
 create index if not exists idx_guides_list on public.guides (is_published, guide_type, category);
 create index if not exists idx_webinars_schedule on public.webinars (status, scheduled_at asc);
 create index if not exists idx_favorites_user on public.member_favorites (user_id);
+create index if not exists idx_webinar_reg_sync on public.webinar_registrations (synced_to_sheets_at) where synced_to_sheets_at is null;
+
+-- Trigger otomatis updated_at
+create or replace function public.touch_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_apps_updated on public.apps_showcase;
+create trigger trg_apps_updated before update on public.apps_showcase
+  for each row execute procedure public.touch_updated_at();
+
+drop trigger if exists trg_guides_updated on public.guides;
+create trigger trg_guides_updated before update on public.guides
+  for each row execute procedure public.touch_updated_at();
+
+drop trigger if exists trg_webinars_updated on public.webinars;
+create trigger trg_webinars_updated before update on public.webinars
+  for each row execute procedure public.touch_updated_at();
+
+drop trigger if exists trg_member_profiles_updated on public.member_profiles;
+create trigger trg_member_profiles_updated before update on public.member_profiles
+  for each row execute procedure public.touch_updated_at();
+
+-- Trigger otomatis buat member_profiles saat Google OAuth pertama kali login
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.member_profiles (id, email, full_name, role, membership_status, source_channel)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', 'Member'),
+    'USER',
+    'PENDING',
+    'google_oauth'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
 
 -- Aktifkan RLS pada semua tabel
 alter table public.member_profiles enable row level security;
@@ -118,33 +168,46 @@ returns boolean language sql stable security definer as $$
   );
 $$;
 
--- Kebijakan RLS
+-- Kebijakan RLS (idempotent drop + create)
+drop policy if exists "Publik baca apps terbit" on public.apps_showcase;
 create policy "Publik baca apps terbit" on public.apps_showcase
   for select using (is_published = true or public.is_admin());
 
+drop policy if exists "Admin kelola apps" on public.apps_showcase;
 create policy "Admin kelola apps" on public.apps_showcase
-  for all using (public.is_admin());
+  for all using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists "Baca panduan sesuai akses" on public.guides;
 create policy "Baca panduan sesuai akses" on public.guides
   for select using (
     (is_published = true and (access_level = 'public' or public.is_active_member()))
     or public.is_admin()
   );
 
+drop policy if exists "Admin kelola guides" on public.guides;
 create policy "Admin kelola guides" on public.guides
-  for all using (public.is_admin());
+  for all using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists "Publik baca webinar" on public.webinars;
 create policy "Publik baca webinar" on public.webinars
   for select using (true);
 
+drop policy if exists "Admin kelola webinar" on public.webinars;
 create policy "Admin kelola webinar" on public.webinars
-  for all using (public.is_admin());
+  for all using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists "User baca profil sendiri" on public.member_profiles;
 create policy "User baca profil sendiri" on public.member_profiles
   for select using (id = auth.uid() or public.is_admin());
 
+drop policy if exists "Admin kelola profil member" on public.member_profiles;
+create policy "Admin kelola profil member" on public.member_profiles
+  for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "User kelola favorit sendiri" on public.member_favorites;
 create policy "User kelola favorit sendiri" on public.member_favorites
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+drop policy if exists "User lihat & daftar webinar sendiri" on public.webinar_registrations;
 create policy "User lihat & daftar webinar sendiri" on public.webinar_registrations
   for all using (user_id = auth.uid() or public.is_admin()) with check (user_id = auth.uid());

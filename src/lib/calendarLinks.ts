@@ -65,3 +65,5 @@ export function formatWibDateTime(isoDate: string): { dateLabel: string; timeLab
     }).format(d) + ' WIB';
   return { dateLabel, timeLabel };
 }
+
+export const downloadIcsFile = downloadWebinarIcs;

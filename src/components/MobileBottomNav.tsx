@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Calendar, LayoutGrid, User } from 'lucide-react';
+import { BookOpen, Calendar, Home, LayoutGrid, User } from 'lucide-react';
 import { ActiveTab } from '../types/hub';
 
 interface MobileBottomNavProps {
@@ -7,7 +7,8 @@ interface MobileBottomNavProps {
   onSelectTab: (tab: ActiveTab) => void;
 }
 
-const ITEMS: { id: ActiveTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const ITEMS: Array<{ id: ActiveTab; label: string; icon: React.FC<{ className?: string }> }> = [
+  { id: 'beranda', label: 'Beranda', icon: Home },
   { id: 'galeri', label: 'Galeri', icon: LayoutGrid },
   { id: 'panduan', label: 'Panduan', icon: BookOpen },
   { id: 'webinar', label: 'Webinar', icon: Calendar },
@@ -17,30 +18,31 @@ const ITEMS: { id: ActiveTab; label: string; icon: React.ComponentType<{ classNa
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, onSelectTab }) => {
   return (
     <nav
-      aria-label="Navigasi mobile"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)'
-      }}
-      className="fixed bottom-0 inset-x-0 z-30 lg:hidden border-t flex justify-around py-1.5 px-2"
+      aria-label="Navigasi bawah mobile"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur border-t border-border-subtle px-2 py-1.5"
     >
-      {ITEMS.map((item) => {
-        const Icon = item.icon;
-        const isActive =
-          activeTab === item.id || (item.id === 'galeri' && activeTab === 'beranda');
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onSelectTab(item.id)}
-            style={{ color: isActive ? 'var(--accent-solid)' : 'var(--text-helper)' }}
-            className="min-w-[64px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold"
-          >
-            <Icon className="w-5 h-5" aria-hidden="true" />
-            <span>{item.label}</span>
-          </button>
-        );
-      })}
+      <div className="max-w-lg mx-auto grid grid-cols-5 gap-1">
+        {ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectTab(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`min-h-[44px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-150 ${
+                isActive
+                  ? 'bg-accent-tangerine text-on-accent-tangerine font-bold'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 };

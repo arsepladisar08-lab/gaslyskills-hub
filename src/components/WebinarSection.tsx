@@ -1,15 +1,42 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, Clock, Download, Lock, PlayCircle, User } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { WebinarListItem } from '../types/hub';
+import {
+  CalendarPlus,
+  CheckCircle2,
+  Download,
+  Globe,
+  Lock,
+  PlayCircle,
+  UserCheck
+} from 'lucide-react';
 import { fetchWebinarsList } from '../lib/supabaseClient';
-import { buildGoogleCalendarUrl, downloadWebinarIcs, formatWibDateTime } from '../lib/calendarLinks';
+import { buildGoogleCalendarUrl, downloadWebinarIcs } from '../lib/calendarLinks';
+import { WebinarListItem } from '../types/hub';
 
 interface WebinarSectionProps {
   registeredWebinarIds: string[];
   hasActiveMembership: boolean;
   onRegisterWebinar: (webinarId: string) => void;
   onOpenLogin: () => void;
+}
+
+function formatWibDateParts(iso: string): { dayLabel: string; timeLabel: string } {
+  const d = new Date(iso);
+  const dayLabel = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    timeZone: 'Asia/Jakarta'
+  })
+    .format(d)
+    .toUpperCase();
+  const timeLabel = `${new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta'
+  }).format(d)} WIB`;
+  return { dayLabel, timeLabel };
 }
 
 export const WebinarSection: React.FC<WebinarSectionProps> = ({
@@ -20,173 +47,190 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
 }) => {
   const [tab, setTab] = useState<'upcoming' | 'completed'>('upcoming');
 
-  const { data: webinars = [], isLoading } = useQuery({
-    queryKey: ['webinars_list'],
-    queryFn: fetchWebinarsList,
-    staleTime: 60_000
+  const { data, isLoading } = useQuery({
+    queryKey: ['webinars-list'],
+    queryFn: fetchWebinarsList
   });
 
-  const filtered = webinars.filter((w) => w.status === tab);
+  const webinars = (data || []).filter((w) => w.status === tab);
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="mb-6">
-        <p className="font-display italic text-sm sm:text-base mb-1" style={{ color: 'var(--accent-solid)' }}>
-          Belajar langsung bersama praktisi
-        </p>
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-          Jadwal Webinar &amp; Arsip Rekaman
-        </h2>
-      </div>
+    <section className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 lg:pt-8 pb-10">
+      {/* Header + Pill Tabs 1:1 Stitch */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div className="flex flex-col gap-1">
+          <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
+            Sesi praktik langsung &amp; tanya jawab
+          </span>
+          <div className="flex items-center gap-3">
+            <h1 className="font-display font-extrabold text-3xl lg:text-[32px] lg:leading-[38px] tracking-[-0.02em] text-text-primary">
+              Webinar Komunitas
+            </h1>
+            <svg width="48" height="24" viewBox="0 0 64 26" className="w-12 h-6 shrink-0 hidden sm:block" fill="none" aria-hidden="true">
+              <path
+                d="M3 18C18 22 36 16 56 6M56 6L46 4M56 6L52 16"
+                stroke="#E67E17"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 mb-7">
-        {[
-          { id: 'upcoming', label: 'Jadwal Mendatang' },
-          { id: 'completed', label: 'Arsip & Rekaman' }
-        ].map((item) => {
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id as 'upcoming' | 'completed')}
-              style={
-                active
-                  ? { backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }
-                  : { backgroundColor: 'var(--bg-interactive)', color: 'var(--text-secondary)' }
-              }
-              className="min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-semibold"
-            >
-              {item.label}
-            </button>
-          );
-        })}
+        <div
+          role="tablist"
+          aria-label="Tab jadwal webinar"
+          className="inline-flex items-center gap-1 p-1 rounded-full bg-bg-soft self-start sm:self-auto"
+        >
+          <button
+            role="tab"
+            type="button"
+            aria-selected={tab === 'upcoming'}
+            onClick={() => setTab('upcoming')}
+            className={`inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors duration-150 ${
+              tab === 'upcoming'
+                ? 'bg-accent-tangerine text-on-accent-tangerine'
+                : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            Jadwal Mendatang
+          </button>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={tab === 'completed'}
+            onClick={() => setTab('completed')}
+            className={`inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors duration-150 ${
+              tab === 'completed'
+                ? 'bg-accent-tangerine text-on-accent-tangerine'
+                : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            Arsip &amp; Rekaman
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
-        <div className="space-y-4 animate-pulse">
-          {[0, 1].map((i) => (
-            <div key={i} className="h-36 rounded-2xl" style={{ backgroundColor: 'var(--bg-surface)' }} />
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div key={idx} className="h-36 rounded-2xl border border-border-subtle bg-bg-soft animate-pulse" />
           ))}
         </div>
-      ) : filtered.length === 0 ? (
-        <div
-          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-          className="rounded-2xl border p-10 text-center"
-        >
-          <p className="text-sm font-bold">Belum ada jadwal webinar di tab ini.</p>
+      ) : webinars.length === 0 ? (
+        <div className="rounded-2xl border border-border-subtle bg-bg-soft p-10 text-center">
+          <p className="text-sm font-semibold text-text-secondary">
+            Belum ada sesi pada tab ini. Pantau terus jadwal terbaru komunitas Gaslyskills.
+          </p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {filtered.map((w: WebinarListItem) => {
-            const { dateLabel, timeLabel } = formatWibDateTime(w.scheduled_at);
+        <div className="flex flex-col gap-4">
+          {webinars.map((w: WebinarListItem) => {
+            const { dayLabel, timeLabel } = formatWibDateParts(w.scheduled_at);
             const isRegistered = registeredWebinarIds.includes(w.id);
 
             return (
               <article
                 key={w.id}
-                style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-                className="rounded-2xl border p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                className="bg-surface border border-border-subtle rounded-2xl p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
               >
-                <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                  {/* Date Box */}
-                  <div
-                    style={{ backgroundColor: 'var(--bg-base)', borderColor: 'var(--border-subtle)' }}
-                    className="rounded-xl border px-4 py-3 shrink-0 sm:w-40"
-                  >
-                    <p className="text-xs font-bold tabular-nums" style={{ color: 'var(--accent-solid)' }}>
-                      {dateLabel}
-                    </p>
-                    <p className="text-sm font-extrabold font-mono-code tabular-nums mt-0.5" style={{ color: 'var(--text-primary)' }}>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-5 flex-1">
+                  {/* #F4F4F5 WIB Date/Time Block */}
+                  <div className="shrink-0 sm:w-36 rounded-xl bg-bg-soft text-on-bg-soft p-3.5 flex flex-col items-start sm:items-center justify-center gap-1">
+                    <span className="font-mono text-xs font-semibold text-text-secondary uppercase tabular-nums">
+                      {dayLabel}
+                    </span>
+                    <span className="font-display font-bold text-[17px] text-text-primary tabular-nums">
                       {timeLabel}
-                    </p>
-                    <p className="text-[11px] mt-1 inline-flex items-center gap-1" style={{ color: 'var(--text-helper)' }}>
-                      <Clock className="w-3 h-3" aria-hidden="true" />
+                    </span>
+                    <span className="font-mono text-[11px] text-text-helper tabular-nums">
                       {w.duration_min} menit
-                    </p>
+                    </span>
                   </div>
 
-                  {/* Content */}
-                  <div className="space-y-1.5">
-                    <h3 className="text-base sm:text-lg font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-accent-cream text-on-accent-cream text-xs font-bold">
+                        {w.status === 'upcoming' ? 'Live Workshop' : 'Rekaman Sesi'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-bg-soft text-text-secondary text-xs font-semibold">
+                        <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                        Pemateri: {w.speaker_name}
+                      </span>
+                    </div>
+
+                    <h2 className="font-display font-bold text-[17px] leading-[23px] text-text-primary">
                       {w.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
-                      {w.summary}
-                    </p>
-                    <p className="text-xs inline-flex items-center gap-1.5 pt-1" style={{ color: 'var(--text-helper)' }}>
-                      <User className="w-3.5 h-3.5" aria-hidden="true" />
-                      Pemateri: <strong style={{ color: 'var(--text-primary)' }}>{w.speaker_name}</strong>
-                    </p>
+                    </h2>
+                    <p className="text-sm text-text-secondary">{w.summary}</p>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0 lg:w-52">
+                {/* Action Cluster */}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {w.status === 'upcoming' ? (
                     <>
-                      {isRegistered ? (
-                        <span
-                          style={{ backgroundColor: 'var(--success-soft-bg)', color: 'var(--success-soft-text)' }}
-                          className="min-h-[42px] px-4 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                        >
-                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                          Terdaftar
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onRegisterWebinar(w.id)}
-                          style={{ backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }}
-                          className="min-h-[42px] px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-95"
-                        >
-                          Daftar 1-Klik
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => onRegisterWebinar(w.id)}
+                        disabled={isRegistered}
+                        className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full text-sm font-bold transition-colors ${
+                          isRegistered
+                            ? 'bg-status-success-bg text-status-success-text cursor-default'
+                            : 'bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover'
+                        }`}
+                      >
+                        {isRegistered ? (
+                          <>
+                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                            <span>Terdaftar</span>
+                          </>
+                        ) : (
+                          <>
+                            <UserCheck className="w-4 h-4" aria-hidden="true" />
+                            <span>Daftar 1-Klik</span>
+                          </>
+                        )}
+                      </button>
 
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={buildGoogleCalendarUrl(w)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                          className="flex-1 min-h-[40px] px-3 rounded-full border text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-black/5"
-                        >
-                          <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Google Cal</span>
-                        </a>
-                        <button
-                          type="button"
-                          aria-label="Unduh file pengingat kalender .ics"
-                          onClick={() => downloadWebinarIcs(w)}
-                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
-                          className="min-w-[40px] min-h-[40px] rounded-full border inline-flex items-center justify-center hover:bg-black/5"
-                        >
-                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
+                      <a
+                        href={buildGoogleCalendarUrl(w)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary text-sm font-semibold transition-colors"
+                      >
+                        <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                        <span>Google Calendar</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        aria-label="Unduh file kalender .ics"
+                        onClick={() => downloadWebinarIcs(w)}
+                        className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary transition-colors"
+                      >
+                        <Download className="w-4 h-4" aria-hidden="true" />
+                      </button>
                     </>
                   ) : hasActiveMembership && w.recording_url ? (
                     <a
                       href={w.recording_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ backgroundColor: 'var(--accent-solid)', color: 'var(--accent-text-on-solid)' }}
-                      className="min-h-[42px] px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold"
                     >
                       <PlayCircle className="w-4 h-4" aria-hidden="true" />
-                      Tonton Rekaman
+                      <span>Tonton Rekaman</span>
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={onOpenLogin}
-                      style={{ backgroundColor: 'var(--bg-interactive)', color: 'var(--text-secondary)' }}
-                      className="min-h-[42px] px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold hover:opacity-90"
                     >
-                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                      Rekaman (Member)
+                      <Lock className="w-4 h-4" aria-hidden="true" />
+                      <span>Khusus Member Aktif</span>
                     </button>
                   )}
                 </div>
