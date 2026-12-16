@@ -94,6 +94,10 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
           <input
             ref={searchInputRef}
             id="gallery-search"
+            data-guide-target="gallery-search"
+            data-guide-perch="bottom"
+            data-guide-mood="thinking"
+            data-guide-tip="Cari WebApp berdasarkan nama atau kegunaannya."
             type="search"
             value={rawSearch}
             onChange={(e) => setRawSearch(e.target.value)}

@@ -107,6 +107,10 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
+          data-guide-target="admin-add-btn"
+          data-guide-perch="left"
+          data-guide-mood="pointing"
+          data-guide-tip="Klik untuk menambah WebApp baru ke katalog komunitas."
           className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold self-start sm:self-auto transition-colors"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />

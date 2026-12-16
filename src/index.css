@@ -37,6 +37,10 @@ body {
   line-height: 1.6;
   margin: 0;
   background-color: var(--bg-base);
+  background-image:
+    linear-gradient(to right, rgba(228, 228, 231, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(228, 228, 231, 0.55) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
 }
@@ -58,11 +62,45 @@ body {
   outline-offset: 2px;
 }
 
+/* Animasi Maskot Rubah Pandu • Gasly (1:1 Stitch) */
+@keyframes genieTailWag {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes genieBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+#genie-tail {
+  transform-box: fill-box;
+  transform-origin: 85% 70%;
+  animation: genieTailWag 2.8s ease-in-out infinite;
+}
+
+.genie-eye-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: genieBlink 4.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  #genie-mascot-actor, #genie-fox-svg, #genie-particles, #genie-tail, .genie-eye-group {
+    animation: none !important;
   }
 }

@@ -338,6 +338,10 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari panduan atau tips..."
+            data-guide-target="guide-search"
+            data-guide-perch="bottom"
+            data-guide-mood="thinking"
+            data-guide-tip="Cari panduan teknis atau tips cepat di sini."
             aria-label="Cari panduan atau tips"
             className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-full bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper focus:outline-none focus:border-text-primary"
           />

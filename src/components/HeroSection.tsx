@@ -26,7 +26,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenWebinars
 }) => {
   return (
-    <div className="bg-bg-base">
+    <div>
       {/* Split Hero 1:1 Stitch */}
       <section className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 pb-8 lg:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
@@ -79,6 +79,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={onExploreGallery}
+                  data-guide-target="hero-cta"
+                  data-guide-perch="top"
+                  data-guide-mood="pointing"
+                  data-guide-tip="Mulai jelajahi WebApps karya komunitas di sini!"
                   className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover font-bold text-sm transition-colors duration-150"
                 >
                   <span>Jelajahi Galeri</span>
@@ -191,7 +195,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Center: Soft Neutral Gray Bento Process Card */}
-          <article className="lg:col-span-4 rounded-2xl bg-bg-soft text-on-bg-soft p-6 flex flex-col justify-between gap-4">
+          <article
+            data-guide-target="bento-alur"
+            data-guide-perch="top"
+            data-guide-mood="idle"
+            data-guide-tip="Setiap aplikasi sudah dikurasi agar siap pakai."
+            className="lg:col-span-4 rounded-2xl bg-bg-soft text-on-bg-soft p-6 flex flex-col justify-between gap-4"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-badge-dark text-on-badge-dark">
                 <Layers className="w-5 h-5" aria-hidden="true" />

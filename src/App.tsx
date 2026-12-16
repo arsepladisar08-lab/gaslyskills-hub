@@ -8,7 +8,7 @@ import {
   fetchCurrentMemberProfile,
   fetchMemberFavorites,
   fetchMyWebinarRegistrations,
-  getSupabaseClient,
+  getAuthSessionUser,
   isLiveSupabase,
   registerWebinarOneClick,
   signInWithGoogle,
@@ -21,6 +21,7 @@ import { HeroSection } from './components/HeroSection';
 import { GallerySection } from './components/GallerySection';
 import { GuidesSection } from './components/GuidesSection';
 import { WebinarSection } from './components/WebinarSection';
+import { FoxMascot } from './components/FoxMascot';
 
 const MemberSection = React.lazy(() =>
   import('./components/MemberSection').then((m) => ({ default: m.MemberSection }))
@@ -70,46 +71,32 @@ function HubContent() {
 
   useEffect(() => {
     if (!isLiveSupabase) return;
-    let unsubscribe: (() => void) | null = null;
+    let cancelled = false;
 
-    void getSupabaseClient().then((client) => {
-      if (!client) return;
-      void client.auth.getSession().then(async ({ data }) => {
-        const authUser = data.session?.user;
-        if (authUser) {
-          const [profile, favs, regIds] = await Promise.all([
-            fetchCurrentMemberProfile(authUser.id),
-            fetchMemberFavorites(authUser.id),
-            fetchMyWebinarRegistrations(authUser.id)
-          ]);
-          setUser(
-            profile || {
-              id: authUser.id,
-              email: authUser.email || '',
-              full_name: authUser.user_metadata?.full_name || 'Member',
-              role: 'USER',
-              membership_status: 'PENDING'
-            }
-          );
-          setFavoriteAppIds(favs.appIds);
-          setFavoriteGuideIds(favs.guideIds);
-          setRegisteredWebinarIds(regIds);
+    void getAuthSessionUser().then(async (authUser) => {
+      if (cancelled || !authUser) return;
+      const [profile, favs, regIds] = await Promise.all([
+        fetchCurrentMemberProfile(authUser.id),
+        fetchMemberFavorites(authUser.id),
+        fetchMyWebinarRegistrations(authUser.id)
+      ]);
+      if (cancelled) return;
+      setUser(
+        profile || {
+          id: authUser.id,
+          email: authUser.email,
+          full_name: authUser.fullName,
+          role: 'USER',
+          membership_status: 'PENDING'
         }
-      });
-
-      const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
-        if (!session?.user) {
-          setUser(null);
-          setFavoriteAppIds([]);
-          setFavoriteGuideIds([]);
-          setRegisteredWebinarIds([]);
-        }
-      });
-      unsubscribe = () => sub.subscription.unsubscribe();
+      );
+      setFavoriteAppIds(favs.appIds);
+      setFavoriteGuideIds(favs.guideIds);
+      setRegisteredWebinarIds(regIds);
     });
 
     return () => {
-      if (unsubscribe) unsubscribe();
+      cancelled = true;
     };
   }, []);
 
@@ -205,7 +192,7 @@ function HubContent() {
   const hasActiveMembership = Boolean(user && user.membership_status === 'ACTIVE');
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg-base text-text-primary">
+    <div className="min-h-screen flex flex-col text-text-primary">
       <div
         aria-live="polite"
         className="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"
@@ -353,6 +340,7 @@ function HubContent() {
       </footer>
 
       <MobileBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      <FoxMascot activeTab={activeTab} />
 
       {loginModalOpen && (
         <div

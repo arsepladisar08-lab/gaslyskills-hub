@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   AppShowcaseDetail,
   AppShowcaseListItem,
@@ -9,69 +8,159 @@ import {
 } from '../types/hub';
 import { SEED_APPS, SEED_GUIDES, SEED_WEBINARS } from '../data/seedData';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
 
 export const isLiveSupabase = Boolean(supabaseUrl && supabaseAnonKey);
 
-let supabasePromise: Promise<SupabaseClient | null> | null = null;
+const TOKEN_STORAGE_KEY = 'gaslyskills_hub_access_token';
+const PAGE_SIZE = 12;
 
-/**
- * Lazy dynamic import + explicit global.fetch wrapper.
- * Menghindari crash "Cannot set property fetch of #<Window> which has only a getter"
- * pada lingkungan preview seperti Google AI Studio.
- */
-export async function getSupabaseClient(): Promise<SupabaseClient | null> {
-  if (!isLiveSupabase) return null;
-  if (!supabasePromise) {
-    supabasePromise = import('@supabase/supabase-js').then(({ createClient }) =>
-      createClient(supabaseUrl, supabaseAnonKey, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        },
-        global: {
-          fetch: (...args) => globalThis.fetch(...args)
-        }
-      })
-    );
+function getAccessToken(): string | null {
+  try {
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
   }
-  return supabasePromise;
 }
 
-const PAGE_SIZE = 12;
+function setAccessToken(token: string | null): void {
+  try {
+    if (token) {
+      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Abaikan jika sessionStorage dibatasi sandbox
+  }
+}
+
+function buildHeaders(extra?: Record<string, string>): HeadersInit {
+  const token = getAccessToken();
+  return {
+    apikey: supabaseAnonKey,
+    Authorization: `Bearer ${token || supabaseAnonKey}`,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+}
+
+/**
+ * Menggunakan globalThis.fetch bawaan browser secara langsung (0% polyfill).
+ * Aman 100% di Google AI Studio Preview (fetch bawaan getter-only) & Cloudflare Pages.
+ */
+async function restFetch(pathWithQuery: string, init?: RequestInit): Promise<Response> {
+  return globalThis.fetch(`${supabaseUrl}${pathWithQuery}`, init);
+}
+
+export interface AuthSessionUser {
+  id: string;
+  email: string;
+  fullName: string;
+}
+
+export async function getAuthSessionUser(): Promise<AuthSessionUser | null> {
+  if (!isLiveSupabase) return null;
+
+  // Tangkap #access_token=... dari callback Google OAuth Supabase
+  if (typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const tokenFromHash = hashParams.get('access_token');
+    if (tokenFromHash) {
+      setAccessToken(tokenFromHash);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+
+  const token = getAccessToken();
+  if (!token) return null;
+
+  const res = await restFetch('/auth/v1/user', {
+    method: 'GET',
+    headers: {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${token}`
+    }
+  });
+  if (!res.ok) {
+    setAccessToken(null);
+    return null;
+  }
+  const userJson = (await res.json()) as {
+    id?: string;
+    email?: string;
+    user_metadata?: { full_name?: string; name?: string };
+  };
+  if (!userJson.id) return null;
+  return {
+    id: userJson.id,
+    email: userJson.email || '',
+    fullName: userJson.user_metadata?.full_name || userJson.user_metadata?.name || 'Member'
+  };
+}
+
+export async function signInWithGoogle(): Promise<void> {
+  if (!isLiveSupabase) return;
+  const redirectTo = encodeURIComponent(window.location.origin);
+  window.location.assign(`${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`);
+}
+
+export async function signOutUser(): Promise<void> {
+  const token = getAccessToken();
+  if (isLiveSupabase && token) {
+    try {
+      await restFetch('/auth/v1/logout', {
+        method: 'POST',
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${token}`
+        }
+      });
+    } catch {
+      // Tetap lanjut hapus sesi lokal
+    }
+  }
+  setAccessToken(null);
+}
 
 export async function fetchAppsPage(params: {
   page: number;
   category: string;
   search: string;
 }): Promise<{ items: AppShowcaseListItem[]; total: number }> {
-  const client = await getSupabaseClient();
-  if (client) {
-    let query = client
-      .from('apps_showcase')
-      .select(
-        'id, slug, title, summary, category, badge_type, app_url, thumbnail_url, is_featured',
-        { count: 'exact' }
-      )
-      .eq('is_published', true)
-      .order('is_featured', { ascending: false })
-      .order('created_at', { ascending: false });
+  if (isLiveSupabase) {
+    const qs = new URLSearchParams();
+    qs.set(
+      'select',
+      'id,slug,title,summary,category,badge_type,app_url,thumbnail_url,is_featured'
+    );
+    qs.set('is_published', 'eq.true');
+    qs.set('order', 'is_featured.desc,created_at.desc');
 
     if (params.category && params.category !== 'Semua') {
-      query = query.eq('category', params.category);
+      qs.set('category', `eq.${params.category}`);
     }
     if (params.search.trim()) {
-      const term = `%${params.search.trim()}%`;
-      query = query.or(`title.ilike.${term},summary.ilike.${term}`);
+      const term = params.search.trim();
+      qs.set('or', `(title.ilike.*${term}*,summary.ilike.*${term}*)`);
     }
 
     const from = params.page * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
-    const { data, count, error } = await query.range(from, to);
-    if (error) throw new Error(error.message);
-    return { items: (data as AppShowcaseListItem[]) || [], total: count || 0 };
+    const res = await restFetch(`/rest/v1/apps_showcase?${qs.toString()}`, {
+      method: 'GET',
+      headers: buildHeaders({
+        Range: `${from}-${to}`,
+        Prefer: 'count=exact'
+      })
+    });
+    if (!res.ok) throw new Error(`Gagal memuat galeri (${res.status})`);
+    const items = (await res.json()) as AppShowcaseListItem[];
+    const contentRange = res.headers.get('content-range') || '';
+    const totalMatch = contentRange.split('/')[1];
+    const total = totalMatch && totalMatch !== '*' ? Number(totalMatch) : items.length;
+    return { items, total };
   }
 
   const q = params.search.trim().toLowerCase();
@@ -89,15 +178,14 @@ export async function fetchAppsPage(params: {
 }
 
 export async function fetchAppDetail(slug: string): Promise<AppShowcaseDetail | null> {
-  const client = await getSupabaseClient();
-  if (client) {
-    const { data, error } = await client
-      .from('apps_showcase')
-      .select('*')
-      .eq('slug', slug)
-      .single();
-    if (error) throw new Error(error.message);
-    return data as AppShowcaseDetail;
+  if (isLiveSupabase) {
+    const qs = new URLSearchParams({ select: '*', slug: `eq.${slug}` });
+    const res = await restFetch(`/rest/v1/apps_showcase?${qs.toString()}`, {
+      method: 'GET',
+      headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as AppShowcaseDetail;
   }
   return SEED_APPS.find((item) => item.slug === slug) || null;
 }
@@ -106,25 +194,25 @@ export async function fetchGuidesList(params: {
   guideType: 'all' | 'guide' | 'tip';
   search: string;
 }): Promise<GuideListItem[]> {
-  const client = await getSupabaseClient();
-  if (client) {
-    let query = client
-      .from('guides')
-      .select('id, slug, title, excerpt, guide_type, category, access_level, reading_time_min')
-      .eq('is_published', true)
-      .order('created_at', { ascending: false });
-
+  if (isLiveSupabase) {
+    const qs = new URLSearchParams({
+      select: 'id,slug,title,excerpt,guide_type,category,access_level,reading_time_min',
+      is_published: 'eq.true',
+      order: 'created_at.desc'
+    });
     if (params.guideType !== 'all') {
-      query = query.eq('guide_type', params.guideType);
+      qs.set('guide_type', `eq.${params.guideType}`);
     }
     if (params.search.trim()) {
-      const term = `%${params.search.trim()}%`;
-      query = query.or(`title.ilike.${term},excerpt.ilike.${term}`);
+      const term = params.search.trim();
+      qs.set('or', `(title.ilike.*${term}*,excerpt.ilike.*${term}*)`);
     }
-
-    const { data, error } = await query;
-    if (error) throw new Error(error.message);
-    return (data as GuideListItem[]) || [];
+    const res = await restFetch(`/rest/v1/guides?${qs.toString()}`, {
+      method: 'GET',
+      headers: buildHeaders()
+    });
+    if (!res.ok) throw new Error(`Gagal memuat panduan (${res.status})`);
+    return (await res.json()) as GuideListItem[];
   }
 
   const q = params.search.trim().toLowerCase();
@@ -140,15 +228,14 @@ export async function fetchGuideDetail(
   slug: string,
   hasActiveMembership: boolean
 ): Promise<GuideDetail | null> {
-  const client = await getSupabaseClient();
-  if (client) {
-    const { data, error } = await client
-      .from('guides')
-      .select('*')
-      .eq('slug', slug)
-      .single();
-    if (error) throw new Error(error.message);
-    return data as GuideDetail;
+  if (isLiveSupabase) {
+    const qs = new URLSearchParams({ select: '*', slug: `eq.${slug}` });
+    const res = await restFetch(`/rest/v1/guides?${qs.toString()}`, {
+      method: 'GET',
+      headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as GuideDetail;
   }
 
   const found = SEED_GUIDES.find((g) => g.slug === slug);
@@ -160,59 +247,49 @@ export async function fetchGuideDetail(
 }
 
 export async function fetchWebinarsList(): Promise<WebinarListItem[]> {
-  const client = await getSupabaseClient();
-  if (client) {
-    const { data, error } = await client
-      .from('webinars')
-      .select('id, slug, title, summary, speaker_name, scheduled_at, duration_min, status, recording_url')
-      .order('scheduled_at', { ascending: true });
-    if (error) throw new Error(error.message);
-    return (data as WebinarListItem[]) || [];
+  if (isLiveSupabase) {
+    const qs = new URLSearchParams({
+      select: 'id,slug,title,summary,speaker_name,scheduled_at,duration_min,status,recording_url',
+      order: 'scheduled_at.asc'
+    });
+    const res = await restFetch(`/rest/v1/webinars?${qs.toString()}`, {
+      method: 'GET',
+      headers: buildHeaders()
+    });
+    if (!res.ok) throw new Error(`Gagal memuat webinar (${res.status})`);
+    return (await res.json()) as WebinarListItem[];
   }
   return SEED_WEBINARS;
 }
 
-export async function signInWithGoogle(): Promise<void> {
-  const client = await getSupabaseClient();
-  if (!client) return;
-  const { error } = await client.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: window.location.origin
-    }
-  });
-  if (error) throw new Error(error.message);
-}
-
-export async function signOutUser(): Promise<void> {
-  const client = await getSupabaseClient();
-  if (!client) return;
-  const { error } = await client.auth.signOut();
-  if (error) throw new Error(error.message);
-}
-
 export async function fetchCurrentMemberProfile(userId: string): Promise<MemberProfile | null> {
-  const client = await getSupabaseClient();
-  if (!client) return null;
-  const { data, error } = await client
-    .from('member_profiles')
-    .select('id, email, full_name, role, membership_status, source_channel')
-    .eq('id', userId)
-    .single();
-  if (error) return null;
-  return data as MemberProfile;
+  if (!isLiveSupabase) return null;
+  const qs = new URLSearchParams({
+    select: 'id,email,full_name,role,membership_status,source_channel',
+    id: `eq.${userId}`
+  });
+  const res = await restFetch(`/rest/v1/member_profiles?${qs.toString()}`, {
+    method: 'GET',
+    headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as MemberProfile;
 }
 
 export async function fetchMemberFavorites(
   userId: string
 ): Promise<{ appIds: string[]; guideIds: string[] }> {
-  const client = await getSupabaseClient();
-  if (!client) return { appIds: [], guideIds: [] };
-  const { data, error } = await client
-    .from('member_favorites')
-    .select('target_type, target_id')
-    .eq('user_id', userId);
-  if (error || !data) return { appIds: [], guideIds: [] };
+  if (!isLiveSupabase) return { appIds: [], guideIds: [] };
+  const qs = new URLSearchParams({
+    select: 'target_type,target_id',
+    user_id: `eq.${userId}`
+  });
+  const res = await restFetch(`/rest/v1/member_favorites?${qs.toString()}`, {
+    method: 'GET',
+    headers: buildHeaders()
+  });
+  if (!res.ok) return { appIds: [], guideIds: [] };
+  const data = (await res.json()) as Array<{ target_type: string; target_id: string }>;
   return {
     appIds: data.filter((r) => r.target_type === 'app').map((r) => String(r.target_id)),
     guideIds: data.filter((r) => r.target_type === 'guide').map((r) => String(r.target_id))
@@ -225,38 +302,48 @@ export async function syncToggleFavorite(params: {
   targetId: string;
   currentlyFavorited: boolean;
 }): Promise<void> {
-  const client = await getSupabaseClient();
-  if (!client) return;
+  if (!isLiveSupabase) return;
   if (params.currentlyFavorited) {
-    const { error } = await client
-      .from('member_favorites')
-      .delete()
-      .eq('user_id', params.userId)
-      .eq('target_type', params.targetType)
-      .eq('target_id', params.targetId);
-    if (error) throw new Error(error.message);
+    const qs = new URLSearchParams({
+      user_id: `eq.${params.userId}`,
+      target_type: `eq.${params.targetType}`,
+      target_id: `eq.${params.targetId}`
+    });
+    const res = await restFetch(`/rest/v1/member_favorites?${qs.toString()}`, {
+      method: 'DELETE',
+      headers: buildHeaders()
+    });
+    if (!res.ok) throw new Error(`Gagal menghapus favorit (${res.status})`);
   } else {
-    const { error } = await client.from('member_favorites').upsert(
+    const res = await restFetch(
+      '/rest/v1/member_favorites?on_conflict=user_id,target_type,target_id',
       {
-        user_id: params.userId,
-        target_type: params.targetType,
-        target_id: params.targetId
-      },
-      { onConflict: 'user_id,target_type,target_id' }
+        method: 'POST',
+        headers: buildHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({
+          user_id: params.userId,
+          target_type: params.targetType,
+          target_id: params.targetId
+        })
+      }
     );
-    if (error) throw new Error(error.message);
+    if (!res.ok) throw new Error(`Gagal menyimpan favorit (${res.status})`);
   }
 }
 
 export async function fetchMyWebinarRegistrations(userId: string): Promise<string[]> {
-  const client = await getSupabaseClient();
-  if (!client) return [];
-  const { data, error } = await client
-    .from('webinar_registrations')
-    .select('webinar_id')
-    .eq('user_id', userId)
-    .eq('status', 'REGISTERED');
-  if (error || !data) return [];
+  if (!isLiveSupabase) return [];
+  const qs = new URLSearchParams({
+    select: 'webinar_id',
+    user_id: `eq.${userId}`,
+    status: 'eq.REGISTERED'
+  });
+  const res = await restFetch(`/rest/v1/webinar_registrations?${qs.toString()}`, {
+    method: 'GET',
+    headers: buildHeaders()
+  });
+  if (!res.ok) return [];
+  const data = (await res.json()) as Array<{ webinar_id: string }>;
   return data.map((r) => String(r.webinar_id));
 }
 
@@ -264,36 +351,38 @@ export async function registerWebinarOneClick(params: {
   webinarId: string;
   user: MemberProfile;
 }): Promise<void> {
-  const client = await getSupabaseClient();
-  if (!client) return;
-  const { data, error } = await client
-    .from('webinar_registrations')
-    .upsert(
-      {
-        webinar_id: params.webinarId,
-        user_id: params.user.id,
-        attendee_email: params.user.email,
-        attendee_name: params.user.full_name,
-        status: 'REGISTERED'
-      },
-      { onConflict: 'webinar_id,user_id' }
-    )
-    .select('id')
-    .single();
-  if (error) throw new Error(error.message);
+  if (!isLiveSupabase) return;
+  const res = await restFetch('/rest/v1/webinar_registrations?on_conflict=webinar_id,user_id', {
+    method: 'POST',
+    headers: buildHeaders({
+      Prefer: 'resolution=merge-duplicates,return=representation',
+      Accept: 'application/vnd.pgrst.object+json'
+    }),
+    body: JSON.stringify({
+      webinar_id: params.webinarId,
+      user_id: params.user.id,
+      attendee_email: params.user.email,
+      attendee_name: params.user.full_name,
+      status: 'REGISTERED'
+    })
+  });
+  if (!res.ok) throw new Error(`Gagal mendaftar webinar (${res.status})`);
+  const saved = (await res.json()) as { id?: string };
 
   // Fire-and-forget outbox relay ke Google Sheets Bridge via Supabase Edge Function
-  void client.functions.invoke('sync-sheets-outbox', {
-    body: {
+  void restFetch('/functions/v1/sync-sheets-outbox', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({
       action: 'sync.webinarRegistration',
-      record_id: data?.id,
+      record_id: saved?.id,
       payload: {
         webinar_id: params.webinarId,
         attendee_email: params.user.email,
         attendee_name: params.user.full_name,
         status: 'REGISTERED'
       }
-    }
+    })
   });
 }
 
@@ -309,27 +398,28 @@ export async function upsertAppShowcase(item: {
   thumbnail_url: string;
   is_featured: boolean;
 }): Promise<AppShowcaseDetail> {
-  const client = await getSupabaseClient();
-  if (client) {
-    const payload = {
-      slug: item.slug,
-      title: item.title,
-      summary: item.summary,
-      description_md: item.description_md,
-      category: item.category,
-      badge_type: item.badge_type,
-      app_url: item.app_url,
-      thumbnail_url: item.thumbnail_url,
-      is_featured: item.is_featured,
-      is_published: true
-    };
-    const { data, error } = await client
-      .from('apps_showcase')
-      .upsert(payload, { onConflict: 'slug' })
-      .select('*')
-      .single();
-    if (error) throw new Error(error.message);
-    return data as AppShowcaseDetail;
+  if (isLiveSupabase) {
+    const res = await restFetch('/rest/v1/apps_showcase?on_conflict=slug', {
+      method: 'POST',
+      headers: buildHeaders({
+        Prefer: 'resolution=merge-duplicates,return=representation',
+        Accept: 'application/vnd.pgrst.object+json'
+      }),
+      body: JSON.stringify({
+        slug: item.slug,
+        title: item.title,
+        summary: item.summary,
+        description_md: item.description_md,
+        category: item.category,
+        badge_type: item.badge_type,
+        app_url: item.app_url,
+        thumbnail_url: item.thumbnail_url,
+        is_featured: item.is_featured,
+        is_published: true
+      })
+    });
+    if (!res.ok) throw new Error(`Gagal menyimpan WebApp (${res.status})`);
+    return (await res.json()) as AppShowcaseDetail;
   }
 
   return {

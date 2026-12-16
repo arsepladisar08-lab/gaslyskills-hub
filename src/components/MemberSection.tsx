@@ -82,7 +82,13 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
   return (
     <section className="max-w-4xl mx-auto px-4 lg:px-6 pt-6 lg:pt-8 pb-10 flex flex-col gap-6">
       {/* Profile Card 1:1 Stitch */}
-      <div className="bg-surface border border-border-subtle rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-guide-target="member-profile"
+        data-guide-perch="bottom"
+        data-guide-mood="celebrate"
+        data-guide-tip="Semua WebApp favorit dan webinar terdaftarmu ada di sini."
+        className="bg-surface border border-border-subtle rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div className="flex items-center gap-4">
           <div
             className="w-16 h-16 shrink-0 rounded-full bg-accent-cream text-on-accent-cream border border-border-subtle flex items-center justify-center font-display font-extrabold text-xl"
