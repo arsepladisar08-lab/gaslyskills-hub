@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -69,7 +70,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
             <svg width="48" height="24" viewBox="0 0 64 26" className="w-12 h-6 shrink-0 hidden sm:block" fill="none" aria-hidden="true">
               <path
                 d="M3 18C18 22 36 16 56 6M56 6L46 4M56 6L52 16"
-                stroke="#E67E17"
+                stroke="var(--accent-stroke)"
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -126,14 +127,18 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {webinars.map((w: WebinarListItem) => {
+          {webinars.map((w: WebinarListItem, idx: number) => {
             const { dayLabel, timeLabel } = formatWibDateParts(w.scheduled_at);
             const isRegistered = registeredWebinarIds.includes(w.id);
 
             return (
-              <article
+              <motion.article
                 key={w.id}
-                className="bg-surface border border-border-subtle rounded-2xl p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: Math.min(idx * 0.05, 0.25) }}
+                whileHover={{ y: -2 }}
+                className="bg-surface border border-border-subtle rounded-2xl p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 hover:border-accent-tangerine/70 hover:shadow-md transition-all duration-200"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-5 flex-1">
                   {/* #F4F4F5 WIB Date/Time Block */}
@@ -234,7 +239,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                     </button>
                   )}
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -319,7 +320,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
             <svg width="48" height="24" viewBox="0 0 64 26" className="w-12 h-6 shrink-0 hidden sm:block" fill="none" aria-hidden="true">
               <path
                 d="M3 18C18 22 36 16 56 6M56 6L46 4M56 6L52 16"
-                stroke="#E67E17"
+                stroke="var(--accent-stroke)"
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -391,12 +392,16 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {guides.map((g: GuideListItem) => {
+          {guides.map((g: GuideListItem, idx: number) => {
             const isFav = favoriteGuideIds.includes(g.id);
             return (
-              <article
+              <motion.article
                 key={g.id}
-                className="rounded-2xl border border-border-subtle bg-surface p-6 flex flex-col justify-between gap-4 hover:border-text-primary/40 transition-colors"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: Math.min(idx * 0.045, 0.25) }}
+                whileHover={{ y: -3 }}
+                className="rounded-2xl border border-border-subtle bg-surface p-6 flex flex-col justify-between gap-4 hover:border-accent-tangerine/70 hover:shadow-md transition-all duration-200"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -461,7 +466,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

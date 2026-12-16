@@ -1,0 +1,53 @@
+{
+  "name": "Gaslyskills.hub — Portal Komunitas & Galeri WebApps",
+  "short_name": "Gaslyskills",
+  "description": "Portal komunitas, galeri WebApps siap pakai, panduan praktis, dan jadwal webinar ekosistem Gaslyskills.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FF9E2C",
+  "lang": "id",
+  "categories": ["productivity", "education", "business"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Galeri WebApps",
+      "short_name": "Galeri",
+      "url": "/#galeri",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Panduan & Tips",
+      "short_name": "Panduan",
+      "url": "/#panduan",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Jadwal Webinar",
+      "short_name": "Webinar",
+      "url": "/#webinar",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

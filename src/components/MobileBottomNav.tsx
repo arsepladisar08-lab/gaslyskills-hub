@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { BookOpen, Calendar, Home, LayoutGrid, User } from 'lucide-react';
 import { ActiveTab } from '../types/hub';
 
@@ -19,27 +20,33 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, onS
   return (
     <nav
       aria-label="Navigasi bawah mobile"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur border-t border-border-subtle px-2 py-1.5"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border-subtle px-2 py-1.5 transition-colors duration-200"
     >
       <div className="max-w-lg mx-auto grid grid-cols-5 gap-1">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           return (
-            <button
+            <motion.button
               key={item.id}
               type="button"
+              whileTap={{ scale: 0.92 }}
               onClick={() => onSelectTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`min-h-[44px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-150 ${
-                isActive
-                  ? 'bg-accent-tangerine text-on-accent-tangerine font-bold'
-                  : 'text-text-secondary hover:text-text-primary'
+              className={`relative min-h-[44px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-150 ${
+                isActive ? 'text-on-accent-tangerine font-bold' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="mobile-nav-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-accent-tangerine -z-10"
+                />
+              )}
               <Icon className="w-4 h-4" />
               <span>{item.label}</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

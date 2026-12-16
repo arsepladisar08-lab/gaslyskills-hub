@@ -160,7 +160,10 @@ export async function fetchAppsPage(params: {
     const contentRange = res.headers.get('content-range') || '';
     const totalMatch = contentRange.split('/')[1];
     const total = totalMatch && totalMatch !== '*' ? Number(totalMatch) : items.length;
-    return { items, total };
+    if (items.length > 0 || params.page > 0 || (params.category && params.category !== 'Semua') || params.search.trim()) {
+      return { items, total };
+    }
+    // Tabel apps_showcase di Supabase masih kosong -> tampilkan starter data SEED_APPS
   }
 
   const q = params.search.trim().toLowerCase();
@@ -184,8 +187,7 @@ export async function fetchAppDetail(slug: string): Promise<AppShowcaseDetail | 
       method: 'GET',
       headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
     });
-    if (!res.ok) return null;
-    return (await res.json()) as AppShowcaseDetail;
+    if (res.ok) return (await res.json()) as AppShowcaseDetail;
   }
   return SEED_APPS.find((item) => item.slug === slug) || null;
 }
@@ -212,7 +214,10 @@ export async function fetchGuidesList(params: {
       headers: buildHeaders()
     });
     if (!res.ok) throw new Error(`Gagal memuat panduan (${res.status})`);
-    return (await res.json()) as GuideListItem[];
+    const liveGuides = (await res.json()) as GuideListItem[];
+    if (liveGuides.length > 0 || params.guideType !== 'all' || params.search.trim()) {
+      return liveGuides;
+    }
   }
 
   const q = params.search.trim().toLowerCase();
@@ -234,8 +239,7 @@ export async function fetchGuideDetail(
       method: 'GET',
       headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
     });
-    if (!res.ok) return null;
-    return (await res.json()) as GuideDetail;
+    if (res.ok) return (await res.json()) as GuideDetail;
   }
 
   const found = SEED_GUIDES.find((g) => g.slug === slug);
@@ -257,7 +261,8 @@ export async function fetchWebinarsList(): Promise<WebinarListItem[]> {
       headers: buildHeaders()
     });
     if (!res.ok) throw new Error(`Gagal memuat webinar (${res.status})`);
-    return (await res.json()) as WebinarListItem[];
+    const liveWebinars = (await res.json()) as WebinarListItem[];
+    if (liveWebinars.length > 0) return liveWebinars;
   }
   return SEED_WEBINARS;
 }

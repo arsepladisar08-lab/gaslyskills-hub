@@ -62,7 +62,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 >
                   <path
                     d="M3 18C18 22 36 16 56 6M56 6L46 4M56 6L52 16"
-                    stroke="#E67E17"
+                    stroke="var(--accent-stroke)"
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -83,7 +83,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   data-guide-perch="top"
                   data-guide-mood="pointing"
                   data-guide-tip="Mulai jelajahi WebApps karya komunitas di sini!"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover font-bold text-sm transition-colors duration-150"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover font-bold text-sm transition-all duration-150 hover:-translate-y-0.5 active:scale-95"
                 >
                   <span>Jelajahi Galeri</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -123,14 +123,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               >
                 <path
                   d="M18 2V34M2 18H34M6.7 6.7L29.3 29.3M29.3 6.7L6.7 29.3"
-                  stroke="#18181B"
+                  stroke="var(--text-primary)"
                   strokeWidth="1.5"
                   strokeLinecap="round"
                 />
               </svg>
 
               {/* Tilted Dark Floating Badge (Top-Right) */}
-              <div className="absolute top-4 right-2 sm:right-4 px-3 py-2 rounded-2xl bg-badge-dark text-on-badge-dark rotate-6 shadow-md flex items-center gap-1.5">
+              <div className="absolute top-4 right-2 sm:right-4 px-3 py-2 rounded-2xl bg-badge-dark text-on-badge-dark rotate-6 shadow-md flex items-center gap-1.5 hover:scale-105 transition-transform duration-200">
                 <AppWindow className="w-4 h-4 text-accent-tangerine" aria-hidden="true" />
                 <span className="text-xs font-semibold">WebApps &amp; Tips</span>
               </div>
@@ -159,7 +159,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <section className="max-w-6xl mx-auto px-4 lg:px-6 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {/* Left: Soft Sage 3-Photo Collage Frame */}
-          <div className="lg:col-span-4 rounded-2xl bg-accent-sage text-on-accent-sage p-3 flex flex-col justify-between gap-3">
+          <div className="lg:col-span-4 rounded-2xl bg-accent-sage text-on-accent-sage p-3 flex flex-col justify-between gap-3 hover:-translate-y-1 transition-transform duration-200">
             <div className="grid grid-cols-3 gap-2">
               <div className="aspect-square rounded-xl overflow-hidden bg-surface">
                 <img
@@ -200,7 +200,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             data-guide-perch="top"
             data-guide-mood="idle"
             data-guide-tip="Setiap aplikasi sudah dikurasi agar siap pakai."
-            className="lg:col-span-4 rounded-2xl bg-bg-soft text-on-bg-soft p-6 flex flex-col justify-between gap-4"
+            className="lg:col-span-4 rounded-2xl bg-bg-soft text-on-bg-soft p-6 flex flex-col justify-between gap-4 hover:-translate-y-1 transition-transform duration-200"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-badge-dark text-on-badge-dark">
@@ -226,7 +226,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </article>
 
           {/* Right: 3 Clean Tabular-Nums Metrics (Live-Computed) */}
-          <div className="lg:col-span-4 rounded-2xl bg-surface border border-border-subtle p-6 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-4 rounded-2xl bg-surface border border-border-subtle p-6 flex flex-col justify-between gap-4 hover:-translate-y-1 transition-transform duration-200">
             <div className="grid grid-cols-3 gap-2">
               <div className="flex flex-col">
                 <span className="font-display font-extrabold text-2xl text-text-primary tabular-nums">

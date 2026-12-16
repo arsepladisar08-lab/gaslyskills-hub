@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -77,7 +78,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
             <svg width="48" height="24" viewBox="0 0 64 26" className="w-12 h-6 shrink-0 hidden sm:block" fill="none" aria-hidden="true">
               <path
                 d="M3 18C18 22 36 16 56 6M56 6L46 4M56 6L52 16"
-                stroke="#E67E17"
+                stroke="var(--accent-stroke)"
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -200,12 +201,16 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       {/* Card Grid 1:1 Stitch */}
       {!isLoading && !isError && items.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {items.map((item: AppShowcaseListItem) => {
+          {items.map((item: AppShowcaseListItem, idx: number) => {
             const isFav = favoriteAppIds.includes(item.id);
             return (
-              <article
+              <motion.article
                 key={item.id}
-                className="group rounded-2xl border border-border-subtle bg-surface overflow-hidden flex flex-col hover:border-text-primary/40 transition-colors duration-150"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: Math.min(idx * 0.04, 0.24) }}
+                whileHover={{ y: -4 }}
+                className="group rounded-2xl border border-border-subtle bg-surface overflow-hidden flex flex-col hover:border-accent-tangerine/70 hover:shadow-lg transition-all duration-200"
               >
                 <div className="relative aspect-video bg-bg-soft overflow-hidden">
                   <img
@@ -280,7 +285,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     </a>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

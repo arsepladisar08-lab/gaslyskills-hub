@@ -6,16 +6,21 @@
   --bg-base: #FFFFFF;
   --bg-surface: #FFFFFF;
   --bg-soft: #F4F4F5;
+  --grid-line: rgba(228, 228, 231, 0.55);
   --text-primary: #18181B;
   --text-secondary: #52525B;
   --text-helper: #71717A;
   --border-subtle: #E4E4E7;
   --accent-tangerine: #FF9E2C;
+  --on-accent-tangerine: #18181B;
   --accent-tangerine-hover: #F58B14;
   --accent-stroke: #E67E17;
   --accent-cream: #FDE6C4;
+  --on-accent-cream: #18181B;
   --accent-sage: #C7E8B5;
+  --on-accent-sage: #18181B;
   --badge-dark: #1E1E1E;
+  --on-badge-dark: #FFFFFF;
   --status-success-bg: #DCFCE7;
   --status-success-text: #166534;
   --status-danger-bg: #FEE2E2;
@@ -23,6 +28,32 @@
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-eyebrow: 'Newsreader', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Mode Gelap Pastel (Velvety Slate Charcoal + Pastel Peach / Cream / Sage) */
+html.dark {
+  --bg-base: #13141B;
+  --bg-surface: #1B1D27;
+  --bg-soft: #242735;
+  --grid-line: rgba(180, 188, 214, 0.065);
+  --text-primary: #F2F3F8;
+  --text-secondary: #C1C5D6;
+  --text-helper: #9197AD;
+  --border-subtle: #303447;
+  --accent-tangerine: #FFB76B;
+  --on-accent-tangerine: #15161D;
+  --accent-tangerine-hover: #FFA64D;
+  --accent-stroke: #FFC482;
+  --accent-cream: #F6DFC1;
+  --on-accent-cream: #15161D;
+  --accent-sage: #C1E5B6;
+  --on-accent-sage: #15161D;
+  --badge-dark: #2D3145;
+  --on-badge-dark: #F2F3F8;
+  --status-success-bg: #1F352A;
+  --status-success-text: #A7F3C4;
+  --status-danger-bg: #3A2026;
+  --status-danger-text: #FECACA;
 }
 
 html {
@@ -38,11 +69,12 @@ body {
   margin: 0;
   background-color: var(--bg-base);
   background-image:
-    linear-gradient(to right, rgba(228, 228, 231, 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(228, 228, 231, 0.55) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 24px 24px;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 240ms ease, color 240ms ease;
 }
 
 .font-eyebrow {
@@ -58,11 +90,26 @@ body {
 }
 
 *:focus-visible {
-  outline: 2px solid var(--text-primary);
+  outline: 2px solid var(--accent-tangerine);
   outline-offset: 2px;
 }
 
-/* Animasi Maskot Rubah Pandu • Gasly (1:1 Stitch) */
+/* View Transition API — Efek Radial Circle-Reveal Tema */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Animasi Maskot Rubah Pandu • Gasly */
 @keyframes genieTailWag {
   0%, 100% {
     transform: rotate(-4deg);
