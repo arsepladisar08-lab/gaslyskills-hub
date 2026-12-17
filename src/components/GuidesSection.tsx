@@ -742,7 +742,17 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                         )}
                         {g.access_level === 'member' ? 'Member' : 'Publik'}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-border-subtle text-text-helper">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          g.category === 'UI Kit'
+                            ? 'bg-accent-rose text-on-accent-rose'
+                            : g.category.toLowerCase().includes('backend') || g.category.toLowerCase().includes('supabase')
+                              ? 'bg-accent-sky text-on-accent-sky'
+                              : g.category.toLowerCase().includes('deploy')
+                                ? 'bg-accent-lavender text-on-accent-lavender'
+                                : 'bg-accent-mint text-on-accent-mint'
+                        }`}
+                      >
                         {g.category}
                       </span>
                     </div>
@@ -769,14 +779,24 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => {
+                      if (g.access_level === 'member' && !hasActiveMembership) {
+                        onOpenLogin();
+                        return;
+                      }
                       setPreviewMode('live');
                       setPreviewSlug(g.slug);
                     }}
                     className="text-left font-display font-bold text-[17px] leading-[23px] text-text-primary group-hover:text-accent-stroke transition-colors"
                   >
-                    {g.title}
+                    {g.access_level === 'member' && !hasActiveMembership
+                      ? `Panduan Eksklusif Member · ${g.category}`
+                      : g.title}
                   </button>
-                  <p className="text-sm text-text-secondary line-clamp-2">{g.excerpt}</p>
+                  <p className="text-sm text-text-secondary line-clamp-2">
+                    {g.access_level === 'member' && !hasActiveMembership
+                      ? 'Detail materi, potongan kode, dan pratinjau penuh terkunci khusus Member Aktif.'
+                      : g.excerpt}
+                  </p>
                 </div>
 
                 <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
@@ -788,6 +808,10 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        if (g.access_level === 'member' && !hasActiveMembership) {
+                          onOpenLogin();
+                          return;
+                        }
                         setPreviewMode('live');
                         setPreviewSlug(g.slug);
                       }}

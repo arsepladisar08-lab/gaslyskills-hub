@@ -35,6 +35,10 @@ interface ShowcaseCoverflowProps {
   autoplayMs?: number;
   /** Mulai autoplay otomatis saat mount (tetap dimatikan jika prefers-reduced-motion aktif) */
   defaultAutoplay?: boolean;
+  /** Status akses Member Aktif untuk membuka katalog MEMBER */
+  hasActiveMembership?: boolean;
+  /** Callback menuju halaman Login saat pengunjung publik klik item MEMBER */
+  onOpenLogin?: () => void;
 }
 
 // ============================================================================
@@ -58,8 +62,21 @@ function getCategoryAccent(category: string): string {
 }
 
 function getCategoryPillClass(cat: string): string {
-  if (cat === 'Workspace & Produktivitas' || cat === 'Edukasi & Komunitas') {
+  const key = cat.toLowerCase();
+  if (key.includes('ai') || key.includes('marketing')) {
+    return 'bg-accent-lavender text-on-accent-lavender';
+  }
+  if (key.includes('edukasi') || key.includes('komunitas')) {
+    return 'bg-accent-sky text-on-accent-sky';
+  }
+  if (key.includes('workspace') || key.includes('produktivitas')) {
     return 'bg-accent-sage text-on-accent-sage';
+  }
+  if (key.includes('keuangan') || key.includes('umkm')) {
+    return 'bg-accent-mint text-on-accent-mint';
+  }
+  if (key.includes('ui kit')) {
+    return 'bg-accent-rose text-on-accent-rose';
   }
   return 'bg-accent-cream text-on-accent-cream';
 }
@@ -77,7 +94,9 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   items = DUMMY_SHOWCASE_ITEMS,
   onSelectItem,
   autoplayMs = 5500,
-  defaultAutoplay = true
+  defaultAutoplay = true,
+  hasActiveMembership = false,
+  onOpenLogin
 }) => {
   const safeItems = items.length > 0 ? items : DUMMY_SHOWCASE_ITEMS;
   const total = safeItems.length;
@@ -287,6 +306,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   }, [isDragging, dragDeltaX, cardWidth]);
 
   async function handleCopyUrl(item: ShowcaseCoverflowItem) {
+    if (item.badge_type === 'MEMBER' && !hasActiveMembership) return;
     try {
       await navigator.clipboard.writeText(item.app_url);
       setCopiedSlug(item.slug);
@@ -351,6 +371,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
           // Slot -3 dan +3 = staging area tak terlihat
           const isStaging = slot === -3 || slot === 3;
           const isActive = slot === 0;
+          const isMemberLocked = item.badge_type === 'MEMBER' && !hasActiveMembership;
           const shade = Math.min(absOffset * 0.19, 0.38);
 
           return (
@@ -402,7 +423,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                   <i className="bg-emerald-400/80" />
                 </span>
                 <span className="gc-browser-url">
-                  {formatDisplayUrl(item.app_url, item.slug)}
+                  {isMemberLocked ? 'Terkunci · Khusus Member Aktif' : formatDisplayUrl(item.app_url, item.slug)}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
@@ -424,11 +445,22 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
               <div className="gc-poster">
                 <img
                   src={item.thumbnail_url}
-                  alt={item.title}
+                  alt={isMemberLocked ? 'Katalog Eksklusif Member' : item.title}
                   loading="lazy"
                   draggable={false}
+                  className={isMemberLocked ? 'blur-[7px] scale-105 opacity-75 select-none' : undefined}
                 />
                 <div className="gc-poster-shade" aria-hidden="true" />
+                {isMemberLocked && (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#1F222E]/45 backdrop-blur-[2px] text-[#F1EFEA] px-4 text-center pointer-events-none">
+                    <span className="w-10 h-10 rounded-full bg-badge-dark/90 border border-white/15 inline-flex items-center justify-center mb-2">
+                      <Lock className="w-4 h-4 text-accent-tangerine" aria-hidden="true" />
+                    </span>
+                    <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-accent-stroke">
+                      Khusus Member Aktif
+                    </span>
+                  </div>
+                )}
 
                 <button
                   type="button"
@@ -441,8 +473,17 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                     }
                   }}
                 >
-                  <Eye className="w-4 h-4" aria-hidden="true" />
-                  <span>Lihat Detail</span>
+                  {isMemberLocked ? (
+                    <>
+                      <Lock className="w-4 h-4" aria-hidden="true" />
+                      <span>Terkunci · Member</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                      <span>Lihat Detail</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -461,10 +502,14 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
             {activeItem.category}
           </span>
           <h3 className="font-display font-extrabold text-xl sm:text-2xl tracking-[-0.02em] text-text-primary">
-            {activeItem.title}
+            {activeItem.badge_type === 'MEMBER' && !hasActiveMembership
+              ? 'WebApp Eksklusif Member'
+              : activeItem.title}
           </h3>
           <p className="text-xs sm:text-sm text-text-secondary line-clamp-2">
-            {activeItem.summary}
+            {activeItem.badge_type === 'MEMBER' && !hasActiveMembership
+              ? 'Detail identitas, tautan aplikasi, dan pratinjau penuh hanya dapat dilihat oleh Member Aktif.'
+              : activeItem.summary}
           </p>
         </div>
 
@@ -524,6 +569,26 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
               {previewItem.summary}
             </p>
 
+            {previewItem.badge_type === 'MEMBER' && !hasActiveMembership ? (
+              <div className="pt-4 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p className="text-xs text-text-secondary">
+                  Tautan &amp; detail identitas aplikasi ini terkunci khusus Member Aktif.
+                </p>
+                {onOpenLogin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewItem(null);
+                      onOpenLogin();
+                    }}
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shrink-0"
+                  >
+                    <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Masuk Member Aktif</span>
+                  </button>
+                )}
+              </div>
+            ) : (
             <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
@@ -553,6 +618,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
+            )}
           </div>
         </div>
       )}

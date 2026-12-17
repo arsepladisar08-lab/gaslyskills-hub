@@ -296,19 +296,31 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
                       </motion.button>
                     </div>
                     <h2 className="font-display font-bold text-base text-text-primary">
-                      {app.title}
+                      {app.badge_type === 'MEMBER' && user.membership_status !== 'ACTIVE'
+                        ? `WebApp Eksklusif Member (${app.category})`
+                        : app.title}
                     </h2>
-                    <p className="text-sm text-text-secondary line-clamp-2">{app.summary}</p>
+                    <p className="text-sm text-text-secondary line-clamp-2">
+                      {app.badge_type === 'MEMBER' && user.membership_status !== 'ACTIVE'
+                        ? 'Identitas dan tautan aplikasi ini terkunci hingga status Member Anda aktif.'
+                        : app.summary}
+                    </p>
                   </div>
-                  <a
-                    href={app.app_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-accent-stroke hover:underline"
-                  >
-                    <span>Buka Aplikasi</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
+                  {app.badge_type === 'MEMBER' && user.membership_status !== 'ACTIVE' ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-text-helper">
+                      Terkunci · Aktivasi Member Aktif
+                    </span>
+                  ) : (
+                    <a
+                      href={app.app_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-accent-stroke hover:underline"
+                    >
+                      <span>Buka Aplikasi</span>
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </motion.article>
               ))}
 

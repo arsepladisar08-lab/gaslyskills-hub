@@ -9,6 +9,7 @@ import {
   Download,
   Home,
   Keyboard,
+  Lock,
   Moon,
   Search,
   ShieldCheck,
@@ -28,7 +29,9 @@ interface CommandPaletteProps {
   webinars: WebinarListItem[];
   theme: ThemeMode;
   isAdmin: boolean;
+  hasActiveMembership: boolean;
   canInstallPwa: boolean;
+  onOpenLogin: () => void;
   onSelectTab: (tab: ActiveTab) => void;
   onOpenAppUrl: (url: string) => void;
   onOpenGuide: (slug: string) => void;
@@ -57,7 +60,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   webinars,
   theme,
   isAdmin,
+  hasActiveMembership,
   canInstallPwa,
+  onOpenLogin,
   onSelectTab,
   onOpenAppUrl,
   onOpenGuide,
@@ -139,35 +144,62 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       });
     }
 
-    const appItems: PaletteItem[] = apps.map((app) => ({
-      id: `app-${app.id}`,
-      group: 'WebApps',
-      title: app.title,
-      subtitle: app.summary,
-      badge: app.category,
-      icon: <Sparkles className="w-4 h-4 text-accent-stroke" />,
-      run: () => onOpenAppUrl(app.app_url)
-    }));
+    const appItems: PaletteItem[] = apps.map((app) => {
+      const locked = app.badge_type === 'MEMBER' && !hasActiveMembership;
+      return {
+        id: `app-${app.id}`,
+        group: 'WebApps',
+        title: locked ? `WebApp Eksklusif Member (${app.category})` : app.title,
+        subtitle: locked
+          ? 'Identitas & tautan terkunci khusus Member Aktif'
+          : app.summary,
+        badge: locked ? 'Terkunci' : app.category,
+        icon: locked ? (
+          <Lock className="w-4 h-4 text-text-helper" />
+        ) : (
+          <Sparkles className="w-4 h-4 text-accent-stroke" />
+        ),
+        run: () => (locked ? onOpenLogin() : onOpenAppUrl(app.app_url))
+      };
+    });
 
-    const guideItems: PaletteItem[] = guides.map((g) => ({
-      id: `guide-${g.id}`,
-      group: 'Panduan & Tips',
-      title: g.title,
-      subtitle: g.excerpt,
-      badge: g.guide_type === 'guide' ? 'Panduan' : 'Tips',
-      icon: <BookOpen className="w-4 h-4 text-accent-stroke" />,
-      run: () => onOpenGuide(g.slug)
-    }));
+    const guideItems: PaletteItem[] = guides.map((g) => {
+      const locked = g.access_level === 'member' && !hasActiveMembership;
+      return {
+        id: `guide-${g.id}`,
+        group: 'Panduan & Tips',
+        title: locked ? `Panduan Eksklusif Member (${g.category})` : g.title,
+        subtitle: locked
+          ? 'Konten & kode terkunci khusus Member Aktif'
+          : g.excerpt,
+        badge: locked ? 'Terkunci' : g.guide_type === 'guide' ? 'Panduan' : 'Tips',
+        icon: locked ? (
+          <Lock className="w-4 h-4 text-text-helper" />
+        ) : (
+          <BookOpen className="w-4 h-4 text-accent-sky-stroke" />
+        ),
+        run: () => (locked ? onOpenLogin() : onOpenGuide(g.slug))
+      };
+    });
 
-    const webinarItems: PaletteItem[] = webinars.map((w) => ({
-      id: `webinar-${w.id}`,
-      group: 'Webinar',
-      title: w.title,
-      subtitle: `Pemateri: ${w.speaker_name}`,
-      badge: w.status === 'upcoming' ? 'Mendatang' : 'Rekaman',
-      icon: <Calendar className="w-4 h-4 text-accent-stroke" />,
-      run: () => onOpenWebinar(w.slug)
-    }));
+    const webinarItems: PaletteItem[] = webinars.map((w) => {
+      const locked = w.status === 'completed' && !hasActiveMembership;
+      return {
+        id: `webinar-${w.id}`,
+        group: 'Webinar',
+        title: locked ? 'Arsip Rekaman Eksklusif Member' : w.title,
+        subtitle: locked
+          ? 'Video rekaman terkunci khusus Member Aktif'
+          : `Pemateri: ${w.speaker_name}`,
+        badge: locked ? 'Terkunci' : w.status === 'upcoming' ? 'Mendatang' : 'Rekaman',
+        icon: locked ? (
+          <Lock className="w-4 h-4 text-text-helper" />
+        ) : (
+          <Calendar className="w-4 h-4 text-accent-lavender-stroke" />
+        ),
+        run: () => (locked ? onOpenLogin() : onOpenWebinar(w.slug))
+      };
+    });
 
     const actionItems: PaletteItem[] = [
       {

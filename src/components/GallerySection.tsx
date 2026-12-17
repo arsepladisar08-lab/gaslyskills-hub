@@ -19,6 +19,8 @@ interface GallerySectionProps {
   favoriteAppIds: string[];
   onToggleFavorite: (appId: string) => void;
   searchInputRef?: React.RefObject<HTMLInputElement>;
+  hasActiveMembership: boolean;
+  onOpenLogin: () => void;
 }
 
 const CATEGORIES = [
@@ -33,7 +35,9 @@ const CATEGORIES = [
 export const GallerySection: React.FC<GallerySectionProps> = ({
   favoriteAppIds,
   onToggleFavorite,
-  searchInputRef
+  searchInputRef,
+  hasActiveMembership,
+  onOpenLogin
 }) => {
   const [category, setCategory] = useState('Semua');
   const [accessFilter, setAccessFilter] = useState<'ALL' | 'PUBLIC' | 'MEMBER'>('ALL');
@@ -78,8 +82,21 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   const total = accessFilter === 'ALL' ? data?.total || 0 : items.length;
 
   function getCategoryPillClass(cat: string): string {
-    if (cat === 'Workspace & Produktivitas' || cat === 'Edukasi & Komunitas') {
+    const key = cat.toLowerCase();
+    if (key.includes('ai') || key.includes('marketing')) {
+      return 'bg-accent-lavender text-on-accent-lavender';
+    }
+    if (key.includes('edukasi') || key.includes('komunitas')) {
+      return 'bg-accent-sky text-on-accent-sky';
+    }
+    if (key.includes('workspace') || key.includes('produktivitas')) {
       return 'bg-accent-sage text-on-accent-sage';
+    }
+    if (key.includes('keuangan') || key.includes('umkm')) {
+      return 'bg-accent-mint text-on-accent-mint';
+    }
+    if (key.includes('ui kit')) {
+      return 'bg-accent-rose text-on-accent-rose';
     }
     return 'bg-accent-cream text-on-accent-cream';
   }
@@ -277,6 +294,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       {!isLoading && !isError && items.length > 0 && (
         <ShowcaseCoverflow
           items={items}
+          hasActiveMembership={hasActiveMembership}
+          onOpenLogin={onOpenLogin}
           onSelectItem={(item) => setSelectedSlug(item.slug)}
         />
       )}
@@ -313,6 +332,67 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                   <div className="h-20 rounded-xl saas-shimmer" />
                 </div>
               ) : detailQuery.data ? (
+                detailQuery.data.badge_type === 'MEMBER' && !hasActiveMembership ? (
+                  <div className="space-y-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1.5">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-badge-dark text-on-badge-dark">
+                          <Lock className="w-3 h-3" aria-hidden="true" />
+                          <span>Eksklusif Member Aktif</span>
+                        </span>
+                        <h3
+                          id="app-detail-title"
+                          className="font-display font-extrabold text-xl text-text-primary"
+                        >
+                          Katalog WebApp Terkunci
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Tutup detail WebApp"
+                        onClick={() => setSelectedSlug(null)}
+                        className="min-w-[44px] min-h-[44px] shrink-0 rounded-full border border-border-subtle inline-flex items-center justify-center hover:bg-bg-soft transition-colors"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="rounded-2xl bg-bg-soft/80 border border-border-subtle p-6 text-center space-y-3">
+                      <span className="w-12 h-12 mx-auto rounded-2xl bg-badge-dark text-on-badge-dark inline-flex items-center justify-center">
+                        <Lock className="w-5 h-5 text-accent-tangerine" aria-hidden="true" />
+                      </span>
+                      <p className="text-sm font-bold text-text-primary">
+                        Identitas &amp; Tautan Khusus Member
+                      </p>
+                      <p className="text-xs text-text-secondary leading-relaxed max-w-sm mx-auto">
+                        Detail nama aplikasi, deskripsi teknis, dan tautan akses langsung pada kategori{' '}
+                        <span className="font-semibold text-text-primary">{detailQuery.data.category}</span>{' '}
+                        hanya terbuka untuk akun dengan status Member Aktif.
+                      </p>
+                    </div>
+
+                    <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSlug(null)}
+                        className="min-h-[44px] px-4 rounded-full border border-border-subtle text-xs font-bold text-text-secondary hover:text-text-primary"
+                      >
+                        Tutup
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSlug(null);
+                          onOpenLogin();
+                        }}
+                        className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                      >
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                        <span>Masuk Member Aktif</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
                 <>
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1.5">
@@ -448,6 +528,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     </motion.a>
                   </div>
                 </>
+                )
               ) : (
                 <p className="text-sm text-text-secondary">Detail aplikasi tidak ditemukan.</p>
               )}

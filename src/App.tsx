@@ -42,7 +42,8 @@ import {
 } from './lib/theme';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
-import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileSidebarDrawer } from './components/MobileSidebarDrawer';
+import { HomeHighlightsSection } from './components/HomeHighlightsSection';
 import { HeroSection } from './components/HeroSection';
 import { TrustMarqueeSection } from './components/TrustMarqueeSection';
 import { WorkflowTimelineSection } from './components/WorkflowTimelineSection';
@@ -135,6 +136,7 @@ function HubContent() {
   const [user, setUser] = useState<MemberProfile | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [deferredInstall, setDeferredInstall] = useState<BeforeInstallPromptEvent | null>(null);
   const [localAddedApps, setLocalAddedApps] = useState<AppShowcaseListItem[]>([]);
   const [targetGuideSlug, setTargetGuideSlug] = useState<string | null>(null);
@@ -267,6 +269,43 @@ function HubContent() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  // Gesture swipe-kanan (zona aman 20px–96px dari tepi kiri) untuk membuka sidebar mobile & tablet
+  useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth >= 1024 || mobileSidebarOpen) return;
+      const t = e.touches[0];
+      if (!t) return;
+      if (t.clientX >= 20 && t.clientX <= 96) {
+        startX = t.clientX;
+        startY = t.clientY;
+        tracking = true;
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - startX;
+      const dy = Math.abs(t.clientY - startY);
+      if (dx > 52 && dy < 42) {
+        setMobileSidebarOpen(true);
+      }
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [mobileSidebarOpen]);
 
   // PWA beforeinstallprompt listener
   useEffect(() => {
@@ -563,6 +602,7 @@ function HubContent() {
       <Navbar
         activeTab={activeTab}
         onSelectTab={navigateToTab}
+        onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
         onOpenCommandPalette={() => setCommandOpen(true)}
         user={user}
         onOpenLogin={() => navigateToTab('masuk')}
@@ -573,7 +613,7 @@ function HubContent() {
         onInstallPwa={() => void handleInstallPwa()}
       />
 
-      <main id="main-content" tabIndex={-1} className={activeTab === 'masuk' ? 'flex-1 focus:outline-none' : 'flex-1 pb-28 lg:pb-14 focus:outline-none'}>
+      <main id="main-content" tabIndex={-1} className={activeTab === 'masuk' ? 'flex-1 focus:outline-none' : 'flex-1 pb-12 lg:pb-14 focus:outline-none'}>
         {/* Contextual Back + Breadcrumb Bar on Sub-Pages */}
         {activeTab !== 'beranda' && activeTab !== 'masuk' && (
           <div className="border-b border-border-subtle/70 bg-surface/65 backdrop-blur-sm">
@@ -624,6 +664,20 @@ function HubContent() {
                 favoriteAppIds={favoriteAppIds}
                 onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
                 searchInputRef={gallerySearchRef}
+                hasActiveMembership={hasActiveMembership}
+                onOpenLogin={() => navigateToTab('masuk')}
+              />
+              <HomeHighlightsSection
+                guides={allGuides}
+                webinars={allWebinars}
+                user={user}
+                hasActiveMembership={hasActiveMembership}
+                favoriteCount={favoriteAppIds.length + favoriteGuideIds.length}
+                registeredCount={registeredWebinarIds.length}
+                onNavigateTab={navigateToTab}
+                onOpenGuide={handleOpenSpecificGuide}
+                onOpenWebinar={handleOpenSpecificWebinar}
+                onOpenLogin={() => navigateToTab('masuk')}
               />
             </>
           )}
@@ -633,6 +687,8 @@ function HubContent() {
               favoriteAppIds={favoriteAppIds}
               onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
               searchInputRef={gallerySearchRef}
+              hasActiveMembership={hasActiveMembership}
+              onOpenLogin={() => navigateToTab('masuk')}
             />
           )}
 
@@ -741,7 +797,7 @@ function HubContent() {
 
       {/* Minimalist Editorial Footer */}
       {activeTab !== 'masuk' && (
-        <footer className="bg-transparent border-t border-border-subtle/70 py-7 pb-28 lg:pb-7 transition-colors duration-200">
+        <footer className="bg-transparent border-t border-border-subtle/70 py-7 transition-colors duration-200">
           <div className="max-w-6xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-helper">
             <div className="flex items-center gap-2.5">
               <BrandLogo size={22} className="rounded-md" />
@@ -791,7 +847,20 @@ function HubContent() {
         </footer>
       )}
 
-      <MobileBottomNav activeTab={activeTab} onSelectTab={navigateToTab} />
+      <MobileSidebarDrawer
+        open={mobileSidebarOpen}
+        onClose={() => setMobileSidebarOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={navigateToTab}
+        user={user}
+        onOpenLogin={() => navigateToTab('masuk')}
+        onLogout={() => void handleLogout()}
+        onOpenCommandPalette={() => setCommandOpen(true)}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        canInstallPwa={Boolean(deferredInstall)}
+        onInstallPwa={() => void handleInstallPwa()}
+      />
       {activeTab !== 'masuk' && <FoxMascot activeTab={activeTab} />}
 
       {/* Global Command Palette (Ctrl/Cmd + K) */}
@@ -803,7 +872,9 @@ function HubContent() {
         webinars={allWebinars}
         theme={theme}
         isAdmin={user?.role === 'ADMIN'}
+        hasActiveMembership={hasActiveMembership}
         canInstallPwa={Boolean(deferredInstall)}
+        onOpenLogin={() => navigateToTab('masuk')}
         onSelectTab={navigateToTab}
         onOpenAppUrl={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
         onOpenGuide={handleOpenSpecificGuide}

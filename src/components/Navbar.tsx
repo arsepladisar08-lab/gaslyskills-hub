@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ChevronRight,
   Download,
   LogIn,
   LogOut,
@@ -16,6 +17,7 @@ import { BrandLogo } from './BrandLogo';
 interface NavbarProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
+  onOpenMobileSidebar: () => void;
   onOpenCommandPalette: () => void;
   user: MemberProfile | null;
   onOpenLogin: () => void;
@@ -37,6 +39,7 @@ const NAV_ITEMS: Array<{ id: ActiveTab; label: string }> = [
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   onSelectTab,
+  onOpenMobileSidebar,
   onOpenCommandPalette,
   user,
   onOpenLogin,
@@ -54,6 +57,15 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const handleBrandClick = () => {
+    // Pada mobile & tablet (< 1024px), tekan logo membuka sidebar drawer tersembunyi
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      onOpenMobileSidebar();
+      return;
+    }
+    onSelectTab('beranda');
+  };
+
   return (
     <header
       className={`sticky top-0 z-30 backdrop-blur-md border-b transition-colors duration-200 ${
@@ -63,16 +75,24 @@ export const Navbar: React.FC<NavbarProps> = ({
       }`}
     >
       <div className="max-w-6xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Brand Identity — Ringkas & Bersih */}
+        {/* Brand Identity (Mobile/Tablet: klik logo buka sidebar; Desktop: ke Beranda) */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
-          onClick={() => onSelectTab('beranda')}
-          className="inline-flex items-center gap-2.5 min-h-[44px] shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+          onClick={handleBrandClick}
+          aria-label="Gaslyskills.hub (Buka menu sidebar di mobile/tablet)"
+          className="inline-flex items-center gap-2.5 min-h-[44px] shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine group"
         >
           <BrandLogo size={32} className="rounded-[9px]" />
           <span className="font-display font-extrabold text-[16px] text-text-primary tracking-tight">
             Gaslyskills<span className="text-accent-stroke">.hub</span>
+          </span>
+          {/* Petunjuk halus khusus mobile/tablet bahwa sidebar bersembunyi di logo */}
+          <span
+            className="lg:hidden inline-flex items-center justify-center w-5 h-5 rounded-full bg-bg-soft/90 text-text-helper group-hover:text-accent-stroke transition-colors"
+            aria-hidden="true"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
           </span>
         </motion.button>
 
@@ -106,16 +126,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Action Cluster — Minimalis & Lega */}
+        {/* Action Cluster — Ultra-Clean di Mobile/Tablet, Lengkap di Desktop */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {canInstallPwa && (
             <button
               type="button"
               onClick={onInstallPwa}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-accent-sage text-on-accent-sage text-xs font-bold hover:brightness-95 transition whitespace-nowrap"
+              className="hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-accent-sage text-on-accent-sage text-xs font-bold hover:brightness-95 transition whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Install</span>
+              <span>Install</span>
             </button>
           )}
 
@@ -128,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft/80 transition-colors"
           >
             <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <kbd className="hidden md:inline-flex items-center font-mono text-[11px] font-semibold text-text-helper">
+            <kbd className="hidden lg:inline-flex items-center font-mono text-[11px] font-semibold text-text-helper">
               ⌘K
             </kbd>
           </button>
@@ -180,23 +200,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onSelectTab('admin')}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap ${
+              className={`hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap ${
                 activeTab === 'admin'
                   ? 'bg-badge-dark text-on-badge-dark'
                   : 'text-text-secondary hover:text-text-primary hover:bg-bg-soft/80'
               }`}
             >
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Admin</span>
+              <span>Admin</span>
             </button>
           )}
 
           {user ? (
-            <div className="flex items-center gap-1.5 pl-1">
+            <div className="hidden lg:flex items-center gap-1.5 pl-1">
               <button
                 type="button"
                 onClick={() => onSelectTab('member')}
-                className="hidden sm:inline-flex items-center gap-2 min-h-[40px] pl-1.5 pr-3 rounded-full bg-bg-soft/80 text-xs font-semibold text-text-primary hover:bg-bg-soft transition-colors"
+                className="inline-flex items-center gap-2 min-h-[40px] pl-1.5 pr-3 rounded-full bg-bg-soft/80 text-xs font-semibold text-text-primary hover:bg-bg-soft transition-colors"
               >
                 <span className="relative w-6 h-6 rounded-full bg-accent-cream text-on-accent-cream text-[11px] font-bold inline-flex items-center justify-center">
                   {user.full_name.slice(0, 2).toUpperCase()}
@@ -224,7 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenLogin}
               aria-current={activeTab === 'masuk' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
+              className={`hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
                 activeTab === 'masuk'
                   ? 'bg-accent-tangerine text-on-accent-tangerine'
                   : 'bg-badge-dark text-on-badge-dark hover:bg-accent-tangerine hover:text-on-accent-tangerine'

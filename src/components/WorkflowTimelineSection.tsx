@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform
+} from 'framer-motion';
 import { Code2, FileJson, Palette, Rocket, Sparkles } from 'lucide-react';
 
 interface TimelinePhase {
@@ -8,12 +15,13 @@ interface TimelinePhase {
   title: string;
   durationLabel: string;
   inlineNote: string;
+  spotlightDesc: string;
   notePosition: 'right' | 'left';
-  /** Posisi persentase bar Gantt di dalam track (0–100) */
   startPct: number;
   widthPct: number;
   barClass: string;
   stepTextClass: string;
+  dotClass: string;
   deliverables: string[];
 }
 
@@ -24,11 +32,14 @@ const TIMELINE_PHASES: TimelinePhase[] = [
     title: 'Pemetaan Ide',
     durationLabel: 'Tahap 1',
     inlineNote: 'Rute skill & profil akses P1–P4',
+    spotlightDesc:
+      'Setiap ide mentah diaudit terlebih dahulu agar jalur arsitektur, profil keamanan P1–P4, dan urutan skill terkunci sebelum satu baris kode pun ditulis.',
     notePosition: 'right',
     startPct: 0,
     widthPct: 24,
     barClass: 'bg-accent-tangerine text-on-accent-tangerine',
     stepTextClass: 'text-accent-stroke',
+    dotClass: 'bg-accent-tangerine',
     deliverables: ['Audit ide & kebutuhan', 'Penentuan jalur skill', 'Profil akses P1–P4']
   },
   {
@@ -37,11 +48,14 @@ const TIMELINE_PHASES: TimelinePhase[] = [
     title: 'Kunci Kontrak',
     durationLabel: 'Tahap 2',
     inlineNote: 'Skema sheet, API & kontrak JSON',
+    spotlightDesc:
+      'Menyusun PRD final sekaligus GASLY_CONTRACT.json sebagai satu-satunya sumber kebenaran antara struktur kolom Sheets, endpoint API, dan state UI.',
     notePosition: 'right',
     startPct: 16,
     widthPct: 27,
     barClass: 'bg-accent-cream text-on-accent-cream border border-accent-tangerine/35',
     stepTextClass: 'text-accent-stroke',
+    dotClass: 'bg-accent-cream',
     deliverables: ['PRD-Final.md', 'GASLY_CONTRACT.json', 'Struktur tabel & sheet']
   },
   {
@@ -50,11 +64,14 @@ const TIMELINE_PHASES: TimelinePhase[] = [
     title: 'Desain UI/UX',
     durationLabel: 'Tahap 3',
     inlineNote: 'Preset visual, wireframe & handoff',
+    spotlightDesc:
+      'Menerjemahkan kontrak ke sistem warna, tipografi, dan handoff visual siap pakai agar antarmuka terasa editorial, responsif, dan kontras WCAG AA.',
     notePosition: 'right',
     startPct: 35,
     widthPct: 26,
     barClass: 'bg-accent-sage text-on-accent-sage',
     stepTextClass: 'text-status-success-text',
+    dotClass: 'bg-accent-sage',
     deliverables: ['DESIGN.md & preset', 'Prompt Stitch / Figma', 'UIUX_HANDOFF.md']
   },
   {
@@ -63,11 +80,14 @@ const TIMELINE_PHASES: TimelinePhase[] = [
     title: 'Bangun Full-Stack',
     durationLabel: 'Tahap 4',
     inlineNote: 'Backend /exec & UI React 100% sinkron',
+    spotlightDesc:
+      'Backend Google Apps Script / Supabase dan frontend React + Tailwind dibangun paralel dengan wire parity 100% sinkron dan proteksi LockService.',
     notePosition: 'left',
     startPct: 54,
     widthPct: 30,
-    barClass: 'bg-badge-dark text-on-badge-dark',
-    stepTextClass: 'text-text-primary',
+    barClass: 'bg-accent-sky text-on-accent-sky',
+    stepTextClass: 'text-accent-sky-stroke',
+    dotClass: 'bg-accent-sky',
     deliverables: ['Backend .gs / Supabase', 'Frontend React + Tailwind', 'Verifikasi wire parity']
   },
   {
@@ -76,11 +96,14 @@ const TIMELINE_PHASES: TimelinePhase[] = [
     title: 'Deploy & Rilis',
     durationLabel: 'Tahap 5',
     inlineNote: 'Panduan instalasi mandiri & rilis live',
+    spotlightDesc:
+      'Verifikasi build produksi, panduan pemasangan mandiri satu file HTML, hingga rilis live ke Cloudflare Workers / Vercel dengan zero friction.',
     notePosition: 'left',
     startPct: 76,
     widthPct: 24,
-    barClass: 'bg-text-primary text-bg-base',
-    stepTextClass: 'text-text-primary',
+    barClass: 'bg-accent-lavender text-on-accent-lavender',
+    stepTextClass: 'text-accent-lavender-stroke',
+    dotClass: 'bg-accent-lavender',
     deliverables: ['Panduan pasang HTML', 'Build & cek keamanan', 'Live Cloudflare / Vercel']
   }
 ];
@@ -94,247 +117,315 @@ const TOOL_BADGES = [
 ];
 
 export const WorkflowTimelineSection: React.FC = () => {
+  const runwayRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
+
+  // Scroll-linked progress untuk efek Pinned / Sticky Scrollytelling
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ['start start', 'end end']
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001
+  });
+
+  const progressScaleX = useTransform(smoothProgress, [0, 1], [0.06, 1]);
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const count = TIMELINE_PHASES.length;
+    const nextIdx = Math.min(count - 1, Math.max(0, Math.floor(latest * count)));
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  });
+
+  const scrollToPhase = (idx: number) => {
+    setActiveIndex(idx);
+    const el = runwayRef.current;
+    if (!el || window.innerWidth < 1024) return;
+    const rect = el.getBoundingClientRect();
+    const topAbs = window.scrollY + rect.top;
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    const targetProgress = (idx + 0.35) / TIMELINE_PHASES.length;
+    window.scrollTo({
+      top: topAbs + scrollable * targetProgress,
+      behavior: 'smooth'
+    });
+  };
+
+  const activePhase = TIMELINE_PHASES[activeIndex] ?? TIMELINE_PHASES[0];
 
   return (
     <section
+      ref={runwayRef}
       id="alur-kerja-section"
       aria-labelledby="timeline-heading"
-      className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-10 lg:py-14 bg-transparent"
+      className="relative w-full bg-transparent lg:h-[310vh]"
     >
-      {/* Top Editorial Header (Fullscreen, tanpa frame kartu) */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border-subtle/80">
-        <div className="space-y-1">
+      {/* Desktop Pinned / Sticky Scrollytelling Stage */}
+      <div className="hidden lg:flex lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] w-full flex-col justify-between px-8 lg:px-12 xl:px-16 py-8 overflow-hidden">
+        {/* Top Editorial Header + Progress Bar */}
+        <div className="space-y-4">
+          <div className="flex items-end justify-between gap-4 pb-5 border-b border-border-subtle/80">
+            <div className="space-y-1">
+              <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
+                Bagaimana Gaslyskills bekerja · Gulir untuk menelusuri tahap
+              </span>
+              <h2
+                id="timeline-heading"
+                className="font-display font-extrabold text-[34px] leading-[40px] tracking-[-0.02em] text-text-primary"
+              >
+                Timeline Alur Kerja
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-5">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-semibold text-text-helper">Tools</span>
+                <div className="flex items-center gap-3 text-text-primary/80">
+                  {TOOL_BADGES.map(({ label, icon: Icon }) => (
+                    <span
+                      key={label}
+                      title={label}
+                      className="inline-flex items-center justify-center hover:text-accent-stroke transition-colors"
+                    >
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <span className="font-mono text-lg font-extrabold text-accent-stroke tabular-nums">
+                {activePhase.step} / 0{TIMELINE_PHASES.length}
+              </span>
+            </div>
+          </div>
+
+          {/* Scroll Progress Hairline */}
+          <div className="relative h-1 w-full rounded-full bg-bg-soft/80 overflow-hidden">
+            <motion.div
+              style={{ scaleX: progressScaleX, transformOrigin: 'left center' }}
+              className="absolute inset-0 rounded-full bg-gradient-to-r from-accent-tangerine via-accent-sage to-accent-lavender"
+            />
+          </div>
+        </div>
+
+        {/* Middle: Staggered Capsule Gantt (Muncul Bergiliran Sesuai Scroll) */}
+        <div className="relative py-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-[52px] right-0 grid grid-cols-5"
+          >
+            {TIMELINE_PHASES.map((phase) => (
+              <div
+                key={`grid-${phase.step}`}
+                className="border-r border-dashed border-border-subtle/75 first:border-l"
+              />
+            ))}
+          </div>
+
+          <div className="relative z-10 space-y-3">
+            {TIMELINE_PHASES.map((phase, idx) => {
+              const isRevealed = idx <= activeIndex;
+              const isCurrent = idx === activeIndex;
+              return (
+                <button
+                  key={phase.step}
+                  type="button"
+                  onClick={() => scrollToPhase(idx)}
+                  className="w-full grid grid-cols-[44px_1fr] items-center gap-2 group text-left focus:outline-none"
+                >
+                  <span
+                    className={`font-mono text-lg font-extrabold tabular-nums transition-all duration-300 ${
+                      phase.stepTextClass
+                    } ${
+                      isCurrent
+                        ? 'opacity-100 scale-105'
+                        : isRevealed
+                          ? 'opacity-80'
+                          : 'opacity-25 group-hover:opacity-60'
+                    }`}
+                  >
+                    {phase.step}
+                  </span>
+
+                  <div
+                    className={`relative h-11 rounded-full bg-bg-soft/70 border px-1.5 flex items-center transition-all duration-300 ${
+                      isCurrent
+                        ? 'border-accent-tangerine/70 shadow-sm'
+                        : isRevealed
+                          ? 'border-border-subtle/80'
+                          : 'border-border-subtle/40 opacity-45'
+                    }`}
+                  >
+                    {phase.notePosition === 'left' && (
+                      <motion.span
+                        animate={{
+                          opacity: isRevealed ? 1 : 0,
+                          x: isRevealed ? 0 : -12
+                        }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute left-5 text-xs font-medium text-text-secondary truncate pointer-events-none"
+                        style={{ maxWidth: `calc(${phase.startPct}% - 28px)` }}
+                      >
+                        {phase.inlineNote}
+                      </motion.span>
+                    )}
+
+                    <motion.div
+                      animate={{
+                        scaleX: isRevealed ? 1 : 0.12,
+                        opacity: isRevealed ? 1 : 0.08
+                      }}
+                      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                      style={{
+                        marginLeft: `${phase.startPct}%`,
+                        width: `${phase.widthPct}%`,
+                        transformOrigin: 'left center'
+                      }}
+                      className={`h-8 rounded-full pl-4 pr-1.5 flex items-center justify-between gap-2 shadow-sm ${
+                        phase.barClass
+                      } ${isCurrent ? 'ring-2 ring-accent-tangerine/35' : ''}`}
+                    >
+                      <span className="text-xs font-bold truncate">{phase.title}</span>
+                      <span
+                        className="w-5 h-5 rounded-full bg-surface shadow-sm ring-1 ring-black/10 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </motion.div>
+
+                    {phase.notePosition === 'right' && (
+                      <motion.span
+                        animate={{
+                          opacity: isRevealed ? 1 : 0,
+                          x: isRevealed ? 0 : 12
+                        }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                        className="ml-3.5 text-xs font-medium text-text-secondary truncate pointer-events-none"
+                      >
+                        {phase.inlineNote}
+                      </motion.span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bottom: Editorial Spotlight Detail untuk Tahap Aktif (Berubah Halus Saat Scroll) */}
+        <div className="pt-4 border-t border-border-subtle/80">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePhase.step}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-12 gap-6 items-start"
+            >
+              <div className="col-span-7 space-y-1.5">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${activePhase.barClass}`}
+                  >
+                    {activePhase.durationLabel} · {activePhase.title}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-accent-stroke">
+                    {activePhase.skill}
+                  </span>
+                </div>
+                <p className="text-sm text-text-secondary leading-relaxed max-w-2xl">
+                  {activePhase.spotlightDesc}
+                </p>
+              </div>
+
+              <div className="col-span-5 flex flex-wrap gap-2 justify-end pt-1">
+                {activePhase.deliverables.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-soft/80 text-xs font-semibold text-text-primary"
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${activePhase.dotClass}`}
+                      aria-hidden="true"
+                    />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Mobile / Tablet: Clean Progressive Reveal on Scroll (Muncul saat scroll bawah, sembunyi saat ke atas) */}
+      <div className="lg:hidden px-4 sm:px-8 py-10 space-y-6">
+        <div className="pb-5 border-b border-border-subtle/80 space-y-1">
           <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
             Bagaimana Gaslyskills bekerja
           </span>
-          <h2
-            id="timeline-heading"
-            className="font-display font-extrabold text-2xl lg:text-[34px] lg:leading-[40px] tracking-[-0.02em] text-text-primary"
-          >
+          <h2 className="font-display font-extrabold text-2xl tracking-[-0.02em] text-text-primary">
             Timeline Alur Kerja
           </h2>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-5">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-text-helper hidden md:inline">
-              Tools
-            </span>
-            <div className="flex items-center gap-3 text-text-primary/80">
-              {TOOL_BADGES.map(({ label, icon: Icon }) => (
-                <span
-                  key={label}
-                  title={label}
-                  className="inline-flex items-center justify-center hover:text-accent-stroke transition-colors"
-                >
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                </span>
-              ))}
-            </div>
-          </div>
-          <span className="font-mono text-lg font-extrabold text-text-helper/70 tabular-nums">
-            02/
-          </span>
-        </div>
-      </div>
-
-      {/* Desktop Staggered Capsule Gantt + Vertical Dashed Grid */}
-      <div className="hidden lg:block relative pt-10 pb-4">
-        {/* Garis vertikal putus-putus arsitektural */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-4 left-[52px] right-0 grid grid-cols-5"
-        >
-          {TIMELINE_PHASES.map((phase) => (
-            <div
-              key={`grid-${phase.step}`}
-              className="border-r border-dashed border-border-subtle/75 first:border-l"
-            />
-          ))}
-        </div>
-
-        {/* 5 Baris Recessed Capsule Track */}
-        <div className="relative z-10 space-y-4">
-          {TIMELINE_PHASES.map((phase, idx) => {
-            const isActive = activeIndex === idx;
-            return (
-              <div
-                key={phase.step}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => setActiveIndex(idx)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveIndex(idx);
-                  }
-                }}
-                className="grid grid-cols-[44px_1fr] items-center gap-2 group cursor-pointer focus:outline-none"
-              >
-                {/* Step Number 01-05 */}
-                <span
-                  className={`font-mono text-lg font-extrabold tabular-nums transition-opacity ${
-                    phase.stepTextClass
-                  } ${isActive ? 'opacity-100' : 'opacity-65 group-hover:opacity-100'}`}
-                >
-                  {phase.step}
-                </span>
-
-                {/* Recessed Pill Rail Track */}
-                <div
-                  className={`relative h-12 rounded-full bg-bg-soft/75 border px-1.5 flex items-center transition-all duration-200 ${
-                    isActive
-                      ? 'border-accent-tangerine/60 shadow-sm'
-                      : 'border-border-subtle/70 group-hover:border-border-subtle'
-                  }`}
-                >
-                  {/* Inline note di kiri bar untuk tahap akhir (04, 05) */}
-                  {phase.notePosition === 'left' && (
-                    <span
-                      className="absolute left-5 text-xs font-medium text-text-secondary truncate pointer-events-none"
-                      style={{ maxWidth: `calc(${phase.startPct}% - 28px)` }}
-                    >
-                      {phase.inlineNote}
-                    </span>
-                  )}
-
-                  {/* Capsule Bar dengan Milestone White Dot Cap */}
-                  <motion.div
-                    initial={{ scaleX: 0.92, opacity: 0 }}
-                    whileInView={{ scaleX: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{
-                      duration: 0.45,
-                      delay: idx * 0.07,
-                      ease: [0.22, 1, 0.36, 1]
-                    }}
-                    style={{
-                      marginLeft: `${phase.startPct}%`,
-                      width: `${phase.widthPct}%`,
-                      transformOrigin: 'left center'
-                    }}
-                    className={`h-9 rounded-full pl-4 pr-1.5 flex items-center justify-between gap-2 shadow-sm transition-transform duration-200 ${
-                      phase.barClass
-                    } ${isActive ? 'scale-[1.015]' : ''}`}
+        <div className="divide-y divide-border-subtle/70">
+          {TIMELINE_PHASES.map((phase, idx) => (
+            <motion.div
+              key={`mob-${phase.step}`}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, amount: 0.35 }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              className="py-5 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className={`font-mono text-base font-extrabold ${phase.stepTextClass}`}>
+                    {phase.step}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-2 h-8 rounded-full pl-3.5 pr-1.5 text-xs font-bold shadow-sm ${phase.barClass}`}
                   >
-                    <span className="text-xs font-bold truncate">{phase.title}</span>
+                    <span className="truncate">{phase.title}</span>
                     <span
-                      className="w-6 h-6 rounded-full bg-surface shadow-sm ring-1 ring-black/10 shrink-0"
+                      className="w-5 h-5 rounded-full bg-surface shadow-sm ring-1 ring-black/10 shrink-0"
                       aria-hidden="true"
                     />
-                  </motion.div>
-
-                  {/* Inline note di kanan bar untuk tahap awal (01–03) */}
-                  {phase.notePosition === 'right' && (
-                    <span className="ml-3.5 text-xs font-medium text-text-secondary truncate pointer-events-none">
-                      {phase.inlineNote}
-                    </span>
-                  )}
+                  </span>
                 </div>
+                <span className="font-mono text-[10px] font-semibold text-accent-stroke shrink-0">
+                  {phase.skill}
+                </span>
               </div>
-            );
-          })}
-        </div>
 
-        {/* Label Tahap + Deliverable Bullet Columns sejajar garis vertikal (tanpa frame kotak) */}
-        <div className="relative z-10 mt-8 pl-[52px] grid grid-cols-5 gap-4">
-          {TIMELINE_PHASES.map((phase, idx) => {
-            const isActive = activeIndex === idx;
-            return (
-              <div
-                key={`deliv-${phase.step}`}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => setActiveIndex(idx)}
-                className={`pt-3 px-2 border-t-2 transition-colors cursor-pointer ${
-                  isActive
-                    ? 'border-accent-tangerine'
-                    : 'border-transparent hover:border-border-subtle'
-                }`}
-              >
-                <div className="mb-2.5 flex items-center justify-between gap-1">
-                  <span
-                    className={`font-mono text-[11px] font-bold transition-colors ${
-                      isActive ? 'text-text-primary' : 'text-text-helper'
-                    }`}
+              <p className="text-xs text-text-secondary leading-relaxed">{phase.spotlightDesc}</p>
+
+              <div className="h-1 w-full rounded-full bg-bg-soft overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${phase.dotClass}`}
+                  style={{ width: `${Math.min(100, (idx + 1) * 20)}%` }}
+                />
+              </div>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5">
+                {phase.deliverables.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-1.5 text-xs text-text-secondary"
                   >
-                    {phase.durationLabel}
-                  </span>
-                  <span className="font-mono text-[10px] font-semibold text-accent-stroke truncate">
-                    {phase.skill}
-                  </span>
-                </div>
-                <ul className="space-y-1.5">
-                  {phase.deliverables.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-1.5 text-xs text-text-secondary leading-snug"
-                    >
-                      <span
-                        className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${
-                          isActive ? 'bg-accent-tangerine' : 'bg-text-helper/60'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${phase.dotClass}`}
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
         </div>
-      </div>
-
-      {/* Mobile / Tablet Compact Stack (tanpa frame kotak, pemisah hairline bersih) */}
-      <div className="lg:hidden pt-4 divide-y divide-border-subtle/70">
-        {TIMELINE_PHASES.map((phase, idx) => (
-          <div key={`mob-${phase.step}`} className="py-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className={`font-mono text-base font-extrabold ${phase.stepTextClass}`}>
-                  {phase.step}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-2 h-8 rounded-full pl-3.5 pr-1.5 text-xs font-bold shadow-sm ${phase.barClass}`}
-                >
-                  <span className="truncate">{phase.title}</span>
-                  <span
-                    className="w-5 h-5 rounded-full bg-surface shadow-sm ring-1 ring-black/10 shrink-0"
-                    aria-hidden="true"
-                  />
-                </span>
-              </div>
-              <span className="font-mono text-[10px] font-semibold text-accent-stroke shrink-0">
-                {phase.skill}
-              </span>
-            </div>
-
-            {/* Mini progress bar proporsional */}
-            <div className="h-1.5 w-full rounded-full bg-bg-soft overflow-hidden">
-              <div
-                className="h-full rounded-full bg-accent-tangerine"
-                style={{ width: `${Math.min(100, (idx + 1) * 20)}%` }}
-              />
-            </div>
-
-            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5">
-              {phase.deliverables.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-1.5 text-xs text-text-secondary"
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full bg-accent-tangerine shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
       </div>
     </section>
   );

@@ -24,29 +24,29 @@ interface MarqueeBadgeItem {
   name: string;
   tag: string;
   icon: LucideIcon;
-  tone: 'tangerine' | 'sage' | 'cream' | 'dark';
+  tone: 'tangerine' | 'sage' | 'sky' | 'lavender' | 'rose' | 'mint';
 }
 
 const TOP_ROW_ITEMS: MarqueeBadgeItem[] = [
-  { name: 'Google Sheets', tag: 'Database Ringan', icon: FileSpreadsheet, tone: 'sage' },
+  { name: 'Google Sheets', tag: 'Database Ringan', icon: FileSpreadsheet, tone: 'mint' },
   { name: 'Apps Script', tag: 'API Headless', icon: Code2, tone: 'tangerine' },
-  { name: 'Cloudflare Workers', tag: 'Edge Hosting', icon: Cloud, tone: 'cream' },
+  { name: 'Cloudflare Workers', tag: 'Edge Hosting', icon: Cloud, tone: 'sky' },
   { name: 'Supabase', tag: 'Hybrid Postgres', icon: Database, tone: 'sage' },
   { name: 'Gemini AI', tag: 'AI Copilot', icon: Sparkles, tone: 'tangerine' },
-  { name: 'Vercel Edge', tag: 'Instant Deploy', icon: Rocket, tone: 'dark' },
-  { name: 'React + Vite', tag: 'Frontend Cepat', icon: Cpu, tone: 'cream' },
-  { name: 'Tailwind CSS', tag: 'Design System', icon: Palette, tone: 'dark' }
+  { name: 'Vercel Edge', tag: 'Instant Deploy', icon: Rocket, tone: 'lavender' },
+  { name: 'React + Vite', tag: 'Frontend Cepat', icon: Cpu, tone: 'sky' },
+  { name: 'Tailwind CSS', tag: 'Design System', icon: Palette, tone: 'rose' }
 ];
 
 const BOTTOM_ROW_ITEMS: MarqueeBadgeItem[] = [
   { name: 'Sakuruma', tag: 'Keuangan Keluarga', icon: Wallet, tone: 'tangerine' },
-  { name: 'Hikmahku Hub', tag: 'Creative Workspace', icon: Workflow, tone: 'dark' },
+  { name: 'Hikmahku Hub', tag: 'Creative Workspace', icon: Workflow, tone: 'lavender' },
   { name: 'MUTU PAUD 360+', tag: 'Mutu Pendidikan', icon: ShieldCheck, tone: 'sage' },
-  { name: 'EduMaster Digital', tag: 'WebBook Live', icon: Layers, tone: 'cream' },
-  { name: 'Lynkpage Builder', tag: 'AI Page Builder', icon: LayoutTemplate, tone: 'tangerine' },
-  { name: 'AutoThreads', tag: 'Meta Threads AI', icon: Bot, tone: 'dark' },
-  { name: 'WALIG Pro', tag: 'WhatsApp AI', icon: MessageSquare, tone: 'sage' },
-  { name: 'LevelUpMedia', tag: 'Branding UMKM', icon: Globe, tone: 'cream' }
+  { name: 'EduMaster Digital', tag: 'WebBook Live', icon: Layers, tone: 'sky' },
+  { name: 'Lynkpage Builder', tag: 'AI Page Builder', icon: LayoutTemplate, tone: 'rose' },
+  { name: 'AutoThreads', tag: 'Meta Threads AI', icon: Bot, tone: 'lavender' },
+  { name: 'WALIG Pro', tag: 'WhatsApp AI', icon: MessageSquare, tone: 'mint' },
+  { name: 'LevelUpMedia', tag: 'Branding UMKM', icon: Globe, tone: 'sky' }
 ];
 
 function getToneIconClass(tone: MarqueeBadgeItem['tone']): string {
@@ -55,8 +55,14 @@ function getToneIconClass(tone: MarqueeBadgeItem['tone']): string {
       return 'text-accent-stroke';
     case 'sage':
       return 'text-status-success-text';
-    case 'cream':
-      return 'text-accent-tangerine';
+    case 'sky':
+      return 'text-accent-sky-stroke';
+    case 'lavender':
+      return 'text-accent-lavender-stroke';
+    case 'rose':
+      return 'text-accent-rose-stroke';
+    case 'mint':
+      return 'text-accent-mint-stroke';
     default:
       return 'text-text-primary';
   }
