@@ -28,8 +28,8 @@
 }
 
 html.dark .gc-shell {
-  --gc-shadow: #05060a;
-  --gc-shade-color: #07080d;
+  --gc-shadow: #171923;
+  --gc-shade-color: #1C1F2B;
 }
 
 /* Latar ambient radial glow — menyatu lembut tanpa batas kotak */

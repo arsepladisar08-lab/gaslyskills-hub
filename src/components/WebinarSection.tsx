@@ -247,7 +247,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
             {/* 16:9 Video Stage */}
             <div className="rounded-2xl border border-border-subtle bg-badge-dark text-on-badge-dark overflow-hidden shadow-lg">
               {!canWatch ? (
-                <div className="aspect-video flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-4 bg-gradient-to-br from-[#1B1D27] via-[#13141B] to-[#232638]">
+                <div className="aspect-video flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-4 bg-gradient-to-br from-[#272B3A] via-[#1F222E] to-[#313649]">
                   <span className="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 inline-flex items-center justify-center">
                     <Lock className="w-6 h-6 text-accent-tangerine" aria-hidden="true" />
                   </span>
@@ -288,7 +288,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                   />
                 </div>
               ) : (
-                <div className="aspect-video flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-4 bg-gradient-to-br from-[#1B1D27] via-[#13141B] to-[#24283B]">
+                <div className="aspect-video flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-4 bg-gradient-to-br from-[#272B3A] via-[#1F222E] to-[#313649]">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono font-bold text-accent-tangerine">
                     <Film className="w-3.5 h-3.5" aria-hidden="true" />
                     PRATINJAU RUANG REKAMAN

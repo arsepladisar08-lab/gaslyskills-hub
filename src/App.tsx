@@ -5,10 +5,8 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  Command,
   Keyboard,
   Lock,
-  ShieldCheck,
   Sparkles,
   X
 } from 'lucide-react';
@@ -54,6 +52,7 @@ import { WebinarSection } from './components/WebinarSection';
 import { MemberSection } from './components/MemberSection';
 import { AdminSection } from './components/AdminSection';
 import { PrivacySection } from './components/PrivacySection';
+import { LoginPage } from './components/LoginPage';
 import { FoxMascot } from './components/FoxMascot';
 import { BrandLogo } from './components/BrandLogo';
 import { CommandPalette } from './components/CommandPalette';
@@ -86,7 +85,8 @@ const VALID_TABS: ActiveTab[] = [
   'webinar',
   'member',
   'admin',
-  'privacy'
+  'privacy',
+  'masuk'
 ];
 
 const TAB_LABELS: Record<ActiveTab, string> = {
@@ -96,7 +96,8 @@ const TAB_LABELS: Record<ActiveTab, string> = {
   webinar: 'Webinar Komunitas',
   member: 'Area Member',
   admin: 'Panel Admin',
-  privacy: 'Kebijakan Privasi'
+  privacy: 'Kebijakan Privasi',
+  masuk: 'Masuk'
 };
 
 const LOCAL_FAV_APPS_KEY = 'gasly_local_fav_apps';
@@ -132,7 +133,6 @@ function HubContent() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(readTabFromHash);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [user, setUser] = useState<MemberProfile | null>(null);
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [deferredInstall, setDeferredInstall] = useState<BeforeInstallPromptEvent | null>(null);
@@ -315,7 +315,6 @@ function HubContent() {
       if (e.key === 'Escape') {
         if (commandOpen) setCommandOpen(false);
         if (shortcutsOpen) setShortcutsOpen(false);
-        if (loginModalOpen) setLoginModalOpen(false);
         return;
       }
 
@@ -355,7 +354,7 @@ function HubContent() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [commandOpen, handleToggleTheme, loginModalOpen, navigateToTab, shortcutsOpen]);
+  }, [commandOpen, handleToggleTheme, navigateToTab, shortcutsOpen]);
 
   // Sesi Supabase Auth
   useEffect(() => {
@@ -391,7 +390,7 @@ function HubContent() {
 
   async function handleToggleAppFavorite(appId: string) {
     if (!user) {
-      setLoginModalOpen(true);
+      navigateToTab('masuk');
       pushToast('Silakan masuk terlebih dahulu untuk menyimpan favorit.', 'info');
       return;
     }
@@ -418,7 +417,7 @@ function HubContent() {
 
   async function handleToggleGuideFavorite(guideId: string) {
     if (!user) {
-      setLoginModalOpen(true);
+      navigateToTab('masuk');
       pushToast('Silakan masuk terlebih dahulu untuk menyimpan favorit.', 'info');
       return;
     }
@@ -445,7 +444,7 @@ function HubContent() {
 
   async function handleRegisterWebinar(webinarId: string) {
     if (!user) {
-      setLoginModalOpen(true);
+      navigateToTab('masuk');
       pushToast('Masuk dengan Google untuk mendaftar webinar 1-klik.', 'info');
       return;
     }
@@ -475,7 +474,7 @@ function HubContent() {
       role: 'ADMIN',
       membership_status: 'ACTIVE'
     });
-    setLoginModalOpen(false);
+    navigateToTab('member');
     pushToast('Masuk sebagai Member Pratinjau (Akses Admin aktif).', 'success');
   }
 
@@ -566,18 +565,17 @@ function HubContent() {
         onSelectTab={navigateToTab}
         onOpenCommandPalette={() => setCommandOpen(true)}
         user={user}
-        onOpenLogin={() => setLoginModalOpen(true)}
+        onOpenLogin={() => navigateToTab('masuk')}
         onLogout={() => void handleLogout()}
         theme={theme}
         onToggleTheme={handleToggleTheme}
         canInstallPwa={Boolean(deferredInstall)}
         onInstallPwa={() => void handleInstallPwa()}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
       />
 
-      <main id="main-content" tabIndex={-1} className="flex-1 pb-28 lg:pb-14 focus:outline-none">
+      <main id="main-content" tabIndex={-1} className={activeTab === 'masuk' ? 'flex-1 focus:outline-none' : 'flex-1 pb-28 lg:pb-14 focus:outline-none'}>
         {/* Contextual Back + Breadcrumb Bar on Sub-Pages */}
-        {activeTab !== 'beranda' && (
+        {activeTab !== 'beranda' && activeTab !== 'masuk' && (
           <div className="border-b border-border-subtle/70 bg-surface/65 backdrop-blur-sm">
             <div className="max-w-6xl mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-text-helper">
@@ -643,7 +641,7 @@ function HubContent() {
               hasActiveMembership={hasActiveMembership}
               favoriteGuideIds={favoriteGuideIds}
               onToggleFavorite={(id) => void handleToggleGuideFavorite(id)}
-              onOpenLogin={() => setLoginModalOpen(true)}
+              onOpenLogin={() => navigateToTab('masuk')}
               initialSlug={targetGuideSlug}
               onClearInitialSlug={() => setTargetGuideSlug(null)}
             />
@@ -654,7 +652,7 @@ function HubContent() {
               registeredWebinarIds={registeredWebinarIds}
               hasActiveMembership={hasActiveMembership}
               onRegisterWebinar={(id) => void handleRegisterWebinar(id)}
-              onOpenLogin={() => setLoginModalOpen(true)}
+              onOpenLogin={() => navigateToTab('masuk')}
               initialWebinarSlug={targetWebinarSlug}
               onClearInitialWebinarSlug={() => setTargetWebinarSlug(null)}
             />
@@ -669,7 +667,7 @@ function HubContent() {
               favoriteAppIds={favoriteAppIds}
               favoriteGuideIds={favoriteGuideIds}
               registeredWebinarIds={registeredWebinarIds}
-              onOpenLogin={() => setLoginModalOpen(true)}
+              onOpenLogin={() => navigateToTab('masuk')}
               onToggleAppFav={(id) => void handleToggleAppFavorite(id)}
               onToggleGuideFav={(id) => void handleToggleGuideFavorite(id)}
               onNavigateTab={navigateToTab}
@@ -710,7 +708,7 @@ function HubContent() {
                     {!user && (
                       <button
                         type="button"
-                        onClick={() => setLoginModalOpen(true)}
+                        onClick={() => navigateToTab('masuk')}
                         className="min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-sm font-bold shadow-sm"
                       >
                         Masuk Akun Admin
@@ -729,60 +727,72 @@ function HubContent() {
             ))}
 
           {activeTab === 'privacy' && <PrivacySection />}
+
+          {activeTab === 'masuk' && (
+            <LoginPage
+              user={user}
+              isLiveSupabase={isLiveSupabase}
+              onGoogleLogin={handleGoogleLogin}
+              onNavigateTab={navigateToTab}
+            />
+          )}
         </motion.div>
       </main>
 
-      {/* Refined SaaS Footer */}
-      <footer className="bg-surface/90 border-t border-border-subtle py-7 pb-28 lg:pb-7 transition-colors duration-200">
-        <div className="max-w-6xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-text-helper">
-          <div className="flex items-center gap-3">
-            <BrandLogo size={26} />
-            <div>
-              <p className="font-bold text-text-primary">
-                Gaslyskills.hub{' '}
-                <span className="font-normal text-text-helper">
-                  © {new Date().getFullYear()}
-                </span>
-              </p>
-              <p className="text-[11px] text-text-helper">
-                Ekosistem WebApps, Panduan Praktis &amp; Komunitas Pembelajar.
-              </p>
+      {/* Minimalist Editorial Footer */}
+      {activeTab !== 'masuk' && (
+        <footer className="bg-transparent border-t border-border-subtle/70 py-7 pb-28 lg:pb-7 transition-colors duration-200">
+          <div className="max-w-6xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-helper">
+            <div className="flex items-center gap-2.5">
+              <BrandLogo size={22} className="rounded-md" />
+              <span className="font-display font-bold text-text-primary">Gaslyskills.hub</span>
+              <span aria-hidden="true">·</span>
+              <span>© {new Date().getFullYear()}</span>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-bg-soft border border-border-subtle text-[11px] font-semibold text-text-secondary">
-              <span className="w-1.5 h-1.5 rounded-full bg-status-success-text" aria-hidden="true" />
-              Semua sistem normal
-            </span>
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              className="inline-flex items-center gap-1 hover:text-text-primary font-medium"
-            >
-              <Command className="w-3 h-3" aria-hidden="true" />
-              Command (⌘K)
-            </button>
-            <button
-              type="button"
-              onClick={() => setShortcutsOpen(true)}
-              className="hover:text-text-primary hover:underline font-medium"
-            >
-              Pintasan (?)
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToTab('privacy')}
-              className="hover:text-text-primary hover:underline font-medium"
-            >
-              Kebijakan Privasi
-            </button>
+            <nav aria-label="Tautan footer" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <button
+                type="button"
+                onClick={() => navigateToTab('galeri')}
+                className="hover:text-text-primary transition-colors"
+              >
+                Galeri
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToTab('panduan')}
+                className="hover:text-text-primary transition-colors"
+              >
+                Panduan
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToTab('webinar')}
+                className="hover:text-text-primary transition-colors"
+              >
+                Webinar
+              </button>
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(true)}
+                className="hover:text-text-primary transition-colors"
+              >
+                Pintasan
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToTab('privacy')}
+                className="hover:text-text-primary transition-colors"
+              >
+                Privasi
+              </button>
+            </nav>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       <MobileBottomNav activeTab={activeTab} onSelectTab={navigateToTab} />
-      <FoxMascot activeTab={activeTab} />
+      {activeTab !== 'masuk' && <FoxMascot activeTab={activeTab} />}
 
       {/* Global Command Palette (Ctrl/Cmd + K) */}
       <CommandPalette
@@ -802,104 +812,6 @@ function HubContent() {
         onInstallPwa={() => void handleInstallPwa()}
         onOpenShortcuts={() => setShortcutsOpen(true)}
       />
-
-      {/* Premium SaaS Login Modal */}
-      <AnimatePresence>
-        {loginModalOpen && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="login-modal-title"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setLoginModalOpen(false);
-            }}
-          >
-            <motion.div
-              initial={{ y: 28, opacity: 0, scale: 0.96 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 20, opacity: 0, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal overflow-hidden"
-            >
-              <div className="h-1.5 bg-gradient-to-r from-accent-tangerine via-accent-cream to-accent-sage" />
-              <div className="p-6 space-y-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <BrandLogo size={40} className="shadow-sm rounded-xl" />
-                    <div>
-                      <h2
-                        id="login-modal-title"
-                        className="font-display font-extrabold text-lg text-text-primary"
-                      >
-                        Masuk ke Gaslyskills.hub
-                      </h2>
-                      <p className="text-xs text-text-helper">Satu akun untuk seluruh ekosistem</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Tutup modal login"
-                    onClick={() => setLoginModalOpen(false)}
-                    className="min-w-[44px] min-h-[44px] rounded-full border border-border-subtle flex items-center justify-center hover:bg-bg-soft"
-                  >
-                    <X className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="rounded-xl bg-bg-soft/75 border border-border-subtle/70 p-4 space-y-2.5 text-xs text-text-secondary">
-                  {[
-                    'Simpan WebApp & panduan favorit lintas perangkat',
-                    'Daftar webinar komunitas 1-klik + sinkron kalender',
-                    'Buka panduan teknis eksklusif Member Aktif'
-                  ].map((item) => (
-                    <div key={item} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text shrink-0" />
-                      <span className="text-text-primary font-medium">{item}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => void handleGoogleLogin()}
-                  className="w-full min-h-[46px] rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold inline-flex items-center justify-center gap-2.5 shadow-sm transition-colors"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      fill="currentColor"
-                      d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.24-.92 2.29-1.97 2.99v2.48h3.18c1.86-1.71 2.94-4.23 2.94-7.21 0-.4-.04-.79-.1-1.18h-.14z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M12.17 22c2.66 0 4.89-.88 6.52-2.39l-3.18-2.48c-.88.59-2.01.94-3.34.94-2.57 0-4.75-1.74-5.53-4.08H3.36v2.56C4.98 19.78 8.31 22 12.17 22z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M6.64 13.99a5.88 5.88 0 0 1 0-3.98V7.45H3.36a9.99 9.99 0 0 0 0 9.1l3.28-2.56z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M12.17 5.93c1.45 0 2.75.5 3.77 1.48l2.83-2.83C17.05 2.99 14.82 2 12.17 2 8.31 2 4.98 4.22 3.36 7.45l3.28 2.56c.78-2.34 2.96-4.08 5.53-4.08z"
-                    />
-                  </svg>
-                  {isLiveSupabase ? 'Lanjutkan dengan Google' : 'Masuk Mode Pratinjau'}
-                </motion.button>
-
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-helper">
-                  <ShieldCheck className="w-3.5 h-3.5 text-status-success-text" />
-                  <span>Diamankan oleh Supabase Auth &amp; PostgreSQL RLS</span>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Upgraded Keyboard Shortcuts Cheat-Sheet Modal */}
       <AnimatePresence>

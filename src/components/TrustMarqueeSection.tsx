@@ -49,89 +49,65 @@ const BOTTOM_ROW_ITEMS: MarqueeBadgeItem[] = [
   { name: 'LevelUpMedia', tag: 'Branding UMKM', icon: Globe, tone: 'cream' }
 ];
 
-function getToneClasses(tone: MarqueeBadgeItem['tone']): string {
+function getToneIconClass(tone: MarqueeBadgeItem['tone']): string {
   switch (tone) {
     case 'tangerine':
-      return 'bg-accent-tangerine/18 text-accent-stroke border-accent-tangerine/30';
+      return 'text-accent-stroke';
     case 'sage':
-      return 'bg-accent-sage/45 text-on-accent-sage border-accent-sage/60';
+      return 'text-status-success-text';
     case 'cream':
-      return 'bg-accent-cream/60 text-on-accent-cream border-accent-cream/80';
+      return 'text-accent-tangerine';
     default:
-      return 'bg-badge-dark text-on-badge-dark border-border-subtle';
+      return 'text-text-primary';
   }
 }
+
+const MarqueeItem: React.FC<{ item: MarqueeBadgeItem }> = ({ item }) => {
+  const Icon = item.icon;
+  return (
+    <div className="inline-flex items-center gap-2.5 px-3 py-1 shrink-0 opacity-85 hover:opacity-100 transition-opacity">
+      <Icon
+        className={`w-5 h-5 shrink-0 ${getToneIconClass(item.tone)}`}
+        aria-hidden={true}
+      />
+      <div className="flex flex-col leading-tight">
+        <span className="font-display font-bold text-sm text-text-primary whitespace-nowrap">
+          {item.name}
+        </span>
+        <span className="text-[11px] font-medium text-text-helper whitespace-nowrap">
+          {item.tag}
+        </span>
+      </div>
+    </div>
+  );
+};
 
 const MarqueeRow: React.FC<{
   items: MarqueeBadgeItem[];
   direction: 'left' | 'right';
 }> = ({ items, direction }) => {
   return (
-    <div className="trust-marquee-row group relative flex overflow-hidden py-1.5">
+    <div className="trust-marquee-row group relative flex overflow-hidden py-2">
       <div
-        className={`trust-marquee-track flex shrink-0 items-center gap-3 pr-3 ${
+        className={`trust-marquee-track flex shrink-0 items-center gap-8 pr-8 ${
           direction === 'left' ? 'trust-marquee-left' : 'trust-marquee-right'
         }`}
       >
-        {items.map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={`${direction}-a-${item.name}`}
-              className="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-surface/90 border border-border-subtle saas-card shrink-0 hover:border-accent-tangerine/60 transition-colors"
-            >
-              <span
-                className={`w-9 h-9 rounded-xl border inline-flex items-center justify-center shrink-0 ${getToneClasses(
-                  item.tone
-                )}`}
-              >
-                <Icon className="w-4 h-4" aria-hidden={true} />
-              </span>
-              <div className="flex flex-col leading-tight">
-                <span className="font-display font-bold text-sm text-text-primary whitespace-nowrap">
-                  {item.name}
-                </span>
-                <span className="text-[11px] font-medium text-text-helper whitespace-nowrap">
-                  {item.tag}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+        {items.map((item) => (
+          <MarqueeItem key={`${direction}-a-${item.name}`} item={item} />
+        ))}
       </div>
 
       {/* Duplikat identik untuk loop mulus tanpa patah */}
       <div
         aria-hidden="true"
-        className={`trust-marquee-track flex shrink-0 items-center gap-3 pr-3 ${
+        className={`trust-marquee-track flex shrink-0 items-center gap-8 pr-8 ${
           direction === 'left' ? 'trust-marquee-left' : 'trust-marquee-right'
         }`}
       >
-        {items.map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={`${direction}-b-${item.name}`}
-              className="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-surface/90 border border-border-subtle saas-card shrink-0 hover:border-accent-tangerine/60 transition-colors"
-            >
-              <span
-                className={`w-9 h-9 rounded-xl border inline-flex items-center justify-center shrink-0 ${getToneClasses(
-                  item.tone
-                )}`}
-              >
-                <Icon className="w-4 h-4" aria-hidden={true} />
-              </span>
-              <div className="flex flex-col leading-tight">
-                <span className="font-display font-bold text-sm text-text-primary whitespace-nowrap">
-                  {item.name}
-                </span>
-                <span className="text-[11px] font-medium text-text-helper whitespace-nowrap">
-                  {item.tag}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+        {items.map((item) => (
+          <MarqueeItem key={`${direction}-b-${item.name}`} item={item} />
+        ))}
       </div>
     </div>
   );
@@ -149,7 +125,7 @@ export const TrustMarqueeSection: React.FC<{ config?: TrustMarqueeConfig }> = ({
         </p>
       </div>
 
-      <div className="trust-marquee-mask relative max-w-[1440px] mx-auto space-y-2.5">
+      <div className="trust-marquee-mask relative w-full space-y-2">
         <MarqueeRow items={TOP_ROW_ITEMS} direction="left" />
         <MarqueeRow items={BOTTOM_ROW_ITEMS} direction="right" />
       </div>

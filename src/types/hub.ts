@@ -78,7 +78,7 @@ export interface WebinarRegistration {
   created_at: string;
 }
 
-export type ActiveTab = 'beranda' | 'galeri' | 'panduan' | 'webinar' | 'member' | 'admin' | 'privacy';
+export type ActiveTab = 'beranda' | 'galeri' | 'panduan' | 'webinar' | 'member' | 'admin' | 'privacy' | 'masuk';
 
 export interface MediaAsset {
   id: string;

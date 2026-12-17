@@ -24,7 +24,8 @@ const TAB_DEFAULT_TIPS: Record<ActiveTab, string> = {
   webinar: 'Daftar webinar 1-klik lalu simpan jadwalnya langsung ke Google Calendar!',
   member: 'Semua WebApp favorit dan webinar terdaftarmu terkumpul rapi di sini.',
   admin: 'Kelola katalog WebApps dan pantau sinkronisasi Google Sheets dari panel ini.',
-  privacy: 'Informasi transparansi login Google OAuth dan perlindungan data RLS.'
+  privacy: 'Informasi transparansi login Google OAuth dan perlindungan data RLS.',
+  masuk: 'Masuk dengan akun Google untuk menyinkronkan favorit dan akses Member.'
 };
 
 export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {

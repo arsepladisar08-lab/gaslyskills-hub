@@ -32,7 +32,7 @@ export function applyThemeToDom(mode: ThemeMode): void {
   }
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', mode === 'dark' ? '#13141B' : '#FFFFFF');
+    metaTheme.setAttribute('content', mode === 'dark' ? '#1F222E' : '#FFFFFF');
   }
 }
 
@@ -106,7 +106,7 @@ export function transitionThemeRadial(
     'inset:0',
     'z-index:9999',
     'pointer-events:none',
-    `background:${nextMode === 'dark' ? '#13141B' : '#FFFFFF'}`,
+    `background:${nextMode === 'dark' ? '#1F222E' : '#FFFFFF'}`,
     `clip-path:circle(0px at ${x}px ${y}px)`,
     'transition:clip-path 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
   ].join(';');
