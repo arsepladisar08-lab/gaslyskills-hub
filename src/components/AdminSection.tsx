@@ -38,11 +38,11 @@ import {
   slugifyMediaSlot
 } from '../lib/driveMedia';
 import { DEFAULT_CATALOG_COVER, SEED_MEDIA_ASSETS } from '../data/seedData';
-import { AppShowcaseDetail, GuideDetail, MediaAsset, WebinarListItem } from '../types/hub';
+import { AppShowcaseDetail, AppShowcaseListItem, GuideListItem, MediaAsset, WebinarListItem } from '../types/hub';
 
 interface AdminSectionProps {
-  apps: AppShowcaseDetail[];
-  guides: GuideDetail[];
+  apps: AppShowcaseListItem[];
+  guides: GuideListItem[];
   webinars: WebinarListItem[];
   onAppSaved: (saved: AppShowcaseDetail) => void;
   onNotify: (msg: string, variant?: 'success' | 'error' | 'info') => void;
@@ -152,7 +152,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
     setDrawerOpen(true);
   }
 
-  function openEditDrawer(app: AppShowcaseDetail) {
+  function openEditDrawer(app: AppShowcaseListItem) {
     setEditingSlug(app.slug);
     setTitle(app.title);
     setCategory(CATALOG_CATEGORIES.includes(app.category) ? app.category : CATALOG_CATEGORIES[0]);

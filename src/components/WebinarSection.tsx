@@ -2,16 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import {
+  ArrowLeft,
   CalendarPlus,
+  Check,
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
+  Film,
   Globe,
   Info,
   Lock,
   PlayCircle,
+  Share2,
   Sparkles,
   UserCheck,
+  Video,
   X
 } from 'lucide-react';
 import { fetchWebinarsList } from '../lib/supabaseClient';
@@ -23,6 +29,8 @@ interface WebinarSectionProps {
   hasActiveMembership: boolean;
   onRegisterWebinar: (webinarId: string) => void;
   onOpenLogin: () => void;
+  initialWebinarSlug?: string | null;
+  onClearInitialWebinarSlug?: () => void;
 }
 
 function formatWibDateParts(iso: string): {
@@ -62,14 +70,91 @@ function formatWibDateParts(iso: string): {
   return { dayLabel, timeLabel, fullLabel, countdownBadge };
 }
 
+type ResolvedPlayer =
+  | { kind: 'iframe'; src: string; provider: string }
+  | { kind: 'video'; src: string; provider: string }
+  | { kind: 'external'; src: string; provider: string; isPlaceholder: boolean };
+
+function resolveRecordingPlayer(rawUrl?: string | null): ResolvedPlayer {
+  const url = String(rawUrl || '').trim();
+  if (!url) {
+    return { kind: 'external', src: '', provider: 'Arsip', isPlaceholder: true };
+  }
+
+  // YouTube (watch?v=, youtu.be/, embed/)
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  if (ytMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0`,
+      provider: 'YouTube'
+    };
+  }
+
+  // Google Drive Video (/file/d/<ID>/view -> /preview)
+  const gdMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+  if (gdMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://drive.google.com/file/d/${gdMatch[1]}/preview`,
+      provider: 'Google Drive'
+    };
+  }
+
+  // Vimeo
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeoMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://player.vimeo.com/video/${vimeoMatch[1]}`,
+      provider: 'Vimeo'
+    };
+  }
+
+  // Direct MP4 / WebM
+  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+    return { kind: 'video', src: url, provider: 'Direct Video' };
+  }
+
+  const isPlaceholder = /example\.com/i.test(url);
+  return { kind: 'external', src: url, provider: 'Tautan Eksternal', isPlaceholder };
+}
+
 export const WebinarSection: React.FC<WebinarSectionProps> = ({
   registeredWebinarIds,
   hasActiveMembership,
   onRegisterWebinar,
-  onOpenLogin
+  onOpenLogin,
+  initialWebinarSlug,
+  onClearInitialWebinarSlug
 }) => {
   const [tab, setTab] = useState<'upcoming' | 'completed'>('upcoming');
   const [selectedWebinar, setSelectedWebinar] = useState<WebinarListItem | null>(null);
+  const [watchingWebinar, setWatchingWebinar] = useState<WebinarListItem | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['webinars-list'],
+    queryFn: fetchWebinarsList
+  });
+
+  const allWebinars = data || [];
+
+  useEffect(() => {
+    if (!initialWebinarSlug || allWebinars.length === 0) return;
+    const found = allWebinars.find((w) => w.slug === initialWebinarSlug);
+    if (found) {
+      setTab(found.status);
+      if (found.status === 'completed') {
+        setWatchingWebinar(found);
+      } else {
+        setSelectedWebinar(found);
+      }
+      onClearInitialWebinarSlug?.();
+    }
+  }, [allWebinars, initialWebinarSlug, onClearInitialWebinarSlug]);
 
   useEffect(() => {
     if (!selectedWebinar) return;
@@ -80,15 +165,258 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedWebinar]);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['webinars-list'],
-    queryFn: fetchWebinarsList
-  });
-
-  const allWebinars = data || [];
   const upcomingCount = allWebinars.filter((w) => w.status === 'upcoming').length;
   const completedCount = allWebinars.filter((w) => w.status === 'completed').length;
+  const completedWebinars = allWebinars.filter((w) => w.status === 'completed');
   const webinars = allWebinars.filter((w) => w.status === tab);
+
+  function openRecordingViewer(w: WebinarListItem) {
+    setSelectedWebinar(null);
+    setWatchingWebinar(w);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function handleCopySessionUrl() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 1800);
+    } catch {
+      setCopiedShare(false);
+    }
+  }
+
+  // =========================================================================
+  // HALAMAN KHUSUS PEMUTAR & PRATINJAU REKAMAN WEBINAR
+  // =========================================================================
+  if (watchingWebinar) {
+    const { fullLabel } = formatWibDateParts(watchingWebinar.scheduled_at);
+    const player = resolveRecordingPlayer(watchingWebinar.recording_url);
+    const canWatch = hasActiveMembership;
+
+    return (
+      <section className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 pb-12 space-y-6">
+        {/* Top Bar Navigasi Ruang Tonton */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <motion.button
+            type="button"
+            whileHover={{ x: -2 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => setWatchingWebinar(null)}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-surface border border-border-subtle text-xs sm:text-sm font-bold text-text-secondary hover:text-text-primary shadow-sm transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Kembali ke Webinar</span>
+          </motion.button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopySessionUrl()}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-surface border border-border-subtle text-xs font-bold text-text-secondary hover:text-text-primary transition-colors"
+            >
+              {copiedShare ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-status-success-text" aria-hidden="true" />
+                  <span className="text-status-success-text">Tautan Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Bagikan Sesi</span>
+                </>
+              )}
+            </button>
+            {canWatch && watchingWebinar.recording_url && !(player.kind === 'external' && player.isPlaceholder) && (
+              <a
+                href={watchingWebinar.recording_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-bg-soft border border-border-subtle text-xs font-bold text-text-primary hover:bg-accent-cream transition-colors"
+              >
+                <span>Buka Sumber</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Main Cinema Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-8 flex flex-col gap-5">
+            {/* 16:9 Video Stage */}
+            <div className="rounded-2xl border border-border-subtle bg-badge-dark text-on-badge-dark overflow-hidden shadow-lg">
+              {!canWatch ? (
+                <div className="aspect-video flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-4 bg-gradient-to-br from-[#1B1D27] via-[#13141B] to-[#232638]">
+                  <span className="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 inline-flex items-center justify-center">
+                    <Lock className="w-6 h-6 text-accent-tangerine" aria-hidden="true" />
+                  </span>
+                  <div className="space-y-1.5 max-w-md">
+                    <h2 className="font-display font-extrabold text-xl text-white">
+                      Rekaman Khusus Member Aktif
+                    </h2>
+                    <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                      Masuk dengan akun Member Aktif Gaslyskills untuk memutar rekaman penuh sesi
+                      ini beserta catatan praktik.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOpenLogin}
+                    className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
+                  >
+                    <span>Masuk dengan Google</span>
+                  </button>
+                </div>
+              ) : player.kind === 'iframe' ? (
+                <div className="aspect-video w-full bg-black">
+                  <iframe
+                    src={player.src}
+                    title={watchingWebinar.title}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
+                  />
+                </div>
+              ) : player.kind === 'video' ? (
+                <div className="aspect-video w-full bg-black">
+                  <video
+                    src={player.src}
+                    controls
+                    playsInline
+                    className="w-full h-full"
+                  />
+                </div>
+              ) : (
+                <div className="aspect-video flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-4 bg-gradient-to-br from-[#1B1D27] via-[#13141B] to-[#24283B]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono font-bold text-accent-tangerine">
+                    <Film className="w-3.5 h-3.5" aria-hidden="true" />
+                    PRATINJAU RUANG REKAMAN
+                  </span>
+                  <div className="w-16 h-16 rounded-full bg-accent-tangerine/20 border border-accent-tangerine/40 flex items-center justify-center">
+                    <PlayCircle className="w-9 h-9 text-accent-tangerine" aria-hidden="true" />
+                  </div>
+                  <div className="space-y-1.5 max-w-lg">
+                    <h2 className="font-display font-extrabold text-lg sm:text-xl text-white">
+                      {watchingWebinar.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                      {player.isPlaceholder
+                        ? 'Tautan video rekaman belum diisi URL YouTube, Google Drive Video, atau MP4 di CMS_WEBINAR. Tempel link YouTube / GDrive pada kolom recording_url agar video langsung terputar di player ini.'
+                        : 'Video sesi ini di-host pada portal eksternal yang tidak mengizinkan embed iframe. Klik tombol di bawah untuk memutarnya di tab baru.'}
+                    </p>
+                  </div>
+                  {!player.isPlaceholder && player.src && (
+                    <a
+                      href={player.src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
+                    >
+                      <PlayCircle className="w-4 h-4" aria-hidden="true" />
+                      <span>Putar Rekaman di Tab Baru</span>
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Detail & Ringkasan Sesi */}
+            <article className="rounded-2xl border border-border-subtle bg-surface p-6 space-y-4 saas-card">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-accent-cream text-on-accent-cream text-xs font-bold">
+                  <Video className="w-3.5 h-3.5" aria-hidden="true" />
+                  Arsip Rekaman Sesi
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bg-soft text-text-secondary text-xs font-semibold">
+                  <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                  Pemateri: {watchingWebinar.speaker_name}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-text-helper tabular-nums">
+                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                  {watchingWebinar.duration_min} menit
+                </span>
+              </div>
+
+              <h1 className="font-display font-extrabold text-2xl text-text-primary leading-snug">
+                {watchingWebinar.title}
+              </h1>
+
+              <p className="text-xs font-mono text-text-helper">{fullLabel}</p>
+
+              <p className="text-sm text-text-secondary leading-relaxed">
+                {watchingWebinar.summary}
+              </p>
+
+              <div className="pt-3 border-t border-border-subtle">
+                <h2 className="font-display font-bold text-sm text-text-primary mb-2">
+                  Poin Pembahasan Sesi
+                </h2>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-text-secondary">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0 mt-0.5" />
+                    <span>Bedah arsitektur langsung dari studi kasus nyata komunitas Gaslyskills.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0 mt-0.5" />
+                    <span>Tips implementasi aman, performa cepat, dan pencegahan konflik data.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0 mt-0.5" />
+                    <span>Mendukung embed langsung dari YouTube, Google Drive Video, Vimeo, maupun MP4.</span>
+                  </li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          {/* Sidebar Daftar Arsip Rekaman Lainnya */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-border-subtle bg-surface p-5 space-y-4 saas-card">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display font-bold text-sm text-text-primary">
+                Arsip Rekaman ({completedWebinars.length})
+              </h2>
+              <span className="font-mono text-[11px] font-semibold text-text-helper">
+                {player.provider}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              {completedWebinars.map((item) => {
+                const isCurrent = item.id === watchingWebinar.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => openRecordingViewer(item)}
+                    className={`text-left p-3 rounded-xl border transition-colors ${
+                      isCurrent
+                        ? 'bg-accent-cream/60 border-accent-tangerine text-text-primary'
+                        : 'bg-bg-soft/60 border-border-subtle/70 hover:bg-bg-soft text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[11px] font-bold text-accent-stroke">
+                        {isCurrent ? 'Sedang Diputar' : 'Rekaman Sesi'}
+                      </span>
+                      <span className="font-mono text-[10px] text-text-helper tabular-nums">
+                        {item.duration_min} mnt
+                      </span>
+                    </div>
+                    <p className="font-display font-bold text-xs sm:text-sm text-text-primary line-clamp-2">
+                      {item.title}
+                    </p>
+                    <p className="text-[11px] text-text-helper mt-1">{item.speaker_name}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 lg:pt-8 pb-12">
@@ -232,7 +560,9 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => setSelectedWebinar(w)}
+                      onClick={() =>
+                        w.status === 'completed' ? openRecordingViewer(w) : setSelectedWebinar(w)
+                      }
                       className="text-left font-display font-bold text-[17px] leading-[23px] text-text-primary group-hover:text-accent-stroke transition-colors"
                     >
                       {w.title}
@@ -298,26 +628,25 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                         <Download className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </>
-                  ) : hasActiveMembership && w.recording_url ? (
-                    <motion.a
+                  ) : hasActiveMembership ? (
+                    <motion.button
+                      type="button"
                       whileTap={{ scale: 0.96 }}
-                      href={w.recording_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      onClick={() => openRecordingViewer(w)}
                       className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
                     >
                       <PlayCircle className="w-4 h-4" aria-hidden="true" />
                       <span>Tonton Rekaman</span>
-                    </motion.a>
+                    </motion.button>
                   ) : (
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.96 }}
-                      onClick={onOpenLogin}
+                      onClick={() => openRecordingViewer(w)}
                       className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold hover:opacity-90"
                     >
                       <Lock className="w-4 h-4" aria-hidden="true" />
-                      <span>Khusus Member Aktif</span>
+                      <span>Pratinjau Rekaman</span>
                     </motion.button>
                   )}
                 </div>
@@ -432,27 +761,14 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       )}
                     </button>
                   </>
-                ) : hasActiveMembership && selectedWebinar.recording_url ? (
-                  <a
-                    href={selectedWebinar.recording_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold"
-                  >
-                    <PlayCircle className="w-4 h-4" />
-                    Tonton Rekaman
-                  </a>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedWebinar(null);
-                      onOpenLogin();
-                    }}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold"
+                    onClick={() => openRecordingViewer(selectedWebinar)}
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
                   >
-                    <Lock className="w-4 h-4" />
-                    Masuk sebagai Member Aktif
+                    <PlayCircle className="w-4 h-4" />
+                    <span>{hasActiveMembership ? 'Buka Ruang Tonton' : 'Pratinjau Rekaman'}</span>
                   </button>
                 )}
               </div>

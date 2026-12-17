@@ -1,19 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   Bookmark,
+  BookOpen,
   Check,
   CheckCircle2,
   Clock,
+  Code2,
   Copy,
+  Eye,
   Globe,
   Lock,
   Search,
   Share2,
+  Sparkles,
   Type,
   X
 } from 'lucide-react';
@@ -25,11 +29,14 @@ interface GuidesSectionProps {
   favoriteGuideIds: string[];
   onToggleFavorite: (guideId: string) => void;
   onOpenLogin: () => void;
+  initialSlug?: string | null;
+  onClearInitialSlug?: () => void;
 }
 
 interface ParsedBlock {
   type: 'heading' | 'code' | 'paragraph';
   id?: string;
+  lang?: string;
   content: string;
 }
 
@@ -37,6 +44,7 @@ function parseMarkdownBlocks(md: string): ParsedBlock[] {
   const lines = md.split('\n');
   const blocks: ParsedBlock[] = [];
   let inCode = false;
+  let codeLang = '';
   let codeBuf: string[] = [];
   let paraBuf: string[] = [];
   let hIdx = 0;
@@ -52,10 +60,12 @@ function parseMarkdownBlocks(md: string): ParsedBlock[] {
     if (line.trim().startsWith('```')) {
       flushPara();
       if (inCode) {
-        blocks.push({ type: 'code', content: codeBuf.join('\n') });
+        blocks.push({ type: 'code', lang: codeLang, content: codeBuf.join('\n') });
         codeBuf = [];
+        codeLang = '';
         inCode = false;
       } else {
+        codeLang = line.trim().replace(/^```/, '').trim();
         inCode = true;
       }
       continue;
@@ -80,26 +90,84 @@ function parseMarkdownBlocks(md: string): ParsedBlock[] {
   }
   flushPara();
   if (codeBuf.length > 0) {
-    blocks.push({ type: 'code', content: codeBuf.join('\n') });
+    blocks.push({ type: 'code', lang: codeLang, content: codeBuf.join('\n') });
   }
   return blocks;
+}
+
+function buildUiKitSandboxDoc(snippet: string): string {
+  // Ganti img placeholder lokal agar tetap tampil cantik saat live preview di modal
+  const enhancedSnippet = snippet.replace(
+    /<img\s+src="assets\/logo\/([^"]+)"\s+alt="([^"]*)"\s*\/?>/g,
+    '<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#FF9E2C,#C9660C);color:#fff;font-size:11px;font-weight:800;flex-shrink:0;">★</span>'
+  );
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 14px;
+    background: #F8FAFC;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    overflow-x: hidden;
+  }
+  body > * { width: 100%; }
+</style>
+</head>
+<body>
+${enhancedSnippet}
+</body>
+</html>`;
 }
 
 export const GuidesSection: React.FC<GuidesSectionProps> = ({
   hasActiveMembership,
   favoriteGuideIds,
   onToggleFavorite,
-  onOpenLogin
+  onOpenLogin,
+  initialSlug,
+  onClearInitialSlug
 }) => {
+  // SELURUH HOOK WAJIB DI TOP LEVEL (mencegah React Error #310 / layar blank!)
   const [guideType, setGuideType] = useState<'all' | 'guide' | 'tip' | 'uikit'>('all');
   const [accessFilter, setAccessFilter] = useState<'all' | 'public' | 'member'>('all');
   const [search, setSearch] = useState('');
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [previewSlug, setPreviewSlug] = useState<string | null>(null);
+  const [previewMode, setPreviewMode] = useState<'live' | 'code'>('live');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copiedArticle, setCopiedArticle] = useState(false);
   const [fontSize, setFontSize] = useState<'base' | 'lg'>('base');
   const [readProgress, setReadProgress] = useState(0);
 
+  // Buka panduan spesifik jika dipanggil dari MemberSection / CommandPalette
+  useEffect(() => {
+    if (initialSlug) {
+      setPreviewSlug(null);
+      setActiveSlug(initialSlug);
+      onClearInitialSlug?.();
+    }
+  }, [initialSlug, onClearInitialSlug]);
+
+  // Tutup modal preview dengan tombol Escape
+  useEffect(() => {
+    if (!previewSlug) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewSlug(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [previewSlug]);
+
+  // Progress baca untuk Editorial Reader View
   useEffect(() => {
     if (!activeSlug) {
       setReadProgress(0);
@@ -120,15 +188,16 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
   }, [activeSlug]);
 
   const listQuery = useQuery({
-    queryKey: ['guides-list', guideType, search],
+    queryKey: ['guides-list', guideType === 'uikit' ? 'all' : guideType, search],
     queryFn: () => fetchGuidesList({ guideType: guideType === 'uikit' ? 'all' : guideType, search })
   });
 
+  const detailSlug = activeSlug || previewSlug;
   const detailQuery = useQuery({
-    queryKey: ['guide-detail', activeSlug, hasActiveMembership],
+    queryKey: ['guide-detail', detailSlug, hasActiveMembership],
     queryFn: () =>
-      activeSlug ? fetchGuideDetail(activeSlug, hasActiveMembership) : Promise.resolve(null),
-    enabled: Boolean(activeSlug)
+      detailSlug ? fetchGuideDetail(detailSlug, hasActiveMembership) : Promise.resolve(null),
+    enabled: Boolean(detailSlug)
   });
 
   const blocks = useMemo(
@@ -137,6 +206,20 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
   );
 
   const headings = useMemo(() => blocks.filter((b) => b.type === 'heading'), [blocks]);
+
+  const firstHtmlCodeBlock = useMemo(
+    () => blocks.find((b) => b.type === 'code' && (b.lang === 'html' || b.content.includes('<style>'))),
+    [blocks]
+  );
+
+  const rawGuides = listQuery.data || [];
+  const guides = useMemo(() => {
+    return rawGuides.filter((g) => {
+      const matchAccess = accessFilter === 'all' || g.access_level === accessFilter;
+      const matchUiKit = guideType !== 'uikit' || g.category === 'UI Kit';
+      return matchAccess && matchUiKit;
+    });
+  }, [accessFilter, guideType, rawGuides]);
 
   async function handleCopyCode(text: string, key: string) {
     try {
@@ -158,7 +241,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
     }
   }
 
-  // Editorial Reader View
+  // Editorial Reader View (Mode Baca Penuh)
   if (activeSlug) {
     const detail = detailQuery.data;
     const isLocked = Boolean(detail && detail.access_level === 'member' && !detail.content_md);
@@ -166,7 +249,6 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
 
     return (
       <>
-        {/* Live Reading Progress Bar */}
         <div
           className="fixed top-16 left-0 right-0 h-[3px] z-30 bg-border-subtle/50 pointer-events-none"
           aria-hidden="true"
@@ -295,7 +377,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                     <p className="text-sm text-text-secondary leading-relaxed">{detail.excerpt}</p>
                     <ul className="space-y-2 text-xs sm:text-sm text-text-primary pt-1">
                       {[
-                        'Akses penuh ke seluruh panduan teknis & blueprint siap salin',
+                        'Akses penuh ke seluruh panduan teknis & UI Kit siap salin',
                         'Simpan WebApp dan artikel favorit lintas perangkat',
                         'Rekaman webinar komunitas & pendaftaran 1-klik'
                       ].map((benefit) => (
@@ -318,6 +400,27 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-5">
+                    {/* Live Preview interaktif khusus artikel UI Kit */}
+                    {detail.category === 'UI Kit' && firstHtmlCodeBlock && (
+                      <div className="rounded-2xl border border-border-subtle overflow-hidden bg-bg-soft/60">
+                        <div className="px-4 py-2.5 border-b border-border-subtle bg-surface flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-text-primary">
+                            <Sparkles className="w-3.5 h-3.5 text-accent-stroke" aria-hidden="true" />
+                            Pratinjau Langsung Komponen UI Kit
+                          </span>
+                          <span className="font-mono text-[10px] font-semibold text-text-helper">
+                            100% Vanilla HTML/CSS
+                          </span>
+                        </div>
+                        <iframe
+                          title={`Live preview ${detail.title}`}
+                          sandbox="allow-scripts"
+                          srcDoc={buildUiKitSandboxDoc(firstHtmlCodeBlock.content)}
+                          className="w-full h-56 border-0 bg-[#F8FAFC]"
+                        />
+                      </div>
+                    )}
+
                     {blocks.map((block, idx) => {
                       if (block.type === 'heading') {
                         return (
@@ -346,7 +449,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                                   <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
                                 </span>
                                 <span className="font-mono text-[11px] text-white/75 ml-1">
-                                  Snippet / Prompt
+                                  {block.lang ? block.lang.toUpperCase() : 'Snippet / Prompt'}
                                 </span>
                               </div>
                               <motion.button
@@ -357,10 +460,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                               >
                                 {isCopied ? (
                                   <>
-                                    <Check
-                                      className="w-3.5 h-3.5 text-accent-sage"
-                                      aria-hidden="true"
-                                    />
+                                    <Check className="w-3.5 h-3.5 text-accent-sage" aria-hidden="true" />
                                     Tersalin
                                   </>
                                 ) : (
@@ -371,7 +471,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                                 )}
                               </motion.button>
                             </div>
-                            <pre className="p-4 overflow-x-auto font-mono text-[13px] leading-6">
+                            <pre className="p-4 overflow-x-auto font-mono text-[13px] leading-6 max-h-[460px]">
                               <code>{block.content}</code>
                             </pre>
                           </div>
@@ -437,22 +537,19 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
     );
   }
 
-  // Directory View
-  const rawGuides = listQuery.data || [];
-  const guides = useMemo(() => {
-    return rawGuides.filter((g) => {
-      const matchAccess = accessFilter === 'all' || g.access_level === accessFilter;
-      const matchUiKit = guideType !== 'uikit' || g.category === 'UI Kit';
-      return matchAccess && matchUiKit;
-    });
-  }, [accessFilter, guideType, rawGuides]);
+  // Directory View + Modal Preview Panduan
+  const previewDetail = previewSlug ? detailQuery.data : null;
+  const previewLocked = Boolean(
+    previewDetail && previewDetail.access_level === 'member' && !previewDetail.content_md
+  );
+  const previewIsFav = previewDetail ? favoriteGuideIds.includes(previewDetail.id) : false;
 
   return (
     <section className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 lg:pt-8 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div className="flex flex-col gap-1">
           <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
-            Dokumentasi &amp; catatan praktik
+            Dokumentasi, catatan praktik &amp; UI Kit siap salin
           </span>
           <div className="flex items-center gap-3">
             <h1 className="font-display font-extrabold text-3xl lg:text-[32px] lg:leading-[38px] tracking-[-0.02em] text-text-primary">
@@ -486,7 +583,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari panduan atau tips..."
+            placeholder="Cari panduan, tips, atau UI Kit..."
             data-guide-target="guide-search"
             data-guide-perch="bottom"
             data-guide-mood="thinking"
@@ -567,7 +664,10 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
               </button>
             ))}
           </div>
-          <span aria-live="polite" className="font-mono text-xs font-semibold text-text-helper tabular-nums whitespace-nowrap">
+          <span
+            aria-live="polite"
+            className="font-mono text-xs font-semibold text-text-helper tabular-nums whitespace-nowrap"
+          >
             {guides.length} Artikel
           </span>
         </div>
@@ -666,35 +766,341 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                     </motion.button>
                   </div>
 
-                  <h2 className="font-display font-bold text-[17px] leading-[23px] text-text-primary group-hover:text-accent-stroke transition-colors">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewMode('live');
+                      setPreviewSlug(g.slug);
+                    }}
+                    className="text-left font-display font-bold text-[17px] leading-[23px] text-text-primary group-hover:text-accent-stroke transition-colors"
+                  >
                     {g.title}
-                  </h2>
+                  </button>
                   <p className="text-sm text-text-secondary line-clamp-2">{g.excerpt}</p>
                 </div>
 
-                <div className="pt-3 border-t border-border-subtle flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-text-helper tabular-nums">
                     <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                     {g.reading_time_min} mnt baca
                   </span>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => setActiveSlug(g.slug)}
-                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-bg-soft group-hover:bg-accent-tangerine group-hover:text-on-accent-tangerine text-text-primary text-sm font-bold transition-colors"
-                  >
-                    <span>Baca Artikel</span>
-                    <ArrowRight
-                      className="w-4 h-4 group-hover:translate-x-0.5 transition-transform"
-                      aria-hidden="true"
-                    />
-                  </motion.button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewMode('live');
+                        setPreviewSlug(g.slug);
+                      }}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-bold transition-colors"
+                    >
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Pratinjau</span>
+                    </button>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.96 }}
+                      onClick={() => {
+                        setPreviewSlug(null);
+                        setActiveSlug(g.slug);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-bg-soft group-hover:bg-accent-tangerine group-hover:text-on-accent-tangerine text-text-primary text-xs sm:text-sm font-bold transition-colors"
+                    >
+                      <span>Baca Penuh</span>
+                      <ArrowRight
+                        className="w-4 h-4 group-hover:translate-x-0.5 transition-transform"
+                        aria-hidden="true"
+                      />
+                    </motion.button>
+                  </div>
                 </div>
               </motion.article>
             );
           })}
         </div>
       )}
+
+      {/* Modal Preview Cepat untuk Seluruh Panduan & Live Sandbox UI Kit */}
+      <AnimatePresence>
+        {previewSlug && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="guide-preview-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.14 } }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPreviewSlug(null);
+            }}
+          >
+            <motion.div
+              initial={{ y: 28, opacity: 0, scale: 0.96 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 20, opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              className="w-full sm:max-w-3xl max-h-[90vh] rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal overflow-hidden flex flex-col"
+            >
+              {/* Modal Header */}
+              <div className="px-6 py-4 border-b border-border-subtle flex items-start justify-between gap-3 bg-surface">
+                <div className="space-y-1.5 min-w-0">
+                  {previewDetail && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full bg-accent-cream text-on-accent-cream text-[11px] font-bold">
+                        {previewDetail.guide_type === 'guide' ? 'Panduan Lengkap' : 'Tips & Trik'}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                          previewDetail.access_level === 'member'
+                            ? 'bg-badge-dark text-on-badge-dark'
+                            : 'bg-bg-soft text-text-secondary'
+                        }`}
+                      >
+                        {previewDetail.access_level === 'member' ? (
+                          <Lock className="w-3 h-3" aria-hidden="true" />
+                        ) : (
+                          <Globe className="w-3 h-3" aria-hidden="true" />
+                        )}
+                        {previewDetail.access_level === 'member' ? 'Member' : 'Publik'}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full border border-border-subtle text-[11px] font-semibold text-text-helper">
+                        {previewDetail.category}
+                      </span>
+                    </div>
+                  )}
+                  <h2
+                    id="guide-preview-title"
+                    className="font-display font-extrabold text-lg sm:text-xl text-text-primary leading-snug"
+                  >
+                    {previewDetail?.title || 'Memuat pratinjau panduan...'}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Tutup modal pratinjau panduan"
+                  onClick={() => setPreviewSlug(null)}
+                  className="min-w-[44px] min-h-[44px] shrink-0 rounded-full border border-border-subtle inline-flex items-center justify-center hover:bg-bg-soft"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Modal Scrollable Body */}
+              <div className="p-6 overflow-y-auto space-y-5 flex-1">
+                {detailQuery.isLoading ? (
+                  <div className="space-y-3">
+                    <div className="h-5 w-3/4 rounded-lg saas-shimmer" />
+                    <div className="h-40 rounded-xl saas-shimmer" />
+                  </div>
+                ) : !previewDetail ? (
+                  <p className="text-sm text-text-secondary">Konten panduan tidak ditemukan.</p>
+                ) : previewLocked ? (
+                  <div className="rounded-2xl bg-accent-cream/55 border border-border-subtle p-6 space-y-4">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold">
+                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                      Pratinjau Terbatas — Khusus Member Aktif
+                    </div>
+                    <p className="text-sm text-text-primary leading-relaxed">
+                      {previewDetail.excerpt}
+                    </p>
+                    <p className="text-xs text-text-secondary">
+                      Masuk dengan akun Member Aktif Gaslyskills untuk melihat pratinjau penuh,
+                      sandbox komponen, dan kode siap salin.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewSlug(null);
+                        onOpenLogin();
+                      }}
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
+                    >
+                      <span>Masuk dengan Google</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-sm text-text-secondary leading-relaxed">
+                      {previewDetail.excerpt}
+                    </p>
+
+                    {/* Live Preview / Code Switcher untuk UI Kit */}
+                    {previewDetail.category === 'UI Kit' && firstHtmlCodeBlock && (
+                      <div className="rounded-2xl border border-border-subtle overflow-hidden">
+                        <div className="px-4 py-2.5 bg-bg-soft border-b border-border-subtle flex flex-wrap items-center justify-between gap-2">
+                          <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-surface border border-border-subtle text-xs font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewMode('live')}
+                              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full transition-colors ${
+                                previewMode === 'live'
+                                  ? 'bg-accent-tangerine text-on-accent-tangerine'
+                                  : 'text-text-secondary hover:text-text-primary'
+                              }`}
+                            >
+                              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                              Live Preview
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewMode('code')}
+                              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full transition-colors ${
+                                previewMode === 'code'
+                                  ? 'bg-accent-tangerine text-on-accent-tangerine'
+                                  : 'text-text-secondary hover:text-text-primary'
+                              }`}
+                            >
+                              <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              Kode HTML/CSS
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopyCode(firstHtmlCodeBlock.content, 'modal-uikit-code')
+                            }
+                            className="inline-flex items-center gap-1.5 min-h-[34px] px-3.5 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold hover:opacity-90"
+                          >
+                            {copiedKey === 'modal-uikit-code' ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-accent-sage" aria-hidden="true" />
+                                Kode Tersalin
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                                Salin Kode Lengkap
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        {previewMode === 'live' ? (
+                          <iframe
+                            title={`Pratinjau langsung ${previewDetail.title}`}
+                            sandbox="allow-scripts"
+                            srcDoc={buildUiKitSandboxDoc(firstHtmlCodeBlock.content)}
+                            className="w-full h-56 border-0 bg-[#F8FAFC]"
+                          />
+                        ) : (
+                          <pre className="p-4 bg-badge-dark text-on-badge-dark overflow-x-auto font-mono text-xs leading-6 max-h-72">
+                            <code>{firstHtmlCodeBlock.content}</code>
+                          </pre>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Ringkasan Isi Panduan */}
+                    <div className="space-y-3">
+                      {blocks
+                        .filter((b) => !(previewDetail.category === 'UI Kit' && b === firstHtmlCodeBlock))
+                        .slice(0, 6)
+                        .map((block, idx) => {
+                          if (block.type === 'heading') {
+                            return (
+                              <h3
+                                key={idx}
+                                className="font-display font-bold text-base text-text-primary pt-1"
+                              >
+                                {block.content}
+                              </h3>
+                            );
+                          }
+                          if (block.type === 'code') {
+                            const cKey = `preview-code-${idx}`;
+                            return (
+                              <div
+                                key={cKey}
+                                className="rounded-xl bg-badge-dark text-on-badge-dark overflow-hidden"
+                              >
+                                <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/10">
+                                  <span className="font-mono text-[11px] text-white/75">
+                                    {block.lang ? block.lang.toUpperCase() : 'Snippet'}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleCopyCode(block.content, cKey)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white"
+                                  >
+                                    {copiedKey === cKey ? (
+                                      <>
+                                        <Check className="w-3 h-3 text-accent-sage" />
+                                        Tersalin
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="w-3 h-3" />
+                                        Salin
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+                                <pre className="p-3.5 overflow-x-auto font-mono text-xs leading-5 max-h-52">
+                                  <code>{block.content}</code>
+                                </pre>
+                              </div>
+                            );
+                          }
+                          return (
+                            <p key={idx} className="text-sm text-text-secondary leading-relaxed">
+                              {block.content}
+                            </p>
+                          );
+                        })}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Modal Footer Actions */}
+              {previewDetail && (
+                <div className="px-6 py-4 border-t border-border-subtle bg-bg-soft/40 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onToggleFavorite(previewDetail.id)}
+                    className={`inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border text-xs font-bold transition-colors ${
+                      previewIsFav
+                        ? 'bg-accent-tangerine text-on-accent-tangerine border-accent-tangerine'
+                        : 'bg-surface text-text-primary border-border-subtle hover:bg-bg-soft'
+                    }`}
+                  >
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${previewIsFav ? 'fill-current' : ''}`}
+                      aria-hidden="true"
+                    />
+                    <span>{previewIsFav ? 'Tersimpan di Favorit' : 'Simpan Favorit'}</span>
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewSlug(null)}
+                      className="min-h-[40px] px-4 rounded-full border border-border-subtle bg-surface text-xs font-bold hover:bg-bg-soft"
+                    >
+                      Tutup
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const slugToOpen = previewDetail.slug;
+                        setPreviewSlug(null);
+                        setActiveSlug(slugToOpen);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm"
+                    >
+                      <BookOpen className="w-4 h-4" aria-hidden="true" />
+                      <span>Buka Mode Baca Penuh</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

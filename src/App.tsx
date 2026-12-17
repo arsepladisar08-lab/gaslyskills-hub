@@ -1,5 +1,5 @@
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -7,21 +7,31 @@ import {
   CheckCircle2,
   Command,
   Keyboard,
+  Lock,
   ShieldCheck,
   Sparkles,
   X
 } from 'lucide-react';
-import { ActiveTab, AppShowcaseDetail, MemberProfile } from './types/hub';
-import { DEFAULT_HERO_CONFIG, DEFAULT_TRUST_MARQUEE_CONFIG, SEED_APPS, SEED_GUIDES, SEED_WEBINARS } from './data/seedData';
+import { ActiveTab, AppShowcaseListItem, MemberProfile } from './types/hub';
 import {
+  DEFAULT_HERO_CONFIG,
+  DEFAULT_TRUST_MARQUEE_CONFIG,
+  SEED_APPS,
+  SEED_GUIDES,
+  SEED_WEBINARS
+} from './data/seedData';
+import {
+  fetchAppsPage,
   fetchCurrentMemberProfile,
-  fetchSiteSettings,
-  ResolvedSiteSettings,
+  fetchGuidesList,
   fetchMemberFavorites,
   fetchMyWebinarRegistrations,
+  fetchSiteSettings,
+  fetchWebinarsList,
   getAuthSessionUser,
   isLiveSupabase,
   registerWebinarOneClick,
+  ResolvedSiteSettings,
   signInWithGoogle,
   signOutUser,
   syncToggleFavorite
@@ -32,6 +42,7 @@ import {
   ThemeMode,
   transitionThemeRadial
 } from './lib/theme';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { HeroSection } from './components/HeroSection';
@@ -40,19 +51,12 @@ import { WorkflowTimelineSection } from './components/WorkflowTimelineSection';
 import { GallerySection } from './components/GallerySection';
 import { GuidesSection } from './components/GuidesSection';
 import { WebinarSection } from './components/WebinarSection';
+import { MemberSection } from './components/MemberSection';
+import { AdminSection } from './components/AdminSection';
+import { PrivacySection } from './components/PrivacySection';
 import { FoxMascot } from './components/FoxMascot';
 import { BrandLogo } from './components/BrandLogo';
 import { CommandPalette } from './components/CommandPalette';
-
-const MemberSection = React.lazy(() =>
-  import('./components/MemberSection').then((m) => ({ default: m.MemberSection }))
-);
-const AdminSection = React.lazy(() =>
-  import('./components/AdminSection').then((m) => ({ default: m.AdminSection }))
-);
-const PrivacySection = React.lazy(() =>
-  import('./components/PrivacySection').then((m) => ({ default: m.PrivacySection }))
-);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -95,6 +99,29 @@ const TAB_LABELS: Record<ActiveTab, string> = {
   privacy: 'Kebijakan Privasi'
 };
 
+const LOCAL_FAV_APPS_KEY = 'gasly_local_fav_apps';
+const LOCAL_FAV_GUIDES_KEY = 'gasly_local_fav_guides';
+const LOCAL_REG_WEBINARS_KEY = 'gasly_local_reg_webinars';
+
+function readLocalIds(key: string): string[] {
+  if (isLiveSupabase || typeof window === 'undefined') return [];
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalIds(key: string, ids: string[]) {
+  if (isLiveSupabase || typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(ids));
+  } catch {
+    // Abaikan jika storage penuh
+  }
+}
+
 function readTabFromHash(): ActiveTab {
   if (typeof window === 'undefined') return 'beranda';
   const raw = window.location.hash.replace(/^#\/?/, '').trim() as ActiveTab;
@@ -109,11 +136,62 @@ function HubContent() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [deferredInstall, setDeferredInstall] = useState<BeforeInstallPromptEvent | null>(null);
-  const [catalogApps, setCatalogApps] = useState<AppShowcaseDetail[]>(SEED_APPS);
+  const [localAddedApps, setLocalAddedApps] = useState<AppShowcaseListItem[]>([]);
+  const [targetGuideSlug, setTargetGuideSlug] = useState<string | null>(null);
+  const [targetWebinarSlug, setTargetWebinarSlug] = useState<string | null>(null);
   const [siteSettings, setSiteSettings] = useState<ResolvedSiteSettings>({
     hero: DEFAULT_HERO_CONFIG,
     trustMarquee: DEFAULT_TRUST_MARQUEE_CONFIG
   });
+
+  const [favoriteAppIds, setFavoriteAppIds] = useState<string[]>(() =>
+    readLocalIds(LOCAL_FAV_APPS_KEY)
+  );
+  const [favoriteGuideIds, setFavoriteGuideIds] = useState<string[]>(() =>
+    readLocalIds(LOCAL_FAV_GUIDES_KEY)
+  );
+  const [registeredWebinarIds, setRegisteredWebinarIds] = useState<string[]>(() =>
+    readLocalIds(LOCAL_REG_WEBINARS_KEY)
+  );
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const gallerySearchRef = useRef<HTMLInputElement>(null);
+
+  // Sinkronisasi data LIVE dari Supabase (UUID konsisten antara Galeri, Panduan, Webinar, Member, Admin, CommandPalette)
+  const liveAppsQuery = useQuery({
+    queryKey: ['apps-showcase', 0, 'Semua', ''],
+    queryFn: () => fetchAppsPage({ page: 0, category: 'Semua', search: '' })
+  });
+
+  const liveGuidesQuery = useQuery({
+    queryKey: ['guides-list', 'all', ''],
+    queryFn: () => fetchGuidesList({ guideType: 'all', search: '' })
+  });
+
+  const liveWebinarsQuery = useQuery({
+    queryKey: ['webinars-list'],
+    queryFn: fetchWebinarsList
+  });
+
+  const allApps = useMemo<AppShowcaseListItem[]>(() => {
+    const base = liveAppsQuery.data?.items?.length ? liveAppsQuery.data.items : SEED_APPS;
+    if (localAddedApps.length === 0) return base;
+    const merged = [...localAddedApps];
+    base.forEach((item) => {
+      if (!merged.some((m) => m.slug === item.slug)) merged.push(item);
+    });
+    return merged;
+  }, [liveAppsQuery.data?.items, localAddedApps]);
+
+  const allGuides = useMemo(
+    () => (liveGuidesQuery.data?.length ? liveGuidesQuery.data : SEED_GUIDES),
+    [liveGuidesQuery.data]
+  );
+
+  const allWebinars = useMemo(
+    () => (liveWebinarsQuery.data?.length ? liveWebinarsQuery.data : SEED_WEBINARS),
+    [liveWebinarsQuery.data]
+  );
 
   useEffect(() => {
     let active = true;
@@ -124,12 +202,6 @@ function HubContent() {
       active = false;
     };
   }, []);
-  const [favoriteAppIds, setFavoriteAppIds] = useState<string[]>([]);
-  const [favoriteGuideIds, setFavoriteGuideIds] = useState<string[]>([]);
-  const [registeredWebinarIds, setRegisteredWebinarIds] = useState<string[]>([]);
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-
-  const gallerySearchRef = useRef<HTMLInputElement>(null);
 
   const pushToast = useCallback((message: string, variant: ToastItem['variant'] = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -166,6 +238,22 @@ function HubContent() {
       return nextTab;
     });
   }, []);
+
+  const handleOpenSpecificGuide = useCallback(
+    (slug: string) => {
+      setTargetGuideSlug(slug);
+      navigateToTab('panduan');
+    },
+    [navigateToTab]
+  );
+
+  const handleOpenSpecificWebinar = useCallback(
+    (slug: string) => {
+      setTargetWebinarSlug(slug);
+      navigateToTab('webinar');
+    },
+    [navigateToTab]
+  );
 
   useEffect(() => {
     const onPopState = (e: PopStateEvent) => {
@@ -207,7 +295,7 @@ function HubContent() {
     }
   }, [deferredInstall]);
 
-  // Pintasan Keyboard & Command Palette Global
+  // Pintasan Keyboard & Command Palette Global (tidak membajak Ctrl/Cmd/Alt browser!)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -233,19 +321,26 @@ function HubContent() {
 
       if (isTyping || commandOpen) return;
 
+      if (e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        window.history.back();
+        return;
+      }
+
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
       if (e.key === '/') {
         e.preventDefault();
         navigateToTab('galeri');
-        setTimeout(() => gallerySearchRef.current?.focus(), 100);
+        requestAnimationFrame(() => {
+          setTimeout(() => gallerySearchRef.current?.focus(), 80);
+        });
       } else if (e.key === '?') {
         e.preventDefault();
         setShortcutsOpen((prev) => !prev);
-      } else if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      } else if (e.key.toLowerCase() === 'd') {
         e.preventDefault();
         handleToggleTheme();
-      } else if (e.altKey && e.key === 'ArrowLeft') {
-        e.preventDefault();
-        window.history.back();
       } else if (e.key === '1') {
         navigateToTab('beranda');
       } else if (e.key === '2') {
@@ -301,7 +396,11 @@ function HubContent() {
       return;
     }
     const exists = favoriteAppIds.includes(appId);
-    setFavoriteAppIds((prev) => (exists ? prev.filter((id) => id !== appId) : [...prev, appId]));
+    const nextIds = exists
+      ? favoriteAppIds.filter((id) => id !== appId)
+      : [...favoriteAppIds, appId];
+    setFavoriteAppIds(nextIds);
+    writeLocalIds(LOCAL_FAV_APPS_KEY, nextIds);
     pushToast(exists ? 'Dihapus dari favorit.' : 'Disimpan ke favorit.', 'success');
     try {
       await syncToggleFavorite({
@@ -311,7 +410,8 @@ function HubContent() {
         currentlyFavorited: exists
       });
     } catch {
-      setFavoriteAppIds((prev) => (exists ? [...prev, appId] : prev.filter((id) => id !== appId)));
+      setFavoriteAppIds(favoriteAppIds);
+      writeLocalIds(LOCAL_FAV_APPS_KEY, favoriteAppIds);
       pushToast('Gagal menyinkronkan favorit ke server.', 'error');
     }
   }
@@ -323,9 +423,11 @@ function HubContent() {
       return;
     }
     const exists = favoriteGuideIds.includes(guideId);
-    setFavoriteGuideIds((prev) =>
-      exists ? prev.filter((id) => id !== guideId) : [...prev, guideId]
-    );
+    const nextIds = exists
+      ? favoriteGuideIds.filter((id) => id !== guideId)
+      : [...favoriteGuideIds, guideId];
+    setFavoriteGuideIds(nextIds);
+    writeLocalIds(LOCAL_FAV_GUIDES_KEY, nextIds);
     pushToast(exists ? 'Dihapus dari favorit.' : 'Disimpan ke favorit.', 'success');
     try {
       await syncToggleFavorite({
@@ -335,9 +437,8 @@ function HubContent() {
         currentlyFavorited: exists
       });
     } catch {
-      setFavoriteGuideIds((prev) =>
-        exists ? [...prev, guideId] : prev.filter((id) => id !== guideId)
-      );
+      setFavoriteGuideIds(favoriteGuideIds);
+      writeLocalIds(LOCAL_FAV_GUIDES_KEY, favoriteGuideIds);
       pushToast('Gagal menyinkronkan favorit ke server.', 'error');
     }
   }
@@ -349,12 +450,15 @@ function HubContent() {
       return;
     }
     if (registeredWebinarIds.includes(webinarId)) return;
-    setRegisteredWebinarIds((prev) => [...prev, webinarId]);
+    const nextIds = [...registeredWebinarIds, webinarId];
+    setRegisteredWebinarIds(nextIds);
+    writeLocalIds(LOCAL_REG_WEBINARS_KEY, nextIds);
     pushToast('Pendaftaran webinar berhasil dicatat.', 'success');
     try {
       await registerWebinarOneClick({ webinarId, user });
     } catch {
-      setRegisteredWebinarIds((prev) => prev.filter((id) => id !== webinarId));
+      setRegisteredWebinarIds(registeredWebinarIds);
+      writeLocalIds(LOCAL_REG_WEBINARS_KEY, registeredWebinarIds);
       pushToast('Pendaftaran webinar gagal tersimpan di server.', 'error');
     }
   }
@@ -378,8 +482,14 @@ function HubContent() {
   async function handleLogout() {
     if (isLiveSupabase) {
       await signOutUser();
+      setFavoriteAppIds([]);
+      setFavoriteGuideIds([]);
+      setRegisteredWebinarIds([]);
     }
     setUser(null);
+    if (activeTab === 'admin') {
+      navigateToTab('beranda');
+    }
     pushToast('Anda telah keluar dari sesi.', 'info');
   }
 
@@ -468,25 +578,16 @@ function HubContent() {
       <main id="main-content" tabIndex={-1} className="flex-1 pb-28 lg:pb-14 focus:outline-none">
         {/* Contextual Back + Breadcrumb Bar on Sub-Pages */}
         {activeTab !== 'beranda' && (
-          <div className="max-w-6xl mx-auto px-4 lg:px-6 pt-4 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <motion.button
-                type="button"
-                whileHover={{ x: -2 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => window.history.back()}
-                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full bg-surface border border-border-subtle text-xs font-bold text-text-secondary hover:text-text-primary shadow-sm transition-colors"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Kembali</span>
-              </motion.button>
-              <div className="hidden sm:flex items-center gap-1.5 text-xs text-text-helper">
+          <div className="border-b border-border-subtle/70 bg-surface/65 backdrop-blur-sm">
+            <div className="max-w-6xl mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-text-helper">
                 <button
                   type="button"
                   onClick={() => navigateToTab('beranda')}
-                  className="hover:text-text-primary transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full bg-bg-soft border border-border-subtle/80 text-text-secondary hover:text-text-primary font-bold transition-colors"
                 >
-                  Beranda
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Beranda</span>
                 </button>
                 <span>/</span>
                 <span className="font-semibold text-text-primary">{TAB_LABELS[activeTab]}</span>
@@ -495,109 +596,140 @@ function HubContent() {
           </div>
         )}
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6, transition: { duration: 0.14 } }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {activeTab === 'beranda' && (
-              <>
-                <div className="quadrille-hero-band">
-                  <HeroSection
-                    appsCount={catalogApps.length}
-                    guidesCount={SEED_GUIDES.length}
-                    upcomingWebinarsCount={SEED_WEBINARS.filter((w) => w.status === 'upcoming').length}
-                    onExploreGallery={() => {
-                      document
-                        .getElementById('galeri-section')
-                        ?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onOpenGuides={() => navigateToTab('panduan')}
-                    onOpenWebinars={() => navigateToTab('webinar')}
-                    config={siteSettings.hero}
-                  />
-                  <TrustMarqueeSection config={siteSettings.trustMarquee} />
-                </div>
-                <WorkflowTimelineSection />
-                <GallerySection
-                  favoriteAppIds={favoriteAppIds}
-                  onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
-                  searchInputRef={gallerySearchRef}
+        {/* Transisi antar halaman langsung (tanpa mode="wait" deadlock & tanpa lazy blank flash) */}
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {activeTab === 'beranda' && (
+            <>
+              <div className="quadrille-hero-band">
+                <HeroSection
+                  appsCount={allApps.length}
+                  guidesCount={allGuides.length}
+                  upcomingWebinarsCount={allWebinars.filter((w) => w.status === 'upcoming').length}
+                  onExploreGallery={() => {
+                    document
+                      .getElementById('galeri-section')
+                      ?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  onOpenGuides={() => navigateToTab('panduan')}
+                  onOpenWebinars={() => navigateToTab('webinar')}
+                  config={siteSettings.hero}
                 />
-              </>
-            )}
-
-            {activeTab === 'galeri' && (
+                <TrustMarqueeSection config={siteSettings.trustMarquee} />
+              </div>
+              <WorkflowTimelineSection />
               <GallerySection
                 favoriteAppIds={favoriteAppIds}
                 onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
                 searchInputRef={gallerySearchRef}
               />
-            )}
+            </>
+          )}
 
-            {activeTab === 'panduan' && (
-              <GuidesSection
-                hasActiveMembership={hasActiveMembership}
-                favoriteGuideIds={favoriteGuideIds}
-                onToggleFavorite={(id) => void handleToggleGuideFavorite(id)}
-                onOpenLogin={() => setLoginModalOpen(true)}
+          {activeTab === 'galeri' && (
+            <GallerySection
+              favoriteAppIds={favoriteAppIds}
+              onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
+              searchInputRef={gallerySearchRef}
+            />
+          )}
+
+          {activeTab === 'panduan' && (
+            <GuidesSection
+              hasActiveMembership={hasActiveMembership}
+              favoriteGuideIds={favoriteGuideIds}
+              onToggleFavorite={(id) => void handleToggleGuideFavorite(id)}
+              onOpenLogin={() => setLoginModalOpen(true)}
+              initialSlug={targetGuideSlug}
+              onClearInitialSlug={() => setTargetGuideSlug(null)}
+            />
+          )}
+
+          {activeTab === 'webinar' && (
+            <WebinarSection
+              registeredWebinarIds={registeredWebinarIds}
+              hasActiveMembership={hasActiveMembership}
+              onRegisterWebinar={(id) => void handleRegisterWebinar(id)}
+              onOpenLogin={() => setLoginModalOpen(true)}
+              initialWebinarSlug={targetWebinarSlug}
+              onClearInitialWebinarSlug={() => setTargetWebinarSlug(null)}
+            />
+          )}
+
+          {activeTab === 'member' && (
+            <MemberSection
+              user={user}
+              apps={allApps}
+              guides={allGuides}
+              webinars={allWebinars}
+              favoriteAppIds={favoriteAppIds}
+              favoriteGuideIds={favoriteGuideIds}
+              registeredWebinarIds={registeredWebinarIds}
+              onOpenLogin={() => setLoginModalOpen(true)}
+              onToggleAppFav={(id) => void handleToggleAppFavorite(id)}
+              onToggleGuideFav={(id) => void handleToggleGuideFavorite(id)}
+              onNavigateTab={navigateToTab}
+              onOpenGuide={handleOpenSpecificGuide}
+              onOpenWebinar={handleOpenSpecificWebinar}
+            />
+          )}
+
+          {activeTab === 'admin' &&
+            (user?.role === 'ADMIN' ? (
+              <AdminSection
+                apps={allApps}
+                guides={allGuides}
+                webinars={allWebinars}
+                onAppSaved={(saved) => {
+                  setLocalAddedApps((prev) => [
+                    saved,
+                    ...prev.filter((a) => a.slug !== saved.slug)
+                  ]);
+                  void queryClient.invalidateQueries({ queryKey: ['apps-showcase'] });
+                }}
+                onNotify={pushToast}
               />
-            )}
-
-            {activeTab === 'webinar' && (
-              <WebinarSection
-                registeredWebinarIds={registeredWebinarIds}
-                hasActiveMembership={hasActiveMembership}
-                onRegisterWebinar={(id) => void handleRegisterWebinar(id)}
-                onOpenLogin={() => setLoginModalOpen(true)}
-              />
-            )}
-
-            <Suspense
-              fallback={
-                <div className="max-w-5xl mx-auto px-4 py-12">
-                  <div className="h-48 rounded-2xl saas-shimmer" />
+            ) : (
+              <section className="max-w-xl mx-auto px-4 lg:px-6 pt-10 pb-12">
+                <div className="rounded-2xl border border-border-subtle bg-surface p-8 text-center space-y-4 saas-card">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-badge-dark text-on-badge-dark flex items-center justify-center">
+                    <Lock className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <h1 className="font-display font-extrabold text-xl text-text-primary">
+                    Akses Khusus Admin
+                  </h1>
+                  <p className="text-sm text-text-secondary leading-relaxed">
+                    Halaman Panel Admin hanya dapat dibuka oleh akun dengan peran{' '}
+                    <code className="font-mono font-bold">ADMIN</code>.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    {!user && (
+                      <button
+                        type="button"
+                        onClick={() => setLoginModalOpen(true)}
+                        className="min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-sm font-bold shadow-sm"
+                      >
+                        Masuk Akun Admin
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => navigateToTab('beranda')}
+                      className="min-h-[44px] px-5 rounded-full border border-border-subtle bg-bg-soft text-sm font-bold text-text-primary"
+                    >
+                      Kembali ke Beranda
+                    </button>
+                  </div>
                 </div>
-              }
-            >
-              {activeTab === 'member' && (
-                <MemberSection
-                  user={user}
-                  apps={catalogApps}
-                  guides={SEED_GUIDES}
-                  webinars={SEED_WEBINARS}
-                  favoriteAppIds={favoriteAppIds}
-                  favoriteGuideIds={favoriteGuideIds}
-                  registeredWebinarIds={registeredWebinarIds}
-                  onOpenLogin={() => setLoginModalOpen(true)}
-                  onToggleAppFav={(id) => void handleToggleAppFavorite(id)}
-                  onToggleGuideFav={(id) => void handleToggleGuideFavorite(id)}
-                />
-              )}
+              </section>
+            ))}
 
-              {activeTab === 'admin' && user?.role === 'ADMIN' && (
-                <AdminSection
-                  apps={catalogApps}
-                  guides={SEED_GUIDES}
-                  webinars={SEED_WEBINARS}
-                  onAppSaved={(saved) => {
-                    setCatalogApps((prev) => [
-                      saved,
-                      ...prev.filter((a) => a.slug !== saved.slug)
-                    ]);
-                    void queryClient.invalidateQueries({ queryKey: ['apps-showcase'] });
-                  }}
-                  onNotify={pushToast}
-                />
-              )}
-
-              {activeTab === 'privacy' && <PrivacySection />}
-            </Suspense>
-          </motion.div>
-        </AnimatePresence>
+          {activeTab === 'privacy' && <PrivacySection />}
+        </motion.div>
       </main>
 
       {/* Refined SaaS Footer */}
@@ -656,14 +788,16 @@ function HubContent() {
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        apps={catalogApps}
-        guides={SEED_GUIDES}
-        webinars={SEED_WEBINARS}
+        apps={allApps}
+        guides={allGuides}
+        webinars={allWebinars}
         theme={theme}
         isAdmin={user?.role === 'ADMIN'}
         canInstallPwa={Boolean(deferredInstall)}
         onSelectTab={navigateToTab}
         onOpenAppUrl={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+        onOpenGuide={handleOpenSpecificGuide}
+        onOpenWebinar={handleOpenSpecificWebinar}
         onToggleTheme={() => handleToggleTheme()}
         onInstallPwa={() => void handleInstallPwa()}
         onOpenShortcuts={() => setShortcutsOpen(true)}
@@ -767,7 +901,7 @@ function HubContent() {
         )}
       </AnimatePresence>
 
-      {/* Upgraded 2-Column Keyboard Shortcuts Cheat-Sheet Modal */}
+      {/* Upgraded Keyboard Shortcuts Cheat-Sheet Modal */}
       <AnimatePresence>
         {shortcutsOpen && (
           <motion.div
@@ -842,10 +976,12 @@ function HubContent() {
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <QueryClientProvider client={queryClient}>
-        <HubContent />
-      </QueryClientProvider>
-    </MotionConfig>
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <QueryClientProvider client={queryClient}>
+          <HubContent />
+        </QueryClientProvider>
+      </MotionConfig>
+    </ErrorBoundary>
   );
 }

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  ArrowRight,
   Bookmark,
+  BookOpen,
   CalendarCheck,
   CalendarPlus,
   CheckCircle2,
@@ -9,21 +11,23 @@ import {
   Download,
   ExternalLink,
   LogIn,
+  PlayCircle,
   ShieldCheck,
   Sparkles
 } from 'lucide-react';
 import { buildGoogleCalendarUrl, downloadWebinarIcs } from '../lib/calendarLinks';
 import {
-  AppShowcaseDetail,
-  GuideDetail,
+  ActiveTab,
+  AppShowcaseListItem,
+  GuideListItem,
   MemberProfile,
   WebinarListItem
 } from '../types/hub';
 
 interface MemberSectionProps {
   user: MemberProfile | null;
-  apps: AppShowcaseDetail[];
-  guides: GuideDetail[];
+  apps: AppShowcaseListItem[];
+  guides: GuideListItem[];
   webinars: WebinarListItem[];
   favoriteAppIds: string[];
   favoriteGuideIds: string[];
@@ -31,6 +35,9 @@ interface MemberSectionProps {
   onOpenLogin: () => void;
   onToggleAppFav: (appId: string) => void;
   onToggleGuideFav: (guideId: string) => void;
+  onNavigateTab: (tab: ActiveTab) => void;
+  onOpenGuide: (slug: string) => void;
+  onOpenWebinar: (slug: string) => void;
 }
 
 export const MemberSection: React.FC<MemberSectionProps> = ({
@@ -43,7 +50,10 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
   registeredWebinarIds,
   onOpenLogin,
   onToggleAppFav,
-  onToggleGuideFav
+  onToggleGuideFav,
+  onNavigateTab,
+  onOpenGuide,
+  onOpenWebinar
 }) => {
   const [tab, setTab] = useState<'favorites' | 'webinars'>('favorites');
 
@@ -153,24 +163,36 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="px-3.5 py-2.5 rounded-xl bg-bg-soft border border-border-subtle/70 flex flex-col items-center">
+            <button
+              type="button"
+              onClick={() => setTab('favorites')}
+              className="px-3.5 py-2.5 rounded-xl bg-bg-soft border border-border-subtle/70 hover:border-accent-tangerine/60 flex flex-col items-center transition-colors"
+            >
               <span className="font-display font-extrabold text-lg text-text-primary tabular-nums">
                 {savedApps.length}
               </span>
               <span className="text-[11px] font-semibold text-text-secondary">WebApps</span>
-            </div>
-            <div className="px-3.5 py-2.5 rounded-xl bg-bg-soft border border-border-subtle/70 flex flex-col items-center">
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('favorites')}
+              className="px-3.5 py-2.5 rounded-xl bg-bg-soft border border-border-subtle/70 hover:border-accent-tangerine/60 flex flex-col items-center transition-colors"
+            >
               <span className="font-display font-extrabold text-lg text-text-primary tabular-nums">
                 {savedGuides.length}
               </span>
               <span className="text-[11px] font-semibold text-text-secondary">Panduan</span>
-            </div>
-            <div className="px-3.5 py-2.5 rounded-xl bg-bg-soft border border-border-subtle/70 flex flex-col items-center">
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('webinars')}
+              className="px-3.5 py-2.5 rounded-xl bg-bg-soft border border-border-subtle/70 hover:border-accent-tangerine/60 flex flex-col items-center transition-colors"
+            >
               <span className="font-display font-extrabold text-lg text-text-primary tabular-nums">
                 {myWebinars.length}
               </span>
               <span className="text-[11px] font-semibold text-text-secondary">Webinar</span>
-            </div>
+            </button>
           </div>
         </div>
       </div>
@@ -222,7 +244,7 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
 
         {tab === 'favorites' ? (
           totalFavorites === 0 ? (
-            <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-2 saas-card">
+            <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-3 saas-card">
               <Sparkles className="w-6 h-6 text-accent-stroke mx-auto" aria-hidden="true" />
               <p className="font-display font-bold text-base text-text-primary">
                 Belum ada favorit tersimpan
@@ -231,6 +253,24 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
                 Klik ikon bookmark pada Galeri WebApps atau Direktori Panduan untuk menyimpannya di
                 ruang kerja pribadimu.
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('galeri')}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shadow-sm"
+                >
+                  <span>Jelajahi Galeri</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('panduan')}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-border-subtle bg-bg-soft text-text-primary text-xs font-bold hover:bg-accent-cream"
+                >
+                  <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Buka Panduan</span>
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -281,7 +321,7 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2.5 py-0.5 rounded-full bg-accent-sage text-on-accent-sage text-xs font-bold">
-                        {g.guide_type === 'guide' ? 'Panduan' : 'Tips'}
+                        {g.guide_type === 'guide' ? 'Panduan' : 'Tips'} • {g.category}
                       </span>
                       <motion.button
                         type="button"
@@ -298,12 +338,20 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
                     </h2>
                     <p className="text-sm text-text-secondary line-clamp-2">{g.excerpt}</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenGuide(g.slug)}
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-accent-stroke hover:underline self-start"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Baca Panduan</span>
+                  </button>
                 </motion.article>
               ))}
             </div>
           )
         ) : myWebinars.length === 0 ? (
-          <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-2 saas-card">
+          <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-3 saas-card">
             <CalendarCheck className="w-6 h-6 text-accent-stroke mx-auto" aria-hidden="true" />
             <p className="font-display font-bold text-base text-text-primary">
               Belum ada pendaftaran webinar
@@ -311,6 +359,16 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
             <p className="text-sm text-text-secondary">
               Buka tab Webinar untuk mendaftar sesi komunitas hanya dengan 1 klik.
             </p>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('webinar')}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shadow-sm"
+              >
+                <span>Lihat Jadwal Webinar</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -328,7 +386,15 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
                   <h2 className="font-display font-bold text-base text-text-primary">{w.title}</h2>
                   <p className="text-xs text-text-secondary">Pemateri: {w.speaker_name}</p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenWebinar(w.slug)}
+                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shadow-sm"
+                  >
+                    <PlayCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{w.status === 'completed' ? 'Tonton Rekaman' : 'Detail Sesi'}</span>
+                  </button>
                   <a
                     href={buildGoogleCalendarUrl(w)}
                     target="_blank"

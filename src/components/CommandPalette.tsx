@@ -17,20 +17,22 @@ import {
   User,
   X
 } from 'lucide-react';
-import { ActiveTab, AppShowcaseDetail, GuideDetail, WebinarListItem } from '../types/hub';
+import { ActiveTab, AppShowcaseListItem, GuideListItem, WebinarListItem } from '../types/hub';
 import { ThemeMode } from '../lib/theme';
 
 interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
-  apps: AppShowcaseDetail[];
-  guides: GuideDetail[];
+  apps: AppShowcaseListItem[];
+  guides: GuideListItem[];
   webinars: WebinarListItem[];
   theme: ThemeMode;
   isAdmin: boolean;
   canInstallPwa: boolean;
   onSelectTab: (tab: ActiveTab) => void;
   onOpenAppUrl: (url: string) => void;
+  onOpenGuide: (slug: string) => void;
+  onOpenWebinar: (slug: string) => void;
   onToggleTheme: () => void;
   onInstallPwa: () => void;
   onOpenShortcuts: () => void;
@@ -58,6 +60,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   canInstallPwa,
   onSelectTab,
   onOpenAppUrl,
+  onOpenGuide,
+  onOpenWebinar,
   onToggleTheme,
   onInstallPwa,
   onOpenShortcuts
@@ -152,7 +156,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       subtitle: g.excerpt,
       badge: g.guide_type === 'guide' ? 'Panduan' : 'Tips',
       icon: <BookOpen className="w-4 h-4 text-accent-stroke" />,
-      run: () => onSelectTab('panduan')
+      run: () => onOpenGuide(g.slug)
     }));
 
     const webinarItems: PaletteItem[] = webinars.map((w) => ({
@@ -162,7 +166,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       subtitle: `Pemateri: ${w.speaker_name}`,
       badge: w.status === 'upcoming' ? 'Mendatang' : 'Rekaman',
       icon: <Calendar className="w-4 h-4 text-accent-stroke" />,
-      run: () => onSelectTab('webinar')
+      run: () => onOpenWebinar(w.slug)
     }));
 
     const actionItems: PaletteItem[] = [
@@ -206,6 +210,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     isAdmin,
     onInstallPwa,
     onOpenAppUrl,
+    onOpenGuide,
+    onOpenWebinar,
     onOpenShortcuts,
     onSelectTab,
     onToggleTheme,
