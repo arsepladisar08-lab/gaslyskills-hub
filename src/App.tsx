@@ -369,6 +369,9 @@ function HubContent() {
 
   return (
     <div className="min-h-screen flex flex-col text-text-primary">
+      <a href="#main-content" className="skip-link">
+        Lompat ke konten utama
+      </a>
       {/* Animated SaaS Toast Stack with Countdown Bar */}
       <div
         aria-live="polite"
@@ -444,7 +447,7 @@ function HubContent() {
         onOpenShortcuts={() => setShortcutsOpen(true)}
       />
 
-      <main className="flex-1 pb-28 lg:pb-14">
+      <main id="main-content" tabIndex={-1} className="flex-1 pb-28 lg:pb-14 focus:outline-none">
         {/* Contextual Back + Breadcrumb Bar on Sub-Pages */}
         {activeTab !== 'beranda' && (
           <div className="max-w-6xl mx-auto px-4 lg:px-6 pt-4 flex items-center justify-between gap-2">
@@ -479,7 +482,7 @@ function HubContent() {
             key={activeTab}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={{ opacity: 0, y: -6, transition: { duration: 0.14 } }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             {activeTab === 'beranda' && (
@@ -684,7 +687,7 @@ function HubContent() {
                     type="button"
                     aria-label="Tutup modal login"
                     onClick={() => setLoginModalOpen(false)}
-                    className="w-9 h-9 rounded-full border border-border-subtle flex items-center justify-center hover:bg-bg-soft"
+                    className="min-w-[44px] min-h-[44px] rounded-full border border-border-subtle flex items-center justify-center hover:bg-bg-soft"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -782,7 +785,7 @@ function HubContent() {
                   type="button"
                   aria-label="Tutup daftar pintasan"
                   onClick={() => setShortcutsOpen(false)}
-                  className="w-9 h-9 rounded-full border border-border-subtle flex items-center justify-center hover:bg-bg-soft"
+                  className="min-w-[44px] min-h-[44px] rounded-full border border-border-subtle flex items-center justify-center hover:bg-bg-soft"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>

@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AppWindow,
   ArrowRight,
@@ -20,6 +20,12 @@ interface HeroSectionProps {
   onOpenWebinars: () => void;
 }
 
+const KINETIC_PHRASES = [
+  'WebApps & panduan praktis',
+  'kasir UMKM & stok harian',
+  'dasbor tim siap pakai'
+];
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   appsCount,
   guidesCount,
@@ -28,16 +34,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenGuides,
   onOpenWebinars
 }) => {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setPhraseIndex((prev) => (prev + 1) % KINETIC_PHRASES.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <div>
-      {/* Split Hero 1:1 Stitch — Elevated to $49/mo SaaS Polish */}
-      <section className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 pb-8 lg:py-12">
+      {/* Split Hero 1:1 Stitch + Premium Startup-Ad Repeating Kinetic Motion */}
+      <section data-enter="hero" className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 pb-8 lg:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
           {/* Hero Copy + Vertical Rotated Micro-Label */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 flex items-start gap-3"
           >
             <div className="hidden sm:flex flex-col items-center pt-8 shrink-0" aria-hidden="true">
@@ -47,13 +62,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             <div className="flex flex-col items-start gap-4">
-              {/* Live SaaS Ecosystem Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border-subtle shadow-sm">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success-text opacity-60" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success-text" />
-                </span>
-                <span className="font-mono text-[11px] font-semibold text-text-secondary">
+              {/* Clean Live Ecosystem Pill */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border-subtle shadow-sm">
+                <span
+                  className="inline-flex rounded-full h-2 w-2 bg-status-success-text"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-xs font-semibold text-text-secondary whitespace-nowrap">
                   Ekosistem Aktif • {appsCount} WebApps &amp; {guidesCount} Panduan
                 </span>
               </div>
@@ -63,17 +78,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </span>
 
               <div className="flex items-end gap-2">
-                <h1 className="font-display font-extrabold text-[34px] leading-[39px] lg:text-[48px] lg:leading-[54px] tracking-[-0.03em] text-text-primary text-balance">
+                <h1 className="font-display font-extrabold text-[34px] leading-[40px] lg:text-[48px] lg:leading-[56px] tracking-[-0.03em] text-text-primary">
                   <span className="relative inline-block z-0">
-                    <span
+                    <motion.span
+                      animate={{ scale: [1, 1.05, 1] }}
+                      transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
                       className="absolute -left-2 -top-1 w-14 h-12 lg:w-20 lg:h-14 rounded-full bg-accent-tangerine -z-10"
                       aria-hidden="true"
                     />
                     Karya
                   </span>{' '}
-                  nyata WebApps &amp; panduan praktis
+                  nyata
+                  <span className="block relative overflow-hidden min-h-[42px] lg:min-h-[58px] mt-0.5">
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={KINETIC_PHRASES[phraseIndex]}
+                        initial={{ y: 20, opacity: 0, filter: 'blur(4px)' }}
+                        animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+                        exit={{ y: -20, opacity: 0, filter: 'blur(4px)' }}
+                        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                        className="inline-block text-text-primary"
+                      >
+                        {KINETIC_PHRASES[phraseIndex]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
                 </h1>
-                <svg
+                <motion.svg
+                  animate={{ x: [0, 3, 0] }}
+                  transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
                   width="48"
                   height="24"
                   viewBox="0 0 64 26"
@@ -88,7 +121,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                </svg>
+                </motion.svg>
               </div>
 
               <p className="text-[15px] leading-6 text-text-secondary max-w-prose">
@@ -106,10 +139,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   data-guide-perch="top"
                   data-guide-mood="pointing"
                   data-guide-tip="Mulai jelajahi WebApps karya komunitas di sini!"
-                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover font-bold text-sm shadow-[0_8px_20px_-6px_rgba(255,158,44,0.6)] transition-colors"
+                  className="relative overflow-hidden inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover font-bold text-sm shadow-[0_8px_20px_-6px_rgba(255,158,44,0.55)] transition-colors"
                 >
-                  <span>Jelajahi Galeri</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  {/* Subtle Startup-Ad Repeating Sheen Sweep */}
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ x: '-140%' }}
+                    animate={{ x: '240%' }}
+                    transition={{
+                      duration: 1.3,
+                      repeat: Infinity,
+                      repeatDelay: 3.4,
+                      ease: 'easeInOut'
+                    }}
+                    className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent skew-x-[-20deg]"
+                  />
+                  <span className="relative z-10">Jelajahi Galeri</span>
+                  <ArrowRight className="relative z-10 w-4 h-4" aria-hidden="true" />
                 </motion.button>
                 <motion.button
                   type="button"
@@ -127,15 +173,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </motion.div>
 
-          {/* Hero Visual Composition */}
+          {/* Restored Circular Hero Visual Composition with Subtle Ambient Startup-Ad Motion */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.42, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 flex justify-center"
           >
             <div className="relative w-full max-w-[340px] sm:max-w-[400px] aspect-square flex items-center justify-center">
-              <div className="w-[84%] h-[84%] rounded-full bg-bg-soft overflow-hidden border-2 border-border-subtle shadow-[0_24px_48px_-20px_rgba(24,24,27,0.22)]">
+              {/* Subtle Ambient Outer Orbit Ring */}
+              <motion.div
+                aria-hidden="true"
+                animate={{ scale: [1, 1.02, 1], opacity: [0.45, 0.75, 0.45] }}
+                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-3 rounded-full border border-dashed border-border-subtle pointer-events-none"
+              />
+
+              <div className="w-[84%] h-[84%] rounded-full bg-bg-soft overflow-hidden border-2 border-border-subtle shadow-[0_24px_48px_-20px_rgba(24,24,27,0.2)]">
                 <img
                   src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
                   alt="Kreator Gaslyskills sedang membangun aplikasi web komunitas"
@@ -144,10 +198,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 />
               </div>
 
-              {/* 8-Ray Starburst Ornament (Top-Left) */}
+              {/* 8-Ray Starburst Ornament (Top-Left, calm continuous rotation) */}
               <motion.svg
-                animate={{ rotate: [0, 8, 0] }}
-                transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+                animate={{ rotate: [0, 360] }}
+                transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
                 width="32"
                 height="32"
                 viewBox="0 0 36 36"
@@ -163,31 +217,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 />
               </motion.svg>
 
-              {/* Tilted Dark Floating Badge (Top-Right) */}
+              {/* Floating Dark Badge (Top-Right, gentle vertical float) */}
               <motion.div
-                whileHover={{ scale: 1.06, rotate: 3 }}
-                className="absolute top-4 right-2 sm:right-4 px-3.5 py-2 rounded-2xl bg-badge-dark text-on-badge-dark rotate-6 shadow-lg border border-white/10 flex items-center gap-1.5 cursor-default"
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute top-4 right-2 sm:right-4 px-3.5 py-2 rounded-2xl bg-badge-dark text-on-badge-dark shadow-lg border border-white/10 flex items-center gap-1.5 cursor-default whitespace-nowrap"
               >
                 <AppWindow className="w-4 h-4 text-accent-tangerine" aria-hidden="true" />
                 <span className="text-xs font-semibold">WebApps &amp; Tips</span>
               </motion.div>
 
-              {/* Tilted Warm Cream Floating Card (Bottom-Left) */}
+              {/* Floating Warm Cream Card (Bottom-Left, offset gentle float) */}
               <motion.div
-                whileHover={{ scale: 1.05, rotate: -1 }}
-                className="hidden sm:flex absolute bottom-6 left-0 px-4 py-3 rounded-2xl bg-accent-cream text-on-accent-cream -rotate-3 shadow-lg items-center gap-2 border border-border-subtle cursor-default"
+                animate={{ y: [0, 5, 0] }}
+                transition={{ duration: 4.8, delay: 0.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="hidden sm:flex absolute bottom-7 left-0 px-4 py-3 rounded-2xl bg-accent-cream text-on-accent-cream shadow-lg items-center gap-2 border border-border-subtle cursor-default whitespace-nowrap"
               >
                 <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="text-xs font-bold">Kasir UMKM &amp; Stok</span>
               </motion.div>
 
-              {/* Soft Sage Floating Pill (Bottom-Right) */}
+              {/* Soft Sage Floating Pill (Bottom-Right, interactive CTA) */}
               <motion.button
                 type="button"
-                whileHover={{ y: -2, scale: 1.03 }}
+                animate={{ y: [0, -4, 0] }}
+                transition={{ duration: 4.5, delay: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+                whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onOpenWebinars}
-                className="absolute bottom-3 right-2 sm:right-4 px-4 py-2.5 rounded-full bg-accent-sage text-on-accent-sage shadow-lg flex items-center gap-1.5 border border-border-subtle hover:brightness-95 transition"
+                className="absolute bottom-3 right-2 sm:right-4 min-h-[44px] px-4 py-2 rounded-full bg-accent-sage text-on-accent-sage shadow-lg flex items-center gap-1.5 border border-border-subtle hover:brightness-95 transition whitespace-nowrap"
               >
                 <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="text-xs font-bold">Webinar Rutin • Daftar 1-Klik</span>
@@ -197,12 +255,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </section>
 
-      {/* 3-Part Bento Strip 1:1 Stitch — Elevated SaaS Bento */}
+      {/* 3-Part Bento Strip 1:1 Stitch */}
       <section className="max-w-6xl mx-auto px-4 lg:px-6 pb-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {/* Left: Soft Sage 3-Photo Collage Frame */}
           <motion.div
-            whileHover={{ y: -3 }}
+            whileHover={{ y: -2 }}
             onClick={onOpenWebinars}
             role="button"
             tabIndex={0}
@@ -212,7 +270,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 onOpenWebinars();
               }
             }}
-            className="lg:col-span-4 rounded-2xl bg-accent-sage text-on-accent-sage p-3.5 flex flex-col justify-between gap-3 border border-border-subtle/50 saas-card cursor-pointer group"
+            className="lg:col-span-4 rounded-2xl bg-accent-sage text-on-accent-sage p-3.5 flex flex-col justify-between gap-3 border border-border-subtle/60 saas-card cursor-pointer group"
           >
             <div className="grid grid-cols-3 gap-2">
               {[
@@ -237,7 +295,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     src={img.src}
                     alt={img.alt}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                   />
                 </div>
               ))}
@@ -245,9 +303,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="flex items-center justify-between gap-2 px-1">
               <span className="text-sm font-bold text-on-accent-sage inline-flex items-center gap-1">
                 Komunitas Pembelajar
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-surface/75 font-mono text-[11px] font-bold text-on-accent-sage tabular-nums">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface/85 font-mono text-[11px] font-bold text-on-accent-sage tabular-nums whitespace-nowrap">
                 {upcomingWebinarsCount} Sesi Aktif
               </span>
             </div>
@@ -255,7 +313,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Center: Soft Neutral Gray Bento Process Card */}
           <motion.article
-            whileHover={{ y: -3 }}
+            whileHover={{ y: -2 }}
             data-guide-target="bento-alur"
             data-guide-perch="top"
             data-guide-mood="idle"
@@ -266,14 +324,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-badge-dark text-on-badge-dark shadow-sm">
                 <Layers className="w-5 h-5" aria-hidden="true" />
               </div>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface text-text-primary border border-border-subtle text-xs font-semibold">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface text-text-primary border border-border-subtle text-xs font-semibold whitespace-nowrap">
                 <Sparkles className="w-3 h-3 text-accent-stroke" aria-hidden="true" />
                 Cepat &amp; Ringkas
               </span>
             </div>
             <div className="flex items-end justify-between gap-3">
               <div className="space-y-1">
-                <h2 className="font-display font-bold text-[17px] leading-[23px] text-text-primary text-balance">
+                <h2 className="font-display font-bold text-[17px] leading-[23px] text-text-primary">
                   Alur pakai &amp; belajar yang praktis
                 </h2>
                 <p className="text-xs text-text-secondary">
@@ -282,8 +340,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.92 }}
+                whileTap={{ scale: 0.94 }}
                 onClick={onExploreGallery}
                 aria-label="Lihat alur galeri"
                 className="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover shadow-sm transition-colors"
@@ -293,50 +350,47 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </motion.article>
 
-          {/* Right: 3 Clean Tabular-Nums Metrics (Live-Computed) */}
+          {/* Right: 3 Clean Tabular-Nums Metrics */}
           <motion.div
-            whileHover={{ y: -3 }}
+            whileHover={{ y: -2 }}
             className="lg:col-span-4 rounded-2xl bg-surface border border-border-subtle p-6 flex flex-col justify-between gap-4 saas-card"
           >
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={onExploreGallery}
-                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors"
+                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors min-h-[44px]"
               >
                 <span className="font-display font-extrabold text-2xl text-text-primary tabular-nums">
                   {appsCount}
                 </span>
-                <span className="text-xs font-semibold text-text-secondary">WebApps di galeri</span>
+                <span className="text-xs font-semibold text-text-secondary">WebApps</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenGuides}
-                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors"
+                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors min-h-[44px]"
               >
                 <span className="font-display font-extrabold text-2xl text-text-primary tabular-nums">
                   {guidesCount}
                 </span>
-                <span className="text-xs font-semibold text-text-secondary">Panduan &amp; tips</span>
+                <span className="text-xs font-semibold text-text-secondary">Panduan</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenWebinars}
-                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors"
+                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors min-h-[44px]"
               >
                 <span className="font-display font-extrabold text-2xl text-text-primary tabular-nums">
                   {upcomingWebinarsCount}
                 </span>
-                <span className="text-xs font-semibold text-text-secondary">Jadwal webinar</span>
+                <span className="text-xs font-semibold text-text-secondary">Webinar</span>
               </button>
             </div>
             <div className="pt-3 border-t border-border-subtle flex items-center justify-between text-xs text-text-secondary">
               <span>Diperbarui langsung dari katalog aktif</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-status-success-text">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success-text opacity-60" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success-text" />
-                </span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-status-success-text whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-status-success-text" aria-hidden="true" />
                 Live
               </span>
             </div>

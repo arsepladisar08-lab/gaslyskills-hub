@@ -247,7 +247,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                     type="button"
                     onClick={() => setSelectedWebinar(w)}
                     aria-label="Lihat detail sesi"
-                    className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-secondary hover:text-text-primary transition-colors"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-secondary hover:text-text-primary transition-colors"
                   >
                     <Info className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -259,7 +259,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                         whileTap={{ scale: 0.96 }}
                         onClick={() => onRegisterWebinar(w.id)}
                         disabled={isRegistered}
-                        className={`inline-flex items-center justify-center gap-1.5 min-h-[42px] px-5 rounded-full text-sm font-bold shadow-sm transition-colors ${
+                        className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full text-sm font-bold shadow-sm transition-colors ${
                           isRegistered
                             ? 'bg-status-success-bg text-status-success-text cursor-default'
                             : 'bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover'
@@ -282,7 +282,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                         href={buildGoogleCalendarUrl(w)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-semibold transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-semibold transition-colors"
                       >
                         <CalendarPlus className="w-4 h-4" aria-hidden="true" />
                         <span className="hidden sm:inline">Calendar</span>
@@ -293,7 +293,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                         aria-label="Unduh file kalender .ics"
                         title="Unduh file kalender (.ics)"
                         onClick={() => downloadWebinarIcs(w)}
-                        className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary transition-colors"
+                        className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary transition-colors"
                       >
                         <Download className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -304,7 +304,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       href={w.recording_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
                     >
                       <PlayCircle className="w-4 h-4" aria-hidden="true" />
                       <span>Tonton Rekaman</span>
@@ -314,7 +314,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       type="button"
                       whileTap={{ scale: 0.96 }}
                       onClick={onOpenLogin}
-                      className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold hover:opacity-90"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold hover:opacity-90"
                     >
                       <Lock className="w-4 h-4" aria-hidden="true" />
                       <span>Khusus Member Aktif</span>
@@ -366,7 +366,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                   type="button"
                   aria-label="Tutup detail webinar"
                   onClick={() => setSelectedWebinar(null)}
-                  className="w-9 h-9 rounded-full border border-border-subtle inline-flex items-center justify-center hover:bg-bg-soft"
+                  className="min-w-[44px] min-h-[44px] rounded-full border border-border-subtle inline-flex items-center justify-center hover:bg-bg-soft"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -395,7 +395,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => downloadWebinarIcs(selectedWebinar)}
-                      className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-full border border-border-subtle text-xs font-bold hover:bg-bg-soft"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-border-subtle text-xs font-bold hover:bg-bg-soft"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Unduh .ICS
@@ -404,7 +404,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       href={buildGoogleCalendarUrl(selectedWebinar)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-full border border-border-subtle text-xs font-bold hover:bg-bg-soft"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-border-subtle text-xs font-bold hover:bg-bg-soft"
                     >
                       <CalendarPlus className="w-3.5 h-3.5" />
                       Google Calendar
@@ -413,7 +413,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       type="button"
                       disabled={registeredWebinarIds.includes(selectedWebinar.id)}
                       onClick={() => onRegisterWebinar(selectedWebinar.id)}
-                      className={`inline-flex items-center gap-1.5 min-h-[42px] px-5 rounded-full text-sm font-bold ${
+                      className={`inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full text-sm font-bold ${
                         registeredWebinarIds.includes(selectedWebinar.id)
                           ? 'bg-status-success-bg text-status-success-text'
                           : 'bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover'
@@ -437,7 +437,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                     href={selectedWebinar.recording_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold"
                   >
                     <PlayCircle className="w-4 h-4" />
                     Tonton Rekaman
@@ -449,7 +449,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       setSelectedWebinar(null);
                       onOpenLogin();
                     }}
-                    className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold"
                   >
                     <Lock className="w-4 h-4" />
                     Masuk sebagai Member Aktif

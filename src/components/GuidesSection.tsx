@@ -184,7 +184,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
               whileHover={{ x: -2 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => setActiveSlug(null)}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full bg-surface border border-border-subtle text-xs sm:text-sm font-bold text-text-secondary hover:text-text-primary shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface border border-border-subtle text-xs sm:text-sm font-bold text-text-secondary hover:text-text-primary shadow-sm transition-colors"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>Kembali ke Panduan</span>
@@ -195,7 +195,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                 type="button"
                 onClick={() => setFontSize((prev) => (prev === 'base' ? 'lg' : 'base'))}
                 title="Ubah ukuran huruf baca"
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-surface border border-border-subtle text-xs font-bold text-text-secondary hover:text-text-primary transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full bg-surface border border-border-subtle text-xs font-bold text-text-secondary hover:text-text-primary transition-colors"
               >
                 <Type className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{fontSize === 'base' ? 'Huruf Normal' : 'Huruf Nyaman'}</span>
@@ -203,7 +203,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => void handleCopyArticleUrl()}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-surface border border-border-subtle text-xs font-bold text-text-secondary hover:text-text-primary transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full bg-surface border border-border-subtle text-xs font-bold text-text-secondary hover:text-text-primary transition-colors"
               >
                 {copiedArticle ? (
                   <>
@@ -268,7 +268,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                       aria-label={isFav ? 'Hapus artikel dari favorit' : 'Simpan artikel'}
                       aria-pressed={isFav}
                       onClick={() => onToggleFavorite(detail.id)}
-                      className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full border text-xs font-bold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full border text-xs font-bold transition-colors ${
                         isFav
                           ? 'bg-accent-tangerine text-on-accent-tangerine border-accent-tangerine'
                           : 'bg-surface text-text-primary border-border-subtle hover:bg-bg-soft'
@@ -422,7 +422,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] rounded-xl bg-bg-soft hover:bg-accent-cream text-xs font-bold text-text-primary transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl bg-bg-soft hover:bg-accent-cream text-xs font-bold text-text-primary transition-colors"
                 >
                   <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                   Kembali ke Atas
@@ -523,7 +523,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                 type="button"
                 aria-selected={active}
                 onClick={() => setGuideType(tab.id as 'all' | 'guide' | 'tip')}
-                className={`relative inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
+                className={`relative inline-flex items-center justify-center min-h-[44px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
                   active ? 'text-on-accent-tangerine' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -563,7 +563,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
               </button>
             ))}
           </div>
-          <span className="font-mono text-xs font-semibold text-text-helper tabular-nums">
+          <span aria-live="polite" className="font-mono text-xs font-semibold text-text-helper tabular-nums whitespace-nowrap">
             {guides.length} Artikel
           </span>
         </div>
@@ -609,7 +609,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.24, delay: Math.min(idx * 0.045, 0.25) }}
-                whileHover={{ y: -3 }}
+                whileHover={{ y: -2 }}
                 className="group rounded-2xl border border-border-subtle bg-surface p-6 flex flex-col justify-between gap-4 hover:border-accent-tangerine/70 saas-card"
               >
                 <div className="space-y-3">
@@ -646,7 +646,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                       aria-label={isFav ? 'Hapus dari favorit' : 'Simpan panduan'}
                       aria-pressed={isFav}
                       onClick={() => onToggleFavorite(g.id)}
-                      className={`w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center border transition-colors ${
+                      className={`min-w-[44px] min-h-[44px] shrink-0 rounded-full inline-flex items-center justify-center border transition-colors ${
                         isFav
                           ? 'bg-accent-tangerine text-on-accent-tangerine border-accent-tangerine'
                           : 'bg-surface text-text-primary border-border-subtle hover:bg-bg-soft'

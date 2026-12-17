@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { fetchAppDetail, fetchAppsPage } from '../lib/supabaseClient';
 import { AppShowcaseListItem } from '../types/hub';
+import { ShowcaseCoverflow } from './ShowcaseCoverflow';
 
 interface GallerySectionProps {
   favoriteAppIds: string[];
@@ -98,6 +99,14 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
 
   return (
     <section id="galeri-section" className="max-w-6xl mx-auto px-4 lg:px-6 pt-4 pb-12">
+      {/* 3D Glassy Coverflow Showcase (16:10 Browser Bar) */}
+      <div className="mb-8">
+        <ShowcaseCoverflow
+          items={rawItems.length > 0 ? rawItems : undefined}
+          onSelectItem={(item) => setSelectedSlug(item.slug)}
+        />
+      </div>
+
       {/* Header + Pill Search */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div className="flex flex-col gap-1">
@@ -248,7 +257,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
             </button>
           </div>
 
-          <span className="font-mono text-xs font-semibold text-text-helper tabular-nums">
+          <span aria-live="polite" className="font-mono text-xs font-semibold text-text-helper tabular-nums whitespace-nowrap">
             {items.length} / {total} WebApps
           </span>
         </div>
@@ -415,7 +424,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.24, delay: Math.min(idx * 0.04, 0.24) }}
-                whileHover={{ y: -4 }}
+                whileHover={{ y: -2 }}
                 className="group rounded-2xl border border-border-subtle bg-surface overflow-hidden flex flex-col hover:border-accent-tangerine/70 saas-card"
               >
                 <div className="relative aspect-video bg-bg-soft overflow-hidden">
@@ -423,7 +432,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     src={item.thumbnail_url}
                     alt={item.title}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-[1.025] transition-transform duration-300"
                   />
                   {/* Subtle hover scrim + quick preview trigger */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-start p-3">
@@ -449,7 +458,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     aria-label={isFav ? 'Hapus dari favorit' : 'Simpan ke favorit'}
                     aria-pressed={isFav}
                     onClick={() => onToggleFavorite(item.id)}
-                    className={`absolute top-3 right-3 w-9 h-9 rounded-full inline-flex items-center justify-center border shadow-sm transition-colors duration-150 ${
+                    className={`absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-full inline-flex items-center justify-center border shadow-sm transition-colors duration-150 ${
                       isFav
                         ? 'bg-accent-tangerine text-on-accent-tangerine border-accent-tangerine'
                         : 'bg-surface/92 backdrop-blur-sm text-text-primary border-border-subtle hover:bg-accent-cream'
@@ -631,7 +640,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                       type="button"
                       aria-label="Tutup detail WebApp"
                       onClick={() => setSelectedSlug(null)}
-                      className="w-9 h-9 shrink-0 rounded-full border border-border-subtle inline-flex items-center justify-center hover:bg-bg-soft transition-colors"
+                      className="min-w-[44px] min-h-[44px] shrink-0 rounded-full border border-border-subtle inline-flex items-center justify-center hover:bg-bg-soft transition-colors"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>

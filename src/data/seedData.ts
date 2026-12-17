@@ -133,6 +133,18 @@ export const SEED_GUIDES: GuideDetail[] = [
     reading_time_min: 4,
     updated_at: '2026-12-04T13:00:00+07:00',
     content_md: `## 4 Poin Wajib Sebelum Rilis\n1. Pastikan seluruh tombol aksi dan filter pill di layar \`< 768px\` minimal \`40px × 40px\`.\n2. Ganti seluruh emoji UI dengan ikon \`lucide-react\`.\n3. Bungkus form tambah/edit di Slide-Over Drawer (desktop) atau Bottom Sheet (mobile).\n4. Pastikan rasio kontras teks tombol utama minimal \`4,5:1\`.`
+  },
+  {
+    id: 'guide-05',
+    slug: 'skill-ponytail-lazy-senior-dev-mode',
+    title: 'Skill Ponytail: Mode Lazy Senior Dev Anti Over-Engineering',
+    excerpt: 'Panduan penggunaan skill Ponytail (.agents/skills/ponytail/SKILL.md) untuk menghasilkan perubahan kode paling ringkas, tuntas, dan bebas bloat.',
+    guide_type: 'tip',
+    category: 'AI Skills',
+    access_level: 'public',
+    reading_time_min: 3,
+    updated_at: '2026-12-16T14:30:00+07:00',
+    content_md: `## Apa itu Skill Ponytail?\nSkill **Ponytail** mengaktifkan mode *lazy senior developer*: menyelesaikan seluruh masalah dengan perubahan kode paling minimal yang tuntas, tanpa abstraksi atau boilerplate berlebih.\n\n## 3 Level Aktivasi\nGunakan perintah \`/ponytail lite\`, \`/ponytail full\` (default), atau \`/ponytail ultra\` untuk mengontrol seberapa ketat AI menahan fitur yang tidak diperlukan.\n\n## Contoh Aktivasi di Editor / Agent\n\`\`\`text\n/ponytail full\nPerbaiki bug filter galeri dengan diff paling singkat tanpa menambah dependensi baru.\n\`\`\`\n\n## Aturan yang Tidak Pernah Dipotong\nValidasi di batas keamanan (trust boundary), penanganan error pencegah kehilangan data, keamanan (RLS), aksesibilitas, dan seluruh permintaan eksplisit pengguna tetap wajib dijaga penuh.`
   }
 ];
 

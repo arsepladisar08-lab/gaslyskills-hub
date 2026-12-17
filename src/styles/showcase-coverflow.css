@@ -1,0 +1,324 @@
+/* src/styles/showcase-coverflow.css */
+
+.gc-shell {
+  --gc-bg: var(--bg-base, #ffffff);
+  --gc-surface: var(--bg-surface, #ffffff);
+  --gc-soft: var(--bg-soft, #f4f4f5);
+  --gc-fg: var(--text-primary, #18181b);
+  --gc-muted: var(--text-secondary, #52525b);
+  --gc-helper: var(--text-helper, #63636b);
+  --gc-border: var(--border-subtle, #e4e4e7);
+  --gc-accent: var(--accent-tangerine, #ff9e2c);
+  --gc-accent-ink: var(--on-accent-tangerine, #18181b);
+  --gc-shadow: #18181b;
+  --gc-shade-color: #18181b;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: clip;
+  border-radius: 24px;
+  border: 1px solid var(--gc-border);
+  background: color-mix(in srgb, var(--gc-surface) 88%, var(--gc-bg));
+  color: var(--gc-fg);
+  padding: 28px 0 28px;
+}
+
+html.dark .gc-shell {
+  --gc-shadow: #05060a;
+  --gc-shade-color: #07080d;
+  background: color-mix(in srgb, var(--gc-surface) 82%, var(--gc-bg));
+}
+
+/* Latar ambient radial glow — berubah halus mengikuti warna aksen kartu aktif */
+.gc-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 58% at 50% 42%,
+    color-mix(in srgb, var(--gc-accent) 18%, transparent),
+    transparent 70%
+  );
+  transition: background 0.55s ease;
+}
+
+html.dark .gc-atmosphere {
+  background: radial-gradient(
+    ellipse 72% 58% at 50% 42%,
+    color-mix(in srgb, var(--gc-accent) 22%, transparent),
+    transparent 70%
+  );
+}
+
+/* Stage 3D Coverflow */
+.gc-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 44vw, 450px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.gc-stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+/* Bayangan lantai blur di bawah kartu */
+.gc-floor {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  width: min(640px, 84vw);
+  height: 36px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--gc-shadow) 34%, transparent),
+    transparent 72%
+  );
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+/* Kartu Showcase 3D (tanpa filter: blur() pada kartu) */
+.gc-card {
+  position: absolute;
+  width: var(--gc-card-width, 460px);
+  padding: 8px;
+  border-radius: 18px;
+  border: 1px solid var(--gc-border);
+  background: var(--gc-surface);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gc-fg) 8%, transparent),
+    0 18px 34px color-mix(in srgb, var(--gc-shadow) 24%, transparent);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease,
+    border-color 0.25s ease;
+  cursor: pointer;
+  outline-offset: 6px;
+}
+
+.gc-card[data-active='true'] {
+  border-color: color-mix(in srgb, var(--gc-accent) 55%, var(--gc-border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gc-fg) 12%, transparent),
+    0 24px 48px -8px color-mix(in srgb, var(--gc-shadow) 34%, transparent);
+}
+
+/* Matikan transisi saat drag agar kartu menempel 1:1 ke kursor/jari */
+.gc-stage[data-dragging='true'] .gc-card {
+  transition: none !important;
+}
+
+/* Browser Bar atas (Mode Showcase 16:10) */
+.gc-browser-bar {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 6px 6px;
+}
+
+.gc-browser-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.gc-browser-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  display: block;
+}
+
+.gc-browser-url {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--gc-soft);
+  border: 1px solid color-mix(in srgb, var(--gc-border) 75%, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--gc-helper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* Viewport 16:10 */
+.gc-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--gc-soft);
+  border: 1px solid color-mix(in srgb, var(--gc-border) 65%, transparent);
+}
+
+.gc-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+}
+
+/* Depth Shading Overlay (maks 0.38, tanpa blur) */
+.gc-poster-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--gc-shade-color);
+  opacity: var(--gc-shade, 0);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+/* CTA Utama — hanya tampil pada kartu aktif (offset === 0) */
+.gc-cta {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--gc-border) 80%, transparent);
+  background: color-mix(in srgb, var(--gc-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--gc-fg);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.25);
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.gc-card[data-active='true'] .gc-cta {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.gc-card[data-active='true'] .gc-cta:hover {
+  background: var(--gc-accent);
+  color: var(--gc-accent-ink);
+  border-color: transparent;
+}
+
+/* Dock Kontrol Melayang Glassmorphism */
+.gc-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px 5px 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--gc-border);
+  background: color-mix(in srgb, var(--gc-surface) 82%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gc-fg) 8%, transparent),
+    0 10px 28px -8px color-mix(in srgb, var(--gc-shadow) 24%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.gc-dock-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gc-fg);
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.gc-dock-btn:hover {
+  background: color-mix(in srgb, var(--gc-fg) 8%, transparent);
+}
+
+.gc-dock-btn:active {
+  transform: scale(0.94);
+}
+
+.gc-dock-btn[data-playing='true'] {
+  background: color-mix(in srgb, var(--gc-accent) 22%, transparent);
+  color: var(--gc-fg);
+}
+
+/* Responsif Mobile: perspective 900px */
+@media (max-width: 600px) {
+  .gc-shell {
+    border-radius: 20px;
+    padding: 20px 0 22px;
+  }
+
+  .gc-stage {
+    height: 290px;
+    perspective: 900px;
+  }
+
+  .gc-card {
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .gc-browser-bar {
+    height: 24px;
+    padding: 0 4px 5px;
+  }
+
+  .gc-browser-url {
+    font-size: 9px;
+    padding: 2px 8px;
+  }
+
+  .gc-poster {
+    border-radius: 9px;
+  }
+
+  .gc-cta {
+    bottom: 10px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+}
+
+/* Aksesibilitas: hormati preferensi gerak minimal */
+@media (prefers-reduced-motion: reduce) {
+  .gc-card,
+  .gc-poster-shade,
+  .gc-cta,
+  .gc-atmosphere {
+    transition: none !important;
+  }
+}

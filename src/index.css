@@ -9,12 +9,12 @@
   --grid-line: rgba(228, 228, 231, 0.52);
   --text-primary: #18181B;
   --text-secondary: #52525B;
-  --text-helper: #71717A;
+  --text-helper: #63636B;
   --border-subtle: #E4E4E7;
   --accent-tangerine: #FF9E2C;
   --on-accent-tangerine: #18181B;
   --accent-tangerine-hover: #F58B14;
-  --accent-stroke: #E67E17;
+  --accent-stroke: #C9660C;
   --accent-cream: #FDE6C4;
   --on-accent-cream: #18181B;
   --accent-sage: #C7E8B5;
@@ -26,7 +26,7 @@
   --status-danger-bg: #FEE2E2;
   --status-danger-text: #991B1B;
   --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 14px -4px rgba(24, 24, 27, 0.05);
-  --shadow-card-hover: 0 4px 12px rgba(24, 24, 27, 0.06), 0 14px 32px -10px rgba(24, 24, 27, 0.12);
+  --shadow-card-hover: 0 4px 12px rgba(24, 24, 27, 0.06), 0 12px 28px -10px rgba(24, 24, 27, 0.11);
   --shadow-modal: 0 24px 64px -16px rgba(24, 24, 27, 0.24), 0 0 0 1px rgba(24, 24, 27, 0.05);
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-eyebrow: 'Newsreader', Georgia, serif;
@@ -40,8 +40,8 @@ html.dark {
   --bg-soft: #242735;
   --grid-line: rgba(180, 188, 214, 0.06);
   --text-primary: #F2F3F8;
-  --text-secondary: #C1C5D6;
-  --text-helper: #9197AD;
+  --text-secondary: #C5C9DA;
+  --text-helper: #9CA2B8;
   --border-subtle: #303447;
   --accent-tangerine: #FFB76B;
   --on-accent-tangerine: #15161D;
@@ -67,12 +67,14 @@ html {
   background-color: var(--bg-base);
   color: var(--text-primary);
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   margin: 0;
+  overflow-x: clip;
   background-color: var(--bg-base);
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
@@ -81,13 +83,40 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 240ms ease, color 240ms ease;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
-/* Precision SaaS Elevation Surfaces */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* Skip Link — First Tab Stop (WCAG 2.1 AA + tasteskill keyboard gate) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background-color: var(--badge-dark);
+  color: var(--on-badge-dark);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-modal);
+  transition: top 160ms ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Precision SaaS Elevation Surfaces (2px lift per tasteskill rule 5) */
 .saas-card {
   box-shadow: var(--shadow-card);
-  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .saas-card:hover {

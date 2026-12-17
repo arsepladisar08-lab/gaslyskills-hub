@@ -112,6 +112,17 @@ values
     'member',
     6,
     true
+  ),
+  (
+    'skill-ponytail-lazy-senior-dev-mode',
+    'Skill Ponytail: Mode Lazy Senior Dev Anti Over-Engineering',
+    'Panduan penggunaan skill Ponytail (.agents/skills/ponytail/SKILL.md) untuk menghasilkan perubahan kode paling ringkas, tuntas, dan bebas bloat.',
+    E'## Apa itu Skill Ponytail?\nSkill **Ponytail** mengaktifkan mode *lazy senior developer*: menyelesaikan seluruh masalah dengan perubahan kode paling minimal yang tuntas, tanpa abstraksi atau boilerplate berlebih.\n\n## 3 Level Aktivasi\nGunakan perintah `/ponytail lite`, `/ponytail full` (default), atau `/ponytail ultra`.\n\n```text\n/ponytail full\nPerbaiki bug dengan diff paling singkat tanpa menambah dependensi baru.\n```',
+    'tip',
+    'AI Skills',
+    'public',
+    3,
+    true
   )
 on conflict (slug) do nothing;
 
