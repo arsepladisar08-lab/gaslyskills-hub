@@ -23,11 +23,11 @@ interface GallerySectionProps {
 
 const CATEGORIES = [
   'Semua',
-  'Kasir & UMKM',
-  'Inventaris',
-  'Reservasi',
-  'Dashboard',
-  'CRM & Layanan'
+  'AI & Marketing',
+  'Edukasi & Komunitas',
+  'Landing Page',
+  'Workspace & Produktivitas',
+  'Keuangan & UMKM'
 ];
 
 export const GallerySection: React.FC<GallerySectionProps> = ({
@@ -78,7 +78,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   const total = accessFilter === 'ALL' ? data?.total || 0 : items.length;
 
   function getCategoryPillClass(cat: string): string {
-    if (cat === 'Inventaris' || cat === 'Produktivitas') {
+    if (cat === 'Workspace & Produktivitas' || cat === 'Edukasi & Komunitas') {
       return 'bg-accent-sage text-on-accent-sage';
     }
     return 'bg-accent-cream text-on-accent-cream';

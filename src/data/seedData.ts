@@ -4,84 +4,266 @@ import {
   WebinarListItem
 } from '../types/hub';
 
+export const DEFAULT_CATALOG_COVER = '/covers/gaslyskills-catalog-default.jpg';
+
 export const SEED_APPS: AppShowcaseDetail[] = [
   {
     id: 'app-01',
-    slug: 'kasir-umkm-gasly',
-    title: 'Kasir UMKM & Stok Harian',
-    summary: 'Aplikasi kasir mobile-first dengan pencatatan transaksi cepat, potong stok otomatis, dan struk WhatsApp.',
-    description_md: `### Ringkasan Aplikasi\nDibangun menggunakan **gasly-prd** dan **gasly-ui** dengan preset \`warm-friendly\`. Seluruh mutasi stok memakai \`DELTA_LOCK_ONLY\` agar transaksi kasir bersamaan tidak pernah bentrok.\n\n### Fitur Utama\n- Pencarian produk cepat & keranjang mobile\n- Pemotongan stok otomatis saat checkout\n- Rekap omzet harian langsung ke Google Sheets`,
-    category: 'Kasir & UMKM',
+    slug: 'sakuruma',
+    title: 'Sakuruma — Ruang Keuangan Pribadi & Keluarga',
+    summary:
+      'Tenang bareng, tercatat rapi di rumah sendiri. PWA pencatatan kas rumah, dompet pribadi, dan scan struk otomatis berbasis Gemini AI.',
+    description_md: `### Ringkasan Aplikasi
+**Sakuruma (v2.7.0)** adalah aplikasi PWA pencatatan keuangan pribadi dan keluarga serumah dengan pendekatan hangat dan privat.
+
+### Fitur Utama
+- Kas Rumah & Dompet Pribadi untuk pencatatan pemasukan, pengeluaran, dan saldo
+- Scan Struk otomatis menggunakan Gemini AI
+- Perawatan aset, kalender pengingat, ruang obrolan "Berdua", serta penyimpanan privat 1-klik ke Google Drive sendiri`,
+    category: 'Keuangan & UMKM',
     badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/kasir-umkm',
-    thumbnail_url: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
+    app_url: 'https://sakuruma.levelupmedia.workers.dev',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: true,
-    updated_at: '2026-12-10T09:00:00+07:00'
+    updated_at: '2026-12-17T10:00:00+07:00'
   },
   {
     id: 'app-02',
-    slug: 'inventaris-gudang-qr',
-    title: 'Inventaris Gudang & Mutasi Barang',
-    summary: 'Pantau barang masuk/keluar, ambang batas stok menipis, dan audit log per staf dalam satu tampilan padat.',
-    description_md: `### Ringkasan Aplikasi\nMenggunakan preset \`dense-dashboard\` untuk keterbacaan tabel tinggi di layar desktop maupun kartu ringkas di ponsel.\n\n### Fitur Utama\n- Pemisahan mutasi \`IN\` dan \`OUT\` dengan \`LockService\`\n- Unggah foto bukti surat jalan ke Google Drive\n- Ekspor laporan bulanan CSV siap cetak`,
-    category: 'Inventaris',
-    badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/inventaris-gudang',
-    thumbnail_url: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80',
-    is_featured: false,
-    updated_at: '2026-12-09T14:30:00+07:00'
+    slug: 'hikmahku-hub',
+    title: 'Hikmahku Hub — Creative & Technology Workspace',
+    summary:
+      'Fokus berkarya, alur rapi terjaga. Workspace internal tim multimedia & teknologi untuk pelacakan pipeline produksi hingga siap rilis.',
+    description_md: `### Ringkasan Aplikasi
+**Hikmahku Hub** adalah aplikasi manajemen alur kerja internal yang dirancang khusus untuk tim kreatif, multimedia, dan teknologi.
+
+### Fitur Utama
+- Pelacakan Pipeline Produksi lengkap (Animasi, Footage, Gambar, Simulasi Interaktif, Audio Sync, hingga Siap Rilis)
+- Autentikasi fleksibel: Google, Email & Passphrase Internal, atau Nama & PIN
+- Tersedia Mode Preview Tamu untuk simulasi data contoh serta dukungan instalasi PWA`,
+    category: 'Workspace & Produktivitas',
+    badge_type: 'MEMBER',
+    app_url: 'https://hikmahku-hub.levelupmedia.workers.dev',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: true,
+    updated_at: '2026-12-17T10:00:00+07:00'
   },
   {
     id: 'app-03',
-    slug: 'reservasi-klinik-jadwal',
-    title: 'Reservasi Klinik & Antrean Pasien',
-    summary: 'Halaman booking publik untuk pasien dengan nomor antrean unik dan panel petugas terproteksi PIN.',
-    description_md: `### Ringkasan Aplikasi\nMenggunakan profil akses \`P3\` (\`public-plus-admin\`) dengan \`tracking_token\` anti-enumerasi agar pasien bisa memantau status antrean secara aman.\n\n### Fitur Utama\n- Booking slot jadwal mandiri dari ponsel\n- Cek status antrean dengan token unik\n- Panel admin konfirmasi & reschedule`,
-    category: 'Reservasi',
-    badge_type: 'MEMBER',
-    app_url: 'https://gaslyskills.example.com/demo/reservasi-klinik',
-    thumbnail_url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80',
+    slug: 'mutupaud360',
+    title: 'MUTU PAUD 360+ — Pendampingan Mutu Pendidikan',
+    summary:
+      'Pantau mutu Satuan Pendidikan berbasis bukti nyata. Sistem evaluasi pembelajaran, layanan kesehatan, gizi, dan pengasuhan PAUD.',
+    description_md: `### Ringkasan Aplikasi
+**MUTU PAUD 360+** adalah sistem pendampingan dan pemantauan mutu satuan pendidikan anak usia dini berbasis data dan bukti nyata.
+
+### Fitur Utama
+- Penilaian menyeluruh kondisi mutu pembelajaran satuan PAUD
+- Pemantauan kelengkapan layanan kesehatan, gizi, dan pengasuhan
+- Portal Masuk & Daftar Akun Baru yang dapat langsung dipasang sebagai aplikasi`,
+    category: 'Edukasi & Komunitas',
+    badge_type: 'PUBLIC',
+    app_url: 'https://mutupaud360.levelupmedia.workers.dev',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: false,
-    updated_at: '2026-12-08T11:15:00+07:00'
+    updated_at: '2026-12-17T10:00:00+07:00'
   },
   {
     id: 'app-04',
-    slug: 'dashboard-reimburse-tim',
-    title: 'Dashboard Reimburse & Klaim Tim',
-    summary: 'Pengajuan klaim pengeluaran tim lengkap dengan unggah foto struk privat dan alur persetujuan manajer.',
-    description_md: `### Ringkasan Aplikasi\nBukti struk diklasifikasikan sebagai \`CONFIDENTIAL\` dan otomatis disimpan di folder Google Drive privat (Gate U-10).\n\n### Fitur Utama\n- Kompresi foto struk otomatis di browser (~1 MB)\n- Persetujuan berjenjang dengan Step-Up PIN 6 digit\n- Ringkasan total klaim per departemen`,
-    category: 'Dashboard',
-    badge_type: 'MEMBER',
-    app_url: 'https://gaslyskills.example.com/demo/reimburse-tim',
-    thumbnail_url: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=800&q=80',
-    is_featured: false,
-    updated_at: '2026-12-05T16:45:00+07:00'
+    slug: 'edumaster-digital',
+    title: 'EduMaster Digital — WebBook & Lembar Kerja Live',
+    summary:
+      'Bangun sistem kerja yang rapi tanpa harus menebak sendirian. Platform e-learning interaktif dengan WebBook dan lembar kerja tersimpan otomatis.',
+    description_md: `### Ringkasan Aplikasi
+**EduMaster Digital** menghadirkan kurikulum praktis berbasis sistem untuk pembelajaran bisnis dan operasional secara terstruktur.
+
+### Fitur Utama
+- WebBook Interaktif terstruktur (termasuk akses Bab 1 Gratis pada program rekomendasi)
+- Lembar kerja praktik live yang tersimpan otomatis ke akun peserta
+- Dashboard Peserta, katalog Program Unggulan, dan portal Peserta & Admin`,
+    category: 'Edukasi & Komunitas',
+    badge_type: 'PUBLIC',
+    app_url: 'https://edumaster.levelupmedia.workers.dev',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: true,
+    updated_at: '2026-12-17T10:00:00+07:00'
   },
   {
     id: 'app-05',
-    slug: 'katalog-preorder-umkm',
-    title: 'Katalog Pre-Order & Cek Status',
-    summary: 'Etalase produk pre-order dengan keranjang sederhana, unggah bukti transfer, dan lacak pesanan publik.',
-    description_md: `### Ringkasan Aplikasi\nDirancang untuk pelaku usaha kuliner atau konveksi yang membutuhkan etalase cepat di Cloudflare Pages dengan rekap otomatis ke Google Sheets.`,
-    category: 'Kasir & UMKM',
+    slug: 'gaslyskills-hub',
+    title: 'Gaslyskills.hub PRO — Portal Galeri & Komunitas',
+    summary:
+      'Satu rumah untuk karya WebApps, panduan praktis, jadwal webinar, dan komunitas pembelajar ekosistem Gaslyskills.',
+    description_md: `### Ringkasan Aplikasi
+**Gaslyskills.hub PRO** adalah portal utama untuk menjelajahi karya nyata WebApps, dokumentasi praktis, dan komunitas pembelajar.
+
+### Fitur Utama
+- Galeri WebApps interaktif lengkap dengan filter kategori & pencarian cepat
+- Direktori panduan praktis dan tips optimasi WebApp
+- Jadwal webinar rutin dengan pendaftaran 1-klik serta Area Member`,
+    category: 'Edukasi & Komunitas',
     badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/katalog-po',
-    thumbnail_url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
-    is_featured: false,
-    updated_at: '2026-12-02T10:00:00+07:00'
+    app_url: 'https://gaslyskills-hub.levelupmedia.workers.dev',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: true,
+    updated_at: '2026-12-17T10:00:00+07:00'
   },
   {
     id: 'app-06',
-    slug: 'crm-prospek-kecil',
-    title: 'CRM Prospek & Follow-Up Penjualan',
-    summary: 'Pelacakan prospek harian tim sales dengan filter status penawaran dan catatan tindak lanjut.',
-    description_md: `### Ringkasan Aplikasi\nMemudahkan tim kecil mengelola prospek dari tahap kontak awal hingga closing tanpa biaya langganan CRM mahal.`,
-    category: 'Dashboard',
+    slug: 'landingpage-gyozen',
+    title: 'Dimsum Gyozen — Katalog & Frozen Food Sidoarjo',
+    summary:
+      'Satu gigitan, bikin hari makin nagih. Landing page dan katalog menu Dimsum, Gyoza, serta frozen food lengkap dengan order WhatsApp.',
+    description_md: `### Ringkasan Aplikasi
+**Dimsum Gyozen (@gyozen.sda)** adalah landing page dan katalog menu kuliner UMKM untuk produk Dimsum, Gyoza, dan frozen food di Sidoarjo.
+
+### Fitur Utama
+- Katalog menu lengkap dengan harga dan filter (Siap Santap, Ready Frozen, Pelengkap)
+- Pilihan paket Dimsum Platter Komplit & Party Box Gyozen
+- Pemesanan langsung ke WhatsApp lengkap dengan panduan Cara Pesan & FAQ`,
+    category: 'Landing Page',
     badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/crm-prospek',
-    thumbnail_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+    app_url: 'https://landingpage-gyozen.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: false,
-    updated_at: '2026-12-01T08:20:00+07:00'
+    updated_at: '2026-12-17T10:00:00+07:00'
+  },
+  {
+    id: 'app-07',
+    slug: 'landingpage-kebab',
+    title: 'Kebab Al Firdaus — Katalog Kebab & Roti Maryam',
+    summary:
+      'Gigit hangatnya, nikmati rasanya. Landing page kuliner UMKM Medaeng untuk kebab panggang, kemasan frozen, roti maryam, dan pasokan grosir.',
+    description_md: `### Ringkasan Aplikasi
+**Kebab Al Firdaus (Medaeng, Sidoarjo)** adalah landing page profil dan katalog kuliner untuk kebab siap santap, frozen, dan roti maryam hangat.
+
+### Fitur Utama
+- Daftar menu lengkap (kebab panggang, frozen isi 5/6/10, roti maryam) beserta saran penyajian
+- Informasi layanan pasokan bahan grosir & paket acara
+- Tombol pemesanan langsung via WhatsApp, lokasi usaha, dan FAQ`,
+    category: 'Landing Page',
+    badge_type: 'PUBLIC',
+    app_url: 'https://landingpage-kebab.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: false,
+    updated_at: '2026-12-17T10:00:00+07:00'
+  },
+  {
+    id: 'app-08',
+    slug: 'levelup-journey',
+    title: 'LevelUp Journey — Pelacakan Misi & Progres Skill',
+    summary:
+      'Turn Your Skills Into Your Next Level. Aplikasi pelacakan misi, draf belajar, dan progres pengembangan skill tersinkronisasi lintas perangkat.',
+    description_md: `### Ringkasan Aplikasi
+**LevelUp Journey (by LevelUpMedia)** membantu pengguna mencatat misi, menyimpan draf, dan memantau progres peningkatan skill dari perangkat mana pun.
+
+### Fitur Utama
+- Sinkronisasi cloud otomatis untuk semua draf dan misi belajar lintas perangkat
+- Autentikasi aman via Email & Password maupun Login Google
+- Dukungan pemulihan akun dan manajemen progres terpusat`,
+    category: 'Edukasi & Komunitas',
+    badge_type: 'MEMBER',
+    app_url: 'https://levelup-journey.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: false,
+    updated_at: '2026-12-17T10:00:00+07:00'
+  },
+  {
+    id: 'app-09',
+    slug: 'lynkpage-builder',
+    title: 'Lynkpage Builder — Visual & AI Page Builder Lynk.id',
+    summary:
+      'Bangun halaman Lynk.id profesional siap jualan dari satu kanvas dengan editor visual drag & drop dan bantuan AI Gemini.',
+    description_md: `### Ringkasan Aplikasi
+**Lynkpage Builder (by ldsr.studio)** adalah aplikasi no-code & AI untuk merancang landing page dan halaman bio Lynk.id dengan cepat.
+
+### Fitur Utama
+- Editor visual drag & drop tanpa perlu menulis kode
+- Asisten AI Gemini terintegrasi untuk penyusunan blok & copywriting halaman
+- Cloud Sync, pengelolaan akses, dan login cepat via Google atau Magic Link email`,
+    category: 'AI & Marketing',
+    badge_type: 'PUBLIC',
+    app_url: 'https://lynkpage-builder.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: true,
+    updated_at: '2026-12-17T10:00:00+07:00'
+  },
+  {
+    id: 'app-10',
+    slug: 'autothreads',
+    title: 'AutoThreads — Studio Utas AI & Auto-Scheduler Meta',
+    summary:
+      'Studio Utas AI & engine publikasi resmi Meta Threads dengan Auto-Scheduler WIB prime time dan pelacakan metrik 24 jam.',
+    description_md: `### Ringkasan Aplikasi
+**AutoThreads** adalah aplikasi manajemen dan otomasi konten media sosial berbasis AI yang terhubung ke Meta Threads API resmi.
+
+### Fitur Utama
+- Publikasi utas & balasan otomatis langsung lewat Meta Threads API resmi
+- Auto-Scheduler WIB untuk jam prime time Indonesia (07.30, 12.00, 19.30 WIB)
+- Pantauan metrik 24 jam (views, likes, reposts) serta opsi onboarding OAuth, Token Meta, atau Mode Sandbox`,
+    category: 'AI & Marketing',
+    badge_type: 'MEMBER',
+    app_url: 'https://threadspro-three.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: true,
+    updated_at: '2026-12-17T10:00:00+07:00'
+  },
+  {
+    id: 'app-11',
+    slug: 'walig-pro',
+    title: 'WALIG Pro — Link Builder WhatsApp & Marketing AI',
+    summary:
+      'Pelanggan klik, chat terbuka, pesan sudah terketik otomatis. Generator link wa.me, QR Code HD siap cetak, dan AI copywriter UMKM.',
+    description_md: `### Ringkasan Aplikasi
+**WALIG Pro** mempermudah UMKM membuat tautan pemesanan WhatsApp profesional lengkap dengan pesan pembuka otomatis dan copywriting AI.
+
+### Fitur Utama
+- Studio Link Builder resmi wa.me dengan pesan otomatis siap kirim
+- Generator QR Code HD (PNG) siap cetak untuk kemasan atau kasir
+- Asisten Marketing AI berbasis Google Gemini serta riwayat tautan tersimpan`,
+    category: 'AI & Marketing',
+    badge_type: 'PUBLIC',
+    app_url: 'https://walig.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: false,
+    updated_at: '2026-12-17T10:00:00+07:00'
+  },
+  {
+    id: 'app-12',
+    slug: 'resep-pro',
+    title: 'Resep Pro — Manajemen Resep & HPP Kuliner',
+    summary:
+      'Aplikasi pencatatan resep standar, komposisi bahan, dan perhitungan HPP kuliner untuk pelaku usaha makanan & minuman.',
+    description_md: `### Ringkasan Aplikasi
+**Resep Pro** dirancang untuk membantu pelaku usaha kuliner merapikan master resep, takaran bahan baku, dan kalkulasi HPP menu secara konsisten.
+
+### Catatan Tautan
+- Saat pengecekan katalog, domain \`resep.pro.vercel.app\` mengembalikan status 404 (Deployment Not Found); pastikan URL deployment aktif terbaru di Vercel sudah disesuaikan.`,
+    category: 'Keuangan & UMKM',
+    badge_type: 'PUBLIC',
+    app_url: 'https://resep.pro.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: false,
+    updated_at: '2026-12-17T10:00:00+07:00'
+  },
+  {
+    id: 'app-13',
+    slug: 'home-levelupmedia',
+    title: 'Levelupmedia — Strategi Branding & Template UMKM',
+    summary:
+      'Usaha kecil bukan berarti harus terlihat kecil. Platform strategi branding, panduan praktis, dan template konten digital siap pakai untuk UMKM.',
+    description_md: `### Ringkasan Aplikasi
+**Levelupmedia** adalah landing page pusat strategi branding dan resource konten digital bagi pemula maupun pemilik UMKM yang ingin naik kelas.
+
+### Fitur Utama
+- Panduan & resource strategi branding praktis yang siap langsung diterapkan
+- Akses cepat produk dan template digital melalui integrasi Lynk.id
+- Informasi fitur, testimoni pengguna, serta FAQ terstruktur`,
+    category: 'Landing Page',
+    badge_type: 'PUBLIC',
+    app_url: 'https://home-levelupmedia.vercel.app',
+    thumbnail_url: DEFAULT_CATALOG_COVER,
+    is_featured: false,
+    updated_at: '2026-12-17T10:00:00+07:00'
   }
 ];
 

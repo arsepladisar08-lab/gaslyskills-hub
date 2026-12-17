@@ -14,7 +14,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
 export const isLiveSupabase = Boolean(supabaseUrl && supabaseAnonKey);
 
 const TOKEN_STORAGE_KEY = 'gaslyskills_hub_access_token';
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 
 function getAccessToken(): string | null {
   try {

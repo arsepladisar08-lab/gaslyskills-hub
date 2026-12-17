@@ -9,6 +9,7 @@ import {
   X
 } from 'lucide-react';
 import '../styles/showcase-coverflow.css';
+import { SEED_APPS } from '../data/seedData';
 
 export interface ShowcaseCoverflowItem {
   id: string;
@@ -37,88 +38,9 @@ interface ShowcaseCoverflowProps {
 }
 
 // ============================================================================
-// [DATA DUMMY] Ganti atau kirim lewat prop `items` saat menghubungkan ke API
+// [DATA KATALOG] Tersambung langsung ke SEED_APPS (13 aplikasi katalog)
 // ============================================================================
-export const DUMMY_SHOWCASE_ITEMS: ShowcaseCoverflowItem[] = [
-  {
-    id: 'app-01',
-    slug: 'kasir-umkm-gasly',
-    title: 'Kasir UMKM & Stok Harian',
-    summary:
-      'Aplikasi kasir mobile-first dengan pencatatan transaksi cepat, potong stok otomatis, dan struk WhatsApp.',
-    category: 'Kasir & UMKM',
-    badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/kasir-umkm',
-    thumbnail_url:
-      'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=80',
-    accent_color: '#FF9E2C'
-  },
-  {
-    id: 'app-02',
-    slug: 'inventaris-gudang-qr',
-    title: 'Inventaris Gudang & Mutasi Barang',
-    summary:
-      'Pantau barang masuk/keluar, ambang batas stok menipis, dan audit log per staf dalam satu tampilan padat.',
-    category: 'Inventaris',
-    badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/inventaris-gudang',
-    thumbnail_url:
-      'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1000&q=80',
-    accent_color: '#7BC47F'
-  },
-  {
-    id: 'app-03',
-    slug: 'reservasi-klinik-jadwal',
-    title: 'Reservasi Klinik & Antrean Pasien',
-    summary:
-      'Halaman booking publik untuk pasien dengan nomor antrean unik dan panel petugas terproteksi PIN.',
-    category: 'Reservasi',
-    badge_type: 'MEMBER',
-    app_url: 'https://gaslyskills.example.com/demo/reservasi-klinik',
-    thumbnail_url:
-      'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1000&q=80',
-    accent_color: '#7FA8FF'
-  },
-  {
-    id: 'app-04',
-    slug: 'dashboard-reimburse-tim',
-    title: 'Dashboard Reimburse & Klaim Tim',
-    summary:
-      'Pengajuan klaim pengeluaran tim lengkap dengan unggah foto struk privat dan alur persetujuan manajer.',
-    category: 'Dashboard',
-    badge_type: 'MEMBER',
-    app_url: 'https://gaslyskills.example.com/demo/reimburse-tim',
-    thumbnail_url:
-      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=80',
-    accent_color: '#C084FC'
-  },
-  {
-    id: 'app-05',
-    slug: 'katalog-preorder-umkm',
-    title: 'Katalog Pre-Order & Cek Status',
-    summary:
-      'Etalase produk pre-order dengan keranjang sederhana, unggah bukti transfer, dan lacak pesanan publik.',
-    category: 'Kasir & UMKM',
-    badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/katalog-po',
-    thumbnail_url:
-      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
-    accent_color: '#F59E0B'
-  },
-  {
-    id: 'app-06',
-    slug: 'crm-prospek-kecil',
-    title: 'CRM Prospek & Follow-Up Penjualan',
-    summary:
-      'Pelacakan prospek harian tim sales dengan filter status penawaran dan catatan tindak lanjut.',
-    category: 'CRM & Layanan',
-    badge_type: 'PUBLIC',
-    app_url: 'https://gaslyskills.example.com/demo/crm-prospek',
-    thumbnail_url:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
-    accent_color: '#38BDF8'
-  }
-];
+export const DUMMY_SHOWCASE_ITEMS: ShowcaseCoverflowItem[] = SEED_APPS;
 
 const FULL_SLOTS = [-3, -2, -1, 0, 1, 2, 3] as const;
 
@@ -128,14 +50,15 @@ function positiveMod(n: number, len: number): number {
 
 function getCategoryAccent(category: string): string {
   const key = category.toLowerCase();
-  if (key.includes('inventaris') || key.includes('produktivitas')) return '#7BC47F';
-  if (key.includes('reservasi') || key.includes('crm')) return '#7FA8FF';
-  if (key.includes('dashboard')) return '#C084FC';
+  if (key.includes('workspace') || key.includes('produktivitas')) return '#7BC47F';
+  if (key.includes('edukasi') || key.includes('komunitas')) return '#7FA8FF';
+  if (key.includes('ai') || key.includes('marketing')) return '#C084FC';
+  if (key.includes('landing')) return '#F59E0B';
   return '#FF9E2C';
 }
 
 function getCategoryPillClass(cat: string): string {
-  if (cat === 'Inventaris' || cat === 'Produktivitas') {
+  if (cat === 'Workspace & Produktivitas' || cat === 'Edukasi & Komunitas') {
     return 'bg-accent-sage text-on-accent-sage';
   }
   return 'bg-accent-cream text-on-accent-cream';
@@ -166,7 +89,6 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragDeltaX, setDragDeltaX] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(defaultAutoplay);
   const [isHovering, setIsHovering] = useState(false);
   const [previewItem, setPreviewItem] = useState<ShowcaseCoverflowItem | null>(null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
@@ -191,7 +113,6 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       setPrefersReducedMotion(mq.matches);
-      if (mq.matches) setIsPlaying(false);
     };
     sync();
     mq.addEventListener('change', sync);
@@ -228,7 +149,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   useEffect(() => {
     if (
       total <= 1 ||
-      !isPlaying ||
+      !defaultAutoplay ||
       prefersReducedMotion ||
       isDragging ||
       isHovering ||
@@ -240,7 +161,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
       setVirtualIndex((prev) => prev + 1);
     }, autoplayMs);
     return () => window.clearInterval(timer);
-  }, [total, isPlaying, prefersReducedMotion, isDragging, isHovering, previewItem, autoplayMs]);
+  }, [total, defaultAutoplay, prefersReducedMotion, isDragging, isHovering, previewItem, autoplayMs]);
 
   // Tutup modal lokal dengan Escape
   useEffect(() => {

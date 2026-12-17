@@ -62,6 +62,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             <div className="flex flex-col items-start gap-4">
+
               <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
                 Satu rumah untuk karya, panduan &amp; komunitas Gaslyskills
               </span>
