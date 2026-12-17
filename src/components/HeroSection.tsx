@@ -62,17 +62,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             <div className="flex flex-col items-start gap-4">
-              {/* Clean Live Ecosystem Pill */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border-subtle shadow-sm">
-                <span
-                  className="inline-flex rounded-full h-2 w-2 bg-status-success-text"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-xs font-semibold text-text-secondary whitespace-nowrap">
-                  Ekosistem Aktif • {appsCount} WebApps &amp; {guidesCount} Panduan
-                </span>
-              </div>
-
               <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
                 Satu rumah untuk karya, panduan &amp; komunitas Gaslyskills
               </span>

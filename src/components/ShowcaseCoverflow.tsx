@@ -1,14 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Eye,
   Globe,
   Lock,
-  Pause,
-  Play,
   Share2,
   X
 } from 'lucide-react';
@@ -124,7 +120,7 @@ export const DUMMY_SHOWCASE_ITEMS: ShowcaseCoverflowItem[] = [
   }
 ];
 
-const VIRTUAL_SLOTS = [-3, -2, -1, 0, 1, 2, 3] as const;
+const FULL_SLOTS = [-3, -2, -1, 0, 1, 2, 3] as const;
 
 function positiveMod(n: number, len: number): number {
   return ((n % len) + len) % len;
@@ -136,6 +132,13 @@ function getCategoryAccent(category: string): string {
   if (key.includes('reservasi') || key.includes('crm')) return '#7FA8FF';
   if (key.includes('dashboard')) return '#C084FC';
   return '#FF9E2C';
+}
+
+function getCategoryPillClass(cat: string): string {
+  if (cat === 'Inventaris' || cat === 'Produktivitas') {
+    return 'bg-accent-sage text-on-accent-sage';
+  }
+  return 'bg-accent-cream text-on-accent-cream';
 }
 
 function formatDisplayUrl(rawUrl: string, slug: string): string {
@@ -155,10 +158,11 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
 }) => {
   const safeItems = items.length > 0 ? items : DUMMY_SHOWCASE_ITEMS;
   const total = safeItems.length;
+  const itemsSignature = useMemo(() => safeItems.map((i) => i.id).join('|'), [safeItems]);
 
-  // Indeks virtual monotonik (tidak pernah reset saat infinite loop)
+  // Indeks virtual monotonik (reset bersih ke 0 saat hasil filter berubah)
   const [virtualIndex, setVirtualIndex] = useState(0);
-  const [cardWidth, setCardWidth] = useState(460);
+  const [cardWidth, setCardWidth] = useState(480);
   const [isDragging, setIsDragging] = useState(false);
   const [dragDeltaX, setDragDeltaX] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -176,6 +180,11 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   }>({ active: false, pointerId: null, startX: 0, moved: false });
   const suppressClickRef = useRef(false);
 
+  // Reset posisi saat filter mengubah daftar item
+  useEffect(() => {
+    setVirtualIndex(0);
+  }, [itemsSignature]);
+
   // 1. Deteksi prefers-reduced-motion
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -189,19 +198,19 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // 2. Hitung cardWidth dinamis lewat ResizeObserver (proporsi 16:10)
+  // 2. Hitung cardWidth dinamis lewat ResizeObserver (proporsi 16:10 full-screen)
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
 
     const computeWidth = (containerWidth: number) => {
       if (containerWidth < 600) {
-        return Math.round(Math.min(Math.max(containerWidth * 0.82, 248), 340));
+        return Math.round(Math.min(Math.max(containerWidth * 0.8, 250), 340));
       }
       if (containerWidth < 960) {
-        return Math.round(Math.min(Math.max(containerWidth * 0.62, 340), 440));
+        return Math.round(Math.min(Math.max(containerWidth * 0.56, 360), 460));
       }
-      return Math.round(Math.min(Math.max(containerWidth * 0.48, 420), 520));
+      return Math.round(Math.min(Math.max(containerWidth * 0.42, 440), 540));
     };
 
     setCardWidth(computeWidth(el.clientWidth));
@@ -215,16 +224,23 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  // 3. Autoplay (berhenti saat drag, hover, modal terbuka, atau reduced-motion)
+  // 3. Autoplay (berhenti saat drag, hover, modal terbuka, 1 item, atau reduced-motion)
   useEffect(() => {
-    if (!isPlaying || prefersReducedMotion || isDragging || isHovering || previewItem) {
+    if (
+      total <= 1 ||
+      !isPlaying ||
+      prefersReducedMotion ||
+      isDragging ||
+      isHovering ||
+      previewItem
+    ) {
       return;
     }
     const timer = window.setInterval(() => {
       setVirtualIndex((prev) => prev + 1);
     }, autoplayMs);
     return () => window.clearInterval(timer);
-  }, [isPlaying, prefersReducedMotion, isDragging, isHovering, previewItem, autoplayMs]);
+  }, [total, isPlaying, prefersReducedMotion, isDragging, isHovering, previewItem, autoplayMs]);
 
   // Tutup modal lokal dengan Escape
   useEffect(() => {
@@ -240,9 +256,18 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   const activeItem = safeItems[activeItemIndex];
   const activeAccent = activeItem.accent_color || getCategoryAccent(activeItem.category);
 
-  const stepBy = useCallback((delta: number) => {
-    setVirtualIndex((prev) => prev + delta);
-  }, []);
+  const visibleSlots: readonly number[] = useMemo(() => {
+    if (total === 1) return [0];
+    return FULL_SLOTS;
+  }, [total]);
+
+  const stepBy = useCallback(
+    (delta: number) => {
+      if (total <= 1) return;
+      setVirtualIndex((prev) => prev + delta);
+    },
+    [total]
+  );
 
   const openDetail = useCallback(
     (item: ShowcaseCoverflowItem) => {
@@ -257,6 +282,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
 
   // 4. Pointer Events untuk Drag/Swipe 1:1
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (total <= 1) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     dragMetaRef.current = {
       active: true,
@@ -350,8 +376,9 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   }
 
   return (
-    <section
+    <div
       className="gc-shell"
+      role="region"
       aria-roledescription="carousel"
       aria-label="Showcase 3D WebApps Gaslyskills Hub"
       tabIndex={0}
@@ -368,22 +395,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
       {/* Ambient Radial Glow */}
       <div className="gc-atmosphere" aria-hidden="true" />
 
-      {/* Header Ringkas Section */}
-      <div className="px-5 sm:px-8 mb-2 flex items-center justify-between gap-3">
-        <div>
-          <span className="font-eyebrow italic text-sm font-medium text-accent-stroke">
-            Sorotan Interaktif 3D
-          </span>
-          <h2 className="font-display font-extrabold text-xl sm:text-2xl tracking-[-0.02em] text-text-primary">
-            Showcase WebApps Unggulan
-          </h2>
-        </div>
-        <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-accent-cream text-on-accent-cream">
-          {activeItem.category}
-        </span>
-      </div>
-
-      {/* Stage Coverflow 3D */}
+      {/* Stage Coverflow 3D Full-Screen */}
       <div
         ref={stageRef}
         className="gc-stage"
@@ -393,9 +405,13 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
       >
+        {/* Gradasi + Progressive Blur di tepi kiri & kanan */}
+        <div className="gc-edge-fade gc-edge-fade--left" aria-hidden="true" />
+        <div className="gc-edge-fade gc-edge-fade--right" aria-hidden="true" />
+
         <div className="gc-floor" aria-hidden="true" />
 
-        {VIRTUAL_SLOTS.map((slot) => {
+        {visibleSlots.map((slot) => {
           const slotVirtualIndex = virtualIndex + slot;
           const item = safeItems[positiveMod(slotVirtualIndex, total)];
           const effectiveOffset = slot + dragOffset;
@@ -513,9 +529,16 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
         })}
       </div>
 
-      {/* Info Kartu Aktif + Dock Kontrol Melayang */}
+      {/* Info Kartu Aktif */}
       <div className="relative z-20 flex flex-col items-center gap-4 px-5 pt-2 text-center">
-        <div className="max-w-xl space-y-1.5 min-h-[64px]">
+        <div className="max-w-xl space-y-2 min-h-[76px]">
+          <span
+            className={`inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold ${getCategoryPillClass(
+              activeItem.category
+            )}`}
+          >
+            {activeItem.category}
+          </span>
           <h3 className="font-display font-extrabold text-xl sm:text-2xl tracking-[-0.02em] text-text-primary">
             {activeItem.title}
           </h3>
@@ -523,56 +546,6 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
             {activeItem.summary}
           </p>
         </div>
-
-        <div className="gc-dock" role="group" aria-label="Kontrol carousel showcase">
-          <div className="flex items-center gap-1.5 pr-3.5 border-r border-border-subtle font-mono text-xs font-bold tabular-nums text-text-helper">
-            <span className="text-text-primary">
-              {String(activeItemIndex + 1).padStart(2, '0')}
-            </span>
-            <span>/</span>
-            <span>{String(total).padStart(2, '0')}</span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Showcase sebelumnya"
-              className="gc-dock-btn"
-              onClick={() => stepBy(-1)}
-            >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              aria-label={isPlaying ? 'Jeda putar otomatis' : 'Mulai putar otomatis'}
-              aria-pressed={isPlaying}
-              data-playing={isPlaying ? 'true' : 'false'}
-              className="gc-dock-btn"
-              onClick={() => setIsPlaying((prev) => !prev)}
-            >
-              {isPlaying ? (
-                <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
-              ) : (
-                <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              aria-label="Showcase berikutnya"
-              className="gc-dock-btn"
-              onClick={() => stepBy(1)}
-            >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <p className="text-[11px] font-medium text-text-helper">
-          Geser kartu atau gunakan tombol <kbd className="font-mono">←</kbd>{' '}
-          <kbd className="font-mono">→</kbd> untuk menjelajah
-        </p>
 
         {/* Pengumuman Screen Reader */}
         <p className="sr-only" aria-live="polite" aria-atomic="true">
@@ -594,7 +567,11 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
           <div className="w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal p-6 space-y-5 text-left">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1.5">
-                <span className="inline-flex px-3 py-0.5 rounded-full text-xs font-bold bg-accent-cream text-on-accent-cream">
+                <span
+                  className={`inline-flex px-3 py-0.5 rounded-full text-xs font-bold ${getCategoryPillClass(
+                    previewItem.category
+                  )}`}
+                >
                   {previewItem.category}
                 </span>
                 <h3
@@ -658,6 +635,6 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 };

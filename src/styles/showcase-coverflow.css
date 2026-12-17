@@ -13,42 +13,44 @@
   --gc-shadow: #18181b;
   --gc-shade-color: #18181b;
 
+  /* Full-bleed full-screen tanpa bingkai */
   position: relative;
   isolation: isolate;
-  width: 100%;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
   overflow: clip;
-  border-radius: 24px;
-  border: 1px solid var(--gc-border);
-  background: color-mix(in srgb, var(--gc-surface) 88%, var(--gc-bg));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--gc-fg);
-  padding: 28px 0 28px;
+  padding: 12px 0 28px;
 }
 
 html.dark .gc-shell {
   --gc-shadow: #05060a;
   --gc-shade-color: #07080d;
-  background: color-mix(in srgb, var(--gc-surface) 82%, var(--gc-bg));
 }
 
-/* Latar ambient radial glow — berubah halus mengikuti warna aksen kartu aktif */
+/* Latar ambient radial glow — menyatu lembut tanpa batas kotak */
 .gc-atmosphere {
   position: absolute;
-  inset: 0;
+  inset: -40px 0 -20px;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 72% 58% at 50% 42%,
-    color-mix(in srgb, var(--gc-accent) 18%, transparent),
-    transparent 70%
+    ellipse 58% 52% at 50% 44%,
+    color-mix(in srgb, var(--gc-accent) 16%, transparent),
+    transparent 72%
   );
-  transition: background 0.55s ease;
+  transition: background 0.6s ease;
 }
 
 html.dark .gc-atmosphere {
   background: radial-gradient(
-    ellipse 72% 58% at 50% 42%,
+    ellipse 58% 52% at 50% 44%,
     color-mix(in srgb, var(--gc-accent) 22%, transparent),
-    transparent 70%
+    transparent 72%
   );
 }
 
@@ -56,7 +58,7 @@ html.dark .gc-atmosphere {
 .gc-stage {
   position: relative;
   width: 100%;
-  height: clamp(320px, 44vw, 450px);
+  height: clamp(330px, 42vw, 470px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,49 +73,110 @@ html.dark .gc-atmosphere {
   cursor: grabbing;
 }
 
+/* Efek gradasi + progressive blur di sisi kiri & kanan layar */
+.gc-edge-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(64px, 15vw, 240px);
+  z-index: 15;
+  pointer-events: none;
+}
+
+.gc-edge-fade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.gc-edge-fade--left {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--gc-bg) 0%,
+    color-mix(in srgb, var(--gc-bg) 78%, transparent) 38%,
+    color-mix(in srgb, var(--gc-bg) 28%, transparent) 72%,
+    transparent 100%
+  );
+}
+
+.gc-edge-fade--left::after {
+  mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.72) 40%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 40%,
+    transparent 100%
+  );
+}
+
+.gc-edge-fade--right {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    var(--gc-bg) 0%,
+    color-mix(in srgb, var(--gc-bg) 78%, transparent) 38%,
+    color-mix(in srgb, var(--gc-bg) 28%, transparent) 72%,
+    transparent 100%
+  );
+}
+
+.gc-edge-fade--right::after {
+  mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.72) 40%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 40%,
+    transparent 100%
+  );
+}
+
 /* Bayangan lantai blur di bawah kartu */
 .gc-floor {
   position: absolute;
-  bottom: 10px;
+  bottom: 12px;
   left: 50%;
-  width: min(640px, 84vw);
-  height: 36px;
+  width: min(680px, 84vw);
+  height: 38px;
   transform: translateX(-50%);
   background: radial-gradient(
     ellipse,
-    color-mix(in srgb, var(--gc-shadow) 34%, transparent),
+    color-mix(in srgb, var(--gc-shadow) 32%, transparent),
     transparent 72%
   );
-  filter: blur(12px);
+  filter: blur(14px);
   pointer-events: none;
 }
 
 /* Kartu Showcase 3D (tanpa filter: blur() pada kartu) */
 .gc-card {
   position: absolute;
-  width: var(--gc-card-width, 460px);
+  width: var(--gc-card-width, 480px);
   padding: 8px;
   border-radius: 18px;
-  border: 1px solid var(--gc-border);
+  border: 1px solid color-mix(in srgb, var(--gc-border) 88%, transparent);
   background: var(--gc-surface);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--gc-fg) 8%, transparent),
-    0 18px 34px color-mix(in srgb, var(--gc-shadow) 24%, transparent);
+    0 20px 38px -6px color-mix(in srgb, var(--gc-shadow) 22%, transparent);
   backface-visibility: hidden;
   will-change: transform, opacity;
   transition:
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.5s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    box-shadow 0.35s ease;
   cursor: pointer;
   outline-offset: 6px;
 }
 
 .gc-card[data-active='true'] {
-  border-color: color-mix(in srgb, var(--gc-accent) 55%, var(--gc-border));
+  border-color: color-mix(in srgb, var(--gc-accent) 52%, var(--gc-border));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--gc-fg) 12%, transparent),
-    0 24px 48px -8px color-mix(in srgb, var(--gc-shadow) 34%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--gc-fg) 14%, transparent),
+    0 28px 56px -12px color-mix(in srgb, var(--gc-shadow) 34%, transparent);
 }
 
 /* Matikan transisi saat drag agar kartu menempel 1:1 ke kursor/jari */
@@ -151,7 +214,7 @@ html.dark .gc-atmosphere {
   padding: 3px 10px;
   border-radius: 9999px;
   background: var(--gc-soft);
-  border: 1px solid color-mix(in srgb, var(--gc-border) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gc-border) 72%, transparent);
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--gc-helper);
@@ -169,7 +232,7 @@ html.dark .gc-atmosphere {
   overflow: hidden;
   border-radius: 11px;
   background: var(--gc-soft);
-  border: 1px solid color-mix(in srgb, var(--gc-border) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gc-border) 62%, transparent);
 }
 
 .gc-poster img {
@@ -181,7 +244,7 @@ html.dark .gc-atmosphere {
   pointer-events: none;
 }
 
-/* Depth Shading Overlay (maks 0.38, tanpa blur) */
+/* Depth Shading Overlay (maks 0.38, tanpa blur pada kartu) */
 .gc-poster-shade {
   position: absolute;
   inset: 0;
@@ -202,18 +265,19 @@ html.dark .gc-atmosphere {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--gc-border) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gc-border) 82%, transparent);
   background: color-mix(in srgb, var(--gc-surface) 92%, transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--gc-fg);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.24);
   transition:
     opacity 0.24s ease,
     transform 0.24s ease,
@@ -233,58 +297,19 @@ html.dark .gc-atmosphere {
   border-color: transparent;
 }
 
-/* Dock Kontrol Melayang Glassmorphism */
-.gc-dock {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 5px 8px 5px 18px;
-  border-radius: 9999px;
-  border: 1px solid var(--gc-border);
-  background: color-mix(in srgb, var(--gc-surface) 82%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--gc-fg) 8%, transparent),
-    0 10px 28px -8px color-mix(in srgb, var(--gc-shadow) 24%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.gc-dock-btn {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 9999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gc-fg);
-  transition: background-color 0.16s ease, transform 0.14s ease;
-}
-
-.gc-dock-btn:hover {
-  background: color-mix(in srgb, var(--gc-fg) 8%, transparent);
-}
-
-.gc-dock-btn:active {
-  transform: scale(0.94);
-}
-
-.gc-dock-btn[data-playing='true'] {
-  background: color-mix(in srgb, var(--gc-accent) 22%, transparent);
-  color: var(--gc-fg);
-}
-
-/* Responsif Mobile: perspective 900px */
+/* Responsif Mobile: perspective 900px + edge fade proporsional */
 @media (max-width: 600px) {
   .gc-shell {
-    border-radius: 20px;
-    padding: 20px 0 22px;
+    padding: 8px 0 22px;
   }
 
   .gc-stage {
-    height: 290px;
+    height: 295px;
     perspective: 900px;
+  }
+
+  .gc-edge-fade {
+    width: clamp(24px, 8vw, 56px);
   }
 
   .gc-card {
