@@ -33,6 +33,8 @@ import {
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { HeroSection } from './components/HeroSection';
+import { TrustMarqueeSection } from './components/TrustMarqueeSection';
+import { WorkflowTimelineSection } from './components/WorkflowTimelineSection';
 import { GallerySection } from './components/GallerySection';
 import { GuidesSection } from './components/GuidesSection';
 import { WebinarSection } from './components/WebinarSection';
@@ -499,6 +501,8 @@ function HubContent() {
                   onOpenGuides={() => navigateToTab('panduan')}
                   onOpenWebinars={() => navigateToTab('webinar')}
                 />
+                <TrustMarqueeSection />
+                <WorkflowTimelineSection />
                 <GallerySection
                   favoriteAppIds={favoriteAppIds}
                   onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
