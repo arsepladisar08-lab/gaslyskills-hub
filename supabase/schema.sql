@@ -211,3 +211,54 @@ create policy "User kelola favorit sendiri" on public.member_favorites
 drop policy if exists "User lihat & daftar webinar sendiri" on public.webinar_registrations;
 create policy "User lihat & daftar webinar sendiri" on public.webinar_registrations
   for all using (user_id = auth.uid() or public.is_admin()) with check (user_id = auth.uid());
+
+-- 7. Tabel Pengaturan & Konten Dinamis Halaman (dari CMS_SITE_CONFIG Google Sheets)
+create table if not exists public.site_settings (
+  key text primary key,
+  section text not null default 'general',
+  value jsonb not null default '{}'::jsonb,
+  notes text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 8. Tabel Galeri Media Google Drive (dari CMS_MEDIA / Admin GDrive Uploader)
+create table if not exists public.media_assets (
+  id uuid primary key default gen_random_uuid(),
+  slot_key text not null unique,
+  label text not null,
+  drive_file_id text,
+  public_url text not null,
+  folder_name text not null default 'Gaslyskills-Media',
+  mime_type text not null default 'image/jpeg',
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_site_settings_section on public.site_settings (section);
+create index if not exists idx_media_assets_updated on public.media_assets (updated_at desc);
+
+drop trigger if exists trg_site_settings_updated on public.site_settings;
+create trigger trg_site_settings_updated before update on public.site_settings
+  for each row execute procedure public.touch_updated_at();
+
+drop trigger if exists trg_media_assets_updated on public.media_assets;
+create trigger trg_media_assets_updated before update on public.media_assets
+  for each row execute procedure public.touch_updated_at();
+
+alter table public.site_settings enable row level security;
+alter table public.media_assets enable row level security;
+
+drop policy if exists "Publik baca site_settings" on public.site_settings;
+create policy "Publik baca site_settings" on public.site_settings
+  for select using (true);
+
+drop policy if exists "Admin kelola site_settings" on public.site_settings;
+create policy "Admin kelola site_settings" on public.site_settings
+  for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Publik baca media_assets" on public.media_assets;
+create policy "Publik baca media_assets" on public.media_assets
+  for select using (true);
+
+drop policy if exists "Admin kelola media_assets" on public.media_assets;
+create policy "Admin kelola media_assets" on public.media_assets
+  for all using (public.is_admin()) with check (public.is_admin());

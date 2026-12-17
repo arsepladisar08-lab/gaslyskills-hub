@@ -12,9 +12,11 @@ import {
   X
 } from 'lucide-react';
 import { ActiveTab, AppShowcaseDetail, MemberProfile } from './types/hub';
-import { SEED_APPS, SEED_GUIDES, SEED_WEBINARS } from './data/seedData';
+import { DEFAULT_HERO_CONFIG, DEFAULT_TRUST_MARQUEE_CONFIG, SEED_APPS, SEED_GUIDES, SEED_WEBINARS } from './data/seedData';
 import {
   fetchCurrentMemberProfile,
+  fetchSiteSettings,
+  ResolvedSiteSettings,
   fetchMemberFavorites,
   fetchMyWebinarRegistrations,
   getAuthSessionUser,
@@ -108,6 +110,20 @@ function HubContent() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [deferredInstall, setDeferredInstall] = useState<BeforeInstallPromptEvent | null>(null);
   const [catalogApps, setCatalogApps] = useState<AppShowcaseDetail[]>(SEED_APPS);
+  const [siteSettings, setSiteSettings] = useState<ResolvedSiteSettings>({
+    hero: DEFAULT_HERO_CONFIG,
+    trustMarquee: DEFAULT_TRUST_MARQUEE_CONFIG
+  });
+
+  useEffect(() => {
+    let active = true;
+    void fetchSiteSettings().then((cfg) => {
+      if (active) setSiteSettings(cfg);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [favoriteAppIds, setFavoriteAppIds] = useState<string[]>([]);
   const [favoriteGuideIds, setFavoriteGuideIds] = useState<string[]>([]);
   const [registeredWebinarIds, setRegisteredWebinarIds] = useState<string[]>([]);
@@ -489,19 +505,22 @@ function HubContent() {
           >
             {activeTab === 'beranda' && (
               <>
-                <HeroSection
-                  appsCount={catalogApps.length}
-                  guidesCount={SEED_GUIDES.length}
-                  upcomingWebinarsCount={SEED_WEBINARS.filter((w) => w.status === 'upcoming').length}
-                  onExploreGallery={() => {
-                    document
-                      .getElementById('galeri-section')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  onOpenGuides={() => navigateToTab('panduan')}
-                  onOpenWebinars={() => navigateToTab('webinar')}
-                />
-                <TrustMarqueeSection />
+                <div className="quadrille-hero-band">
+                  <HeroSection
+                    appsCount={catalogApps.length}
+                    guidesCount={SEED_GUIDES.length}
+                    upcomingWebinarsCount={SEED_WEBINARS.filter((w) => w.status === 'upcoming').length}
+                    onExploreGallery={() => {
+                      document
+                        .getElementById('galeri-section')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    onOpenGuides={() => navigateToTab('panduan')}
+                    onOpenWebinars={() => navigateToTab('webinar')}
+                    config={siteSettings.hero}
+                  />
+                  <TrustMarqueeSection config={siteSettings.trustMarquee} />
+                </div>
                 <WorkflowTimelineSection />
                 <GallerySection
                   favoriteAppIds={favoriteAppIds}

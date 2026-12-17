@@ -1,4 +1,5 @@
 import React from 'react';
+import { TrustMarqueeConfig } from '../types/hub';
 import {
   Bot,
   Cloud,
@@ -136,7 +137,7 @@ const MarqueeRow: React.FC<{
   );
 };
 
-export const TrustMarqueeSection: React.FC = () => {
+export const TrustMarqueeSection: React.FC<{ config?: TrustMarqueeConfig }> = ({ config }) => {
   return (
     <section
       aria-label="Ekosistem teknologi dan karya Gaslyskills"
@@ -144,7 +145,7 @@ export const TrustMarqueeSection: React.FC = () => {
     >
       <div className="max-w-6xl mx-auto px-4 lg:px-6 mb-4 text-center">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-text-helper">
-          Didukung Stack Modern &amp; Telah Melahirkan 13+ WebApps Aktif
+          {config?.headline || 'Didukung Stack Modern & Telah Melahirkan 13+ WebApps Aktif'}
         </p>
       </div>
 

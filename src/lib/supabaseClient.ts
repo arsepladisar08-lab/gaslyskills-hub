@@ -4,9 +4,13 @@ import {
   GuideDetail,
   GuideListItem,
   MemberProfile,
+  HeroSiteConfig,
+  MediaAsset,
+  SiteSettingRow,
+  TrustMarqueeConfig,
   WebinarListItem
 } from '../types/hub';
-import { SEED_APPS, SEED_GUIDES, SEED_WEBINARS } from '../data/seedData';
+import { DEFAULT_HERO_CONFIG, DEFAULT_TRUST_MARQUEE_CONFIG, SEED_APPS, SEED_GUIDES, SEED_MEDIA_ASSETS, SEED_WEBINARS } from '../data/seedData';
 
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
@@ -224,7 +228,7 @@ export async function fetchGuidesList(params: {
   return SEED_GUIDES.filter((g) => {
     const matchType = params.guideType === 'all' || g.guide_type === params.guideType;
     const matchQuery =
-      !q || g.title.toLowerCase().includes(q) || g.excerpt.toLowerCase().includes(q);
+      !q || g.title.toLowerCase().includes(q) || g.excerpt.toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
     return matchType && matchQuery;
   }).map(({ content_md: _omit, updated_at: _omit2, ...rest }) => rest);
 }
@@ -440,4 +444,178 @@ export async function upsertAppShowcase(item: {
     is_featured: item.is_featured,
     updated_at: new Date().toISOString()
   };
+}
+
+export interface ResolvedSiteSettings {
+  hero: HeroSiteConfig;
+  trustMarquee: TrustMarqueeConfig;
+}
+
+export async function fetchSiteSettings(): Promise<ResolvedSiteSettings> {
+  const defaults: ResolvedSiteSettings = {
+    hero: DEFAULT_HERO_CONFIG,
+    trustMarquee: DEFAULT_TRUST_MARQUEE_CONFIG
+  };
+  if (!isLiveSupabase) return defaults;
+  try {
+    const res = await restFetch('/rest/v1/site_settings?select=key,section,value,notes', {
+      method: 'GET',
+      headers: buildHeaders()
+    });
+    if (!res.ok) return defaults;
+    const rows = (await res.json()) as SiteSettingRow[];
+    const heroRow = rows.find((r) => r.key === 'hero_config');
+    const marqueeRow = rows.find((r) => r.key === 'trust_marquee');
+    return {
+      hero: heroRow?.value
+        ? {
+            ...DEFAULT_HERO_CONFIG,
+            ...(heroRow.value as Partial<HeroSiteConfig>),
+            kineticPhrases:
+              Array.isArray((heroRow.value as Partial<HeroSiteConfig>).kineticPhrases) &&
+              ((heroRow.value as Partial<HeroSiteConfig>).kineticPhrases?.length || 0) > 0
+                ? ((heroRow.value as Partial<HeroSiteConfig>).kineticPhrases as string[])
+                : DEFAULT_HERO_CONFIG.kineticPhrases
+          }
+        : DEFAULT_HERO_CONFIG,
+      trustMarquee: marqueeRow?.value
+        ? {
+            ...DEFAULT_TRUST_MARQUEE_CONFIG,
+            ...(marqueeRow.value as Partial<TrustMarqueeConfig>)
+          }
+        : DEFAULT_TRUST_MARQUEE_CONFIG
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+export async function fetchMediaAssets(): Promise<MediaAsset[]> {
+  if (isLiveSupabase) {
+    try {
+      const res = await restFetch(
+        '/rest/v1/media_assets?select=id,slot_key,label,drive_file_id,public_url,folder_name,mime_type,updated_at&order=updated_at.desc',
+        { method: 'GET', headers: buildHeaders() }
+      );
+      if (res.ok) {
+        const rows = (await res.json()) as MediaAsset[];
+        if (rows.length > 0) return rows;
+      }
+    } catch {
+      // fallback ke seed lokal
+    }
+  }
+  return SEED_MEDIA_ASSETS;
+}
+
+async function callGDriveProxy<T = unknown>(
+  action: string,
+  payload: Record<string, unknown> = {}
+): Promise<T> {
+  const res = await restFetch('/functions/v1/gdrive-media-proxy', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({ action, payload })
+  });
+  const json = (await res.json().catch(() => ({}))) as {
+    status?: string;
+    data?: T;
+    message?: string;
+  };
+  if (!res.ok || json.status !== 'success') {
+    throw new Error(json.message || `Permintaan ${action} gagal (HTTP ${res.status}).`);
+  }
+  return json.data as T;
+}
+
+export async function uploadGDriveMedia(params: {
+  fileName: string;
+  mimeType: string;
+  base64Data: string;
+  previewDataUrl: string;
+  slotKey: string;
+  label: string;
+}): Promise<MediaAsset> {
+  if (isLiveSupabase) {
+    const data = await callGDriveProxy<Omit<MediaAsset, 'id' | 'updated_at'>>('media.upload', {
+      fileName: params.fileName,
+      mimeType: params.mimeType,
+      base64Data: params.base64Data,
+      slotKey: params.slotKey,
+      label: params.label
+    });
+    return {
+      id: data.drive_file_id || `gdrive-${Date.now()}`,
+      ...data,
+      updated_at: new Date().toISOString()
+    };
+  }
+  return {
+    id: `local-media-${Date.now()}`,
+    slot_key: params.slotKey,
+    label: params.label,
+    drive_file_id: null,
+    public_url: params.previewDataUrl,
+    folder_name: 'Gaslyskills-Media (Lokal)',
+    mime_type: params.mimeType,
+    updated_at: new Date().toISOString()
+  };
+}
+
+export async function replaceGDriveMedia(params: {
+  oldDriveFileId: string | null;
+  fileName: string;
+  mimeType: string;
+  base64Data: string;
+  previewDataUrl: string;
+  slotKey: string;
+  label: string;
+}): Promise<MediaAsset> {
+  if (isLiveSupabase) {
+    const data = await callGDriveProxy<Omit<MediaAsset, 'id' | 'updated_at'>>('media.replace', {
+      oldDriveFileId: params.oldDriveFileId || '',
+      fileName: params.fileName,
+      mimeType: params.mimeType,
+      base64Data: params.base64Data,
+      slotKey: params.slotKey,
+      label: params.label
+    });
+    return {
+      id: data.drive_file_id || `gdrive-${Date.now()}`,
+      ...data,
+      updated_at: new Date().toISOString()
+    };
+  }
+  return {
+    id: `local-media-${Date.now()}`,
+    slot_key: params.slotKey,
+    label: params.label,
+    drive_file_id: null,
+    public_url: params.previewDataUrl,
+    folder_name: 'Gaslyskills-Media (Lokal)',
+    mime_type: params.mimeType,
+    updated_at: new Date().toISOString()
+  };
+}
+
+export async function deleteGDriveMedia(asset: MediaAsset): Promise<void> {
+  if (!isLiveSupabase) return;
+  await callGDriveProxy('media.delete', {
+    driveFileId: asset.drive_file_id || '',
+    slotKey: asset.slot_key
+  });
+}
+
+export async function syncGDriveMediaFolder(): Promise<{ count: number; folder: string }> {
+  if (!isLiveSupabase) {
+    return { count: SEED_MEDIA_ASSETS.length, folder: 'Gaslyskills-Media (Pratinjau Lokal)' };
+  }
+  return callGDriveProxy<{ count: number; folder: string }>('media.syncFolder');
+}
+
+export async function triggerSheetsCmsPush(): Promise<Record<string, number>> {
+  if (!isLiveSupabase) {
+    return { showcase: SEED_APPS.length, guides: SEED_GUIDES.length, webinars: SEED_WEBINARS.length };
+  }
+  return callGDriveProxy<Record<string, number>>('cms.pushAll');
 }

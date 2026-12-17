@@ -91,7 +91,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
   onToggleFavorite,
   onOpenLogin
 }) => {
-  const [guideType, setGuideType] = useState<'all' | 'guide' | 'tip'>('all');
+  const [guideType, setGuideType] = useState<'all' | 'guide' | 'tip' | 'uikit'>('all');
   const [accessFilter, setAccessFilter] = useState<'all' | 'public' | 'member'>('all');
   const [search, setSearch] = useState('');
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
@@ -121,7 +121,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
 
   const listQuery = useQuery({
     queryKey: ['guides-list', guideType, search],
-    queryFn: () => fetchGuidesList({ guideType, search })
+    queryFn: () => fetchGuidesList({ guideType: guideType === 'uikit' ? 'all' : guideType, search })
   });
 
   const detailQuery = useQuery({
@@ -440,9 +440,12 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
   // Directory View
   const rawGuides = listQuery.data || [];
   const guides = useMemo(() => {
-    if (accessFilter === 'all') return rawGuides;
-    return rawGuides.filter((g) => g.access_level === accessFilter);
-  }, [accessFilter, rawGuides]);
+    return rawGuides.filter((g) => {
+      const matchAccess = accessFilter === 'all' || g.access_level === accessFilter;
+      const matchUiKit = guideType !== 'uikit' || g.category === 'UI Kit';
+      return matchAccess && matchUiKit;
+    });
+  }, [accessFilter, guideType, rawGuides]);
 
   return (
     <section className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 lg:pt-8 pb-12">
@@ -513,7 +516,8 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
           {[
             { id: 'all', label: 'Semua' },
             { id: 'guide', label: 'Panduan Lengkap' },
-            { id: 'tip', label: 'Tips & Trik' }
+            { id: 'tip', label: 'Tips & Trik' },
+            { id: 'uikit', label: 'UI Kit' }
           ].map((tab) => {
             const active = guideType === tab.id;
             return (
@@ -522,7 +526,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                 role="tab"
                 type="button"
                 aria-selected={active}
-                onClick={() => setGuideType(tab.id as 'all' | 'guide' | 'tip')}
+                onClick={() => setGuideType(tab.id as 'all' | 'guide' | 'tip' | 'uikit')}
                 className={`relative inline-flex items-center justify-center min-h-[44px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
                   active ? 'text-on-accent-tangerine' : 'text-text-secondary hover:text-text-primary'
                 }`}
@@ -637,6 +641,9 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                           <Globe className="w-3 h-3" aria-hidden="true" />
                         )}
                         {g.access_level === 'member' ? 'Member' : 'Publik'}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-border-subtle text-text-helper">
+                        {g.category}
                       </span>
                     </div>
 

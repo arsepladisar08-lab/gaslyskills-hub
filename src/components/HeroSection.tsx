@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HeroSiteConfig } from '../types/hub';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AppWindow,
@@ -18,6 +19,7 @@ interface HeroSectionProps {
   onExploreGallery: () => void;
   onOpenGuides: () => void;
   onOpenWebinars: () => void;
+  config?: HeroSiteConfig;
 }
 
 const KINETIC_PHRASES = [
@@ -32,16 +34,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   upcomingWebinarsCount,
   onExploreGallery,
   onOpenGuides,
-  onOpenWebinars
+  onOpenWebinars,
+  config
 }) => {
+  const phrases = config?.kineticPhrases?.length ? config.kineticPhrases : KINETIC_PHRASES;
   const [phraseIndex, setPhraseIndex] = useState(0);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setPhraseIndex((prev) => (prev + 1) % KINETIC_PHRASES.length);
+      setPhraseIndex((prev) => (prev + 1) % phrases.length);
     }, 3200);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [phrases.length]);
 
   return (
     <div>
@@ -64,7 +68,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="flex flex-col items-start gap-4">
 
               <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
-                Satu rumah untuk karya, panduan &amp; komunitas Gaslyskills
+                {config?.eyebrow || 'Satu rumah untuk karya, panduan & komunitas Gaslyskills'}
               </span>
 
               <div className="flex items-end gap-2">
@@ -76,20 +80,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       className="absolute -left-2 -top-1 w-14 h-12 lg:w-20 lg:h-14 rounded-full bg-accent-tangerine -z-10"
                       aria-hidden="true"
                     />
-                    Karya
+                    {config?.headlinePrefix || 'Karya'}
                   </span>{' '}
-                  nyata
+                  {config?.headlineMiddle || 'nyata'}
                   <span className="block relative overflow-hidden min-h-[42px] lg:min-h-[58px] mt-0.5">
                     <AnimatePresence mode="wait">
                       <motion.span
-                        key={KINETIC_PHRASES[phraseIndex]}
+                        key={phrases[phraseIndex % phrases.length]}
                         initial={{ y: 20, opacity: 0, filter: 'blur(4px)' }}
                         animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
                         exit={{ y: -20, opacity: 0, filter: 'blur(4px)' }}
                         transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                         className="inline-block text-text-primary"
                       >
-                        {KINETIC_PHRASES[phraseIndex]}
+                        {phrases[phraseIndex % phrases.length]}
                       </motion.span>
                     </AnimatePresence>
                   </span>
@@ -115,8 +119,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
 
               <p className="text-[15px] leading-6 text-text-secondary max-w-prose">
-                Jelajahi aplikasi kasir UMKM, inventaris, dan dasbor operasional siap pakai yang
-                dibangun langsung bersama komunitas pembelajar Gaslyskills.
+                {config?.description ||
+                  'Jelajahi aplikasi kasir UMKM, inventaris, dan dasbor operasional siap pakai yang dibangun langsung bersama komunitas pembelajar Gaslyskills.'}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">

@@ -79,3 +79,35 @@ export interface WebinarRegistration {
 }
 
 export type ActiveTab = 'beranda' | 'galeri' | 'panduan' | 'webinar' | 'member' | 'admin' | 'privacy';
+
+export interface MediaAsset {
+  id: string;
+  slot_key: string;
+  label: string;
+  drive_file_id: string | null;
+  public_url: string;
+  folder_name: string;
+  mime_type: string;
+  updated_at: string;
+}
+
+export interface SiteSettingRow {
+  key: string;
+  section: string;
+  value: Record<string, unknown>;
+  notes: string;
+  updated_at?: string;
+}
+
+export interface HeroSiteConfig {
+  eyebrow: string;
+  headlinePrefix: string;
+  headlineMiddle: string;
+  kineticPhrases: string[];
+  description: string;
+}
+
+export interface TrustMarqueeConfig {
+  eyebrow: string;
+  headline: string;
+}
