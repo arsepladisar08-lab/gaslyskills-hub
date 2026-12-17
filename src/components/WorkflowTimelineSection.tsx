@@ -120,7 +120,7 @@ export const WorkflowTimelineSection: React.FC = () => {
   const runwayRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
-  // Scroll-linked progress untuk efek Pinned / Sticky Scrollytelling
+  // Scroll-linked progress untuk Pinned / Sticky Scrollytelling (Desktop + Mobile + Tablet)
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ['start start', 'end end']
@@ -143,7 +143,7 @@ export const WorkflowTimelineSection: React.FC = () => {
   const scrollToPhase = (idx: number) => {
     setActiveIndex(idx);
     const el = runwayRef.current;
-    if (!el || window.innerWidth < 1024) return;
+    if (!el) return;
     const rect = el.getBoundingClientRect();
     const topAbs = window.scrollY + rect.top;
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
@@ -161,7 +161,7 @@ export const WorkflowTimelineSection: React.FC = () => {
       ref={runwayRef}
       id="alur-kerja-section"
       aria-labelledby="timeline-heading"
-      className="relative w-full bg-transparent lg:h-[310vh]"
+      className="relative w-full h-[270vh] lg:h-[310vh] section-tint-warm"
     >
       {/* Desktop Pinned / Sticky Scrollytelling Stage */}
       <div className="hidden lg:flex lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] w-full flex-col justify-between px-8 lg:px-12 xl:px-16 py-8 overflow-hidden">
@@ -201,7 +201,6 @@ export const WorkflowTimelineSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Scroll Progress Hairline */}
           <div className="relative h-1 w-full rounded-full bg-bg-soft/80 overflow-hidden">
             <motion.div
               style={{ scaleX: progressScaleX, transformOrigin: 'left center' }}
@@ -210,7 +209,7 @@ export const WorkflowTimelineSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Middle: Staggered Capsule Gantt (Muncul Bergiliran Sesuai Scroll) */}
+        {/* Middle: Staggered Capsule Gantt */}
         <div className="relative py-4">
           <div
             aria-hidden="true"
@@ -250,7 +249,7 @@ export const WorkflowTimelineSection: React.FC = () => {
                   </span>
 
                   <div
-                    className={`relative h-11 rounded-full bg-bg-soft/70 border px-1.5 flex items-center transition-all duration-300 ${
+                    className={`relative h-11 rounded-full bg-bg-base/70 border px-1.5 flex items-center transition-all duration-300 ${
                       isCurrent
                         ? 'border-accent-tangerine/70 shadow-sm'
                         : isRevealed
@@ -313,7 +312,7 @@ export const WorkflowTimelineSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom: Editorial Spotlight Detail untuk Tahap Aktif (Berubah Halus Saat Scroll) */}
+        {/* Bottom: Editorial Spotlight Detail */}
         <div className="pt-4 border-t border-border-subtle/80">
           <AnimatePresence mode="wait">
             <motion.div
@@ -344,7 +343,7 @@ export const WorkflowTimelineSection: React.FC = () => {
                 {activePhase.deliverables.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-soft/80 text-xs font-semibold text-text-primary"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-base/80 text-xs font-semibold text-text-primary"
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${activePhase.dotClass}`}
@@ -359,72 +358,125 @@ export const WorkflowTimelineSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile / Tablet: Clean Progressive Reveal on Scroll (Muncul saat scroll bawah, sembunyi saat ke atas) */}
-      <div className="lg:hidden px-4 sm:px-8 py-10 space-y-6">
-        <div className="pb-5 border-b border-border-subtle/80 space-y-1">
-          <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
-            Bagaimana Gaslyskills bekerja
-          </span>
-          <h2 className="font-display font-extrabold text-2xl tracking-[-0.02em] text-text-primary">
-            Timeline Alur Kerja
-          </h2>
+      {/* Mobile & Tablet: Pinned / Sticky Scrollytelling Stage (Sama Interaktifnya!) */}
+      <div className="lg:hidden sticky top-16 h-[calc(100vh-4rem)] w-full flex flex-col justify-between px-4 sm:px-8 py-5 overflow-hidden">
+        {/* Header + Progress */}
+        <div className="space-y-3">
+          <div className="flex items-end justify-between gap-3 pb-3 border-b border-border-subtle/80">
+            <div className="space-y-0.5">
+              <span className="font-eyebrow italic text-xs sm:text-sm font-medium text-accent-stroke">
+                Gulir untuk menelusuri alur
+              </span>
+              <h2 className="font-display font-extrabold text-xl sm:text-2xl tracking-[-0.02em] text-text-primary">
+                Timeline Alur Kerja
+              </h2>
+            </div>
+            <span className="font-mono text-sm sm:text-base font-extrabold text-accent-stroke tabular-nums shrink-0">
+              {activePhase.step} / 0{TIMELINE_PHASES.length}
+            </span>
+          </div>
+
+          <div className="relative h-1 w-full rounded-full bg-bg-soft/80 overflow-hidden">
+            <motion.div
+              style={{ scaleX: progressScaleX, transformOrigin: 'left center' }}
+              className="absolute inset-0 rounded-full bg-gradient-to-r from-accent-tangerine via-accent-sage to-accent-lavender"
+            />
+          </div>
         </div>
 
-        <div className="divide-y divide-border-subtle/70">
-          {TIMELINE_PHASES.map((phase, idx) => (
-            <motion.div
-              key={`mob-${phase.step}`}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.35 }}
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-              className="py-5 space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className={`font-mono text-base font-extrabold ${phase.stepTextClass}`}>
-                    {phase.step}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-2 h-8 rounded-full pl-3.5 pr-1.5 text-xs font-bold shadow-sm ${phase.barClass}`}
+        {/* 5 Baris Kapsul Kompak (Muncul Bergiliran Saat Scroll Bawah, Melipat Saat Scroll Atas) */}
+        <div className="space-y-2 py-2">
+          {TIMELINE_PHASES.map((phase, idx) => {
+            const isRevealed = idx <= activeIndex;
+            const isCurrent = idx === activeIndex;
+            return (
+              <button
+                key={`mob-pin-${phase.step}`}
+                type="button"
+                onClick={() => scrollToPhase(idx)}
+                className="w-full grid grid-cols-[28px_1fr] items-center gap-2 text-left focus:outline-none"
+              >
+                <span
+                  className={`font-mono text-xs font-extrabold tabular-nums transition-opacity ${
+                    phase.stepTextClass
+                  } ${isCurrent ? 'opacity-100' : isRevealed ? 'opacity-75' : 'opacity-30'}`}
+                >
+                  {phase.step}
+                </span>
+                <div
+                  className={`relative h-9 rounded-full bg-bg-base/70 border px-1 flex items-center transition-all duration-300 ${
+                    isCurrent
+                      ? 'border-accent-tangerine/70'
+                      : isRevealed
+                        ? 'border-border-subtle/80'
+                        : 'border-border-subtle/40 opacity-45'
+                  }`}
+                >
+                  <motion.div
+                    animate={{
+                      scaleX: isRevealed ? 1 : 0.14,
+                      opacity: isRevealed ? 1 : 0.1
+                    }}
+                    transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      marginLeft: `${Math.min(phase.startPct * 0.62, 42)}%`,
+                      width: `${Math.max(phase.widthPct + 26, 52)}%`,
+                      transformOrigin: 'left center'
+                    }}
+                    className={`h-7 rounded-full pl-3 pr-1 flex items-center justify-between gap-1.5 shadow-sm ${phase.barClass}`}
                   >
-                    <span className="truncate">{phase.title}</span>
+                    <span className="text-[11px] font-bold truncate">{phase.title}</span>
                     <span
-                      className="w-5 h-5 rounded-full bg-surface shadow-sm ring-1 ring-black/10 shrink-0"
+                      className="w-4 h-4 rounded-full bg-surface shadow-sm ring-1 ring-black/10 shrink-0"
                       aria-hidden="true"
                     />
-                  </span>
+                  </motion.div>
                 </div>
-                <span className="font-mono text-[10px] font-semibold text-accent-stroke shrink-0">
-                  {phase.skill}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Spotlight Detail Tahap Aktif di Mobile/Tablet */}
+        <div className="pt-3 border-t border-border-subtle/80 min-h-[148px]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`mob-spot-${activePhase.step}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${activePhase.barClass}`}
+                >
+                  {activePhase.durationLabel} · {activePhase.title}
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-accent-stroke">
+                  {activePhase.skill}
                 </span>
               </div>
-
-              <p className="text-xs text-text-secondary leading-relaxed">{phase.spotlightDesc}</p>
-
-              <div className="h-1 w-full rounded-full bg-bg-soft overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${phase.dotClass}`}
-                  style={{ width: `${Math.min(100, (idx + 1) * 20)}%` }}
-                />
-              </div>
-
-              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5">
-                {phase.deliverables.map((item) => (
-                  <li
+              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                {activePhase.spotlightDesc}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {activePhase.deliverables.map((item) => (
+                  <span
                     key={item}
-                    className="flex items-center gap-1.5 text-xs text-text-secondary"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-bg-base/80 text-[11px] font-semibold text-text-primary"
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${phase.dotClass}`}
+                      className={`w-1.5 h-1.5 rounded-full ${activePhase.dotClass}`}
                       aria-hidden="true"
                     />
-                    <span>{item}</span>
-                  </li>
+                    {item}
+                  </span>
                 ))}
-              </ul>
+              </div>
             </motion.div>
-          ))}
+          </AnimatePresence>
         </div>
       </div>
     </section>

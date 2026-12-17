@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { fetchAppDetail, fetchAppsPage } from '../lib/supabaseClient';
 import { ShowcaseCoverflow } from './ShowcaseCoverflow';
+import { useSwipeToClose } from '../lib/useSwipeToClose';
 
 interface GallerySectionProps {
   favoriteAppIds: string[];
@@ -45,6 +46,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const modalSwipe = useSwipeToClose({ onClose: () => setSelectedSlug(null) });
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -321,6 +323,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: 24, opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              {...modalSwipe.swipeHandlers}
+              style={modalSwipe.swipeStyle}
               className="w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal p-6 space-y-5"
             >
               <div className="sm:hidden w-10 h-1 rounded-full bg-border-subtle mx-auto -mt-2 mb-1" />
@@ -336,15 +340,24 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                   <div className="space-y-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1.5">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-badge-dark text-on-badge-dark">
-                          <Lock className="w-3 h-3" aria-hidden="true" />
-                          <span>Eksklusif Member Aktif</span>
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex px-3 py-0.5 rounded-full text-xs font-bold ${getCategoryPillClass(
+                              detailQuery.data.category
+                            )}`}
+                          >
+                            {detailQuery.data.category}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-badge-dark text-on-badge-dark">
+                            <Lock className="w-3 h-3" aria-hidden="true" />
+                            <span>Khusus Member</span>
+                          </span>
+                        </div>
                         <h3
                           id="app-detail-title"
                           className="font-display font-extrabold text-xl text-text-primary"
                         >
-                          Katalog WebApp Terkunci
+                          {detailQuery.data.title}
                         </h3>
                       </div>
                       <button
@@ -357,18 +370,23 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                       </button>
                     </div>
 
-                    <div className="rounded-2xl bg-bg-soft/80 border border-border-subtle p-6 text-center space-y-3">
-                      <span className="w-12 h-12 mx-auto rounded-2xl bg-badge-dark text-on-badge-dark inline-flex items-center justify-center">
-                        <Lock className="w-5 h-5 text-accent-tangerine" aria-hidden="true" />
+                    <div className="aspect-[16/10] rounded-xl overflow-hidden bg-bg-soft border border-border-subtle">
+                      <img
+                        src={detailQuery.data.thumbnail_url}
+                        alt={detailQuery.data.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <p className="text-sm text-text-secondary leading-relaxed">
+                      {detailQuery.data.summary}
+                    </p>
+
+                    <div className="rounded-xl bg-bg-soft/80 border border-border-subtle px-4 py-3 flex items-center gap-3 text-xs text-text-secondary">
+                      <Lock className="w-4 h-4 text-accent-stroke shrink-0" aria-hidden="true" />
+                      <span>
+                        Pratinjau terbatas pada cover &amp; ringkasan. Tautan aplikasi, detail teknis lengkap, dan akses langsung hanya tersedia untuk Member Aktif.
                       </span>
-                      <p className="text-sm font-bold text-text-primary">
-                        Identitas &amp; Tautan Khusus Member
-                      </p>
-                      <p className="text-xs text-text-secondary leading-relaxed max-w-sm mx-auto">
-                        Detail nama aplikasi, deskripsi teknis, dan tautan akses langsung pada kategori{' '}
-                        <span className="font-semibold text-text-primary">{detailQuery.data.category}</span>{' '}
-                        hanya terbuka untuk akun dengan status Member Aktif.
-                      </p>
                     </div>
 
                     <div className="pt-2 flex flex-wrap items-center justify-end gap-2">

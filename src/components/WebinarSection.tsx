@@ -23,6 +23,7 @@ import {
 import { fetchWebinarsList } from '../lib/supabaseClient';
 import { buildGoogleCalendarUrl, downloadWebinarIcs } from '../lib/calendarLinks';
 import { WebinarListItem } from '../types/hub';
+import { useSwipeToClose } from '../lib/useSwipeToClose';
 
 interface WebinarSectionProps {
   registeredWebinarIds: string[];
@@ -134,6 +135,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
   const [selectedWebinar, setSelectedWebinar] = useState<WebinarListItem | null>(null);
   const [watchingWebinar, setWatchingWebinar] = useState<WebinarListItem | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
+  const detailSwipe = useSwipeToClose({ onClose: () => setSelectedWebinar(null) });
 
   const { data, isLoading } = useQuery({
     queryKey: ['webinars-list'],
@@ -676,6 +678,8 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: 20, opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              {...detailSwipe.swipeHandlers}
+              style={detailSwipe.swipeStyle}
               className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal p-6 space-y-5"
             >
               <div className="sm:hidden w-10 h-1 rounded-full bg-border-subtle mx-auto -mt-2 mb-1" />

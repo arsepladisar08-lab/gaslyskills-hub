@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { fetchGuideDetail, fetchGuidesList } from '../lib/supabaseClient';
 import { GuideListItem } from '../types/hub';
+import { useSwipeToClose } from '../lib/useSwipeToClose';
 
 interface GuidesSectionProps {
   hasActiveMembership: boolean;
@@ -143,6 +144,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [previewSlug, setPreviewSlug] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<'live' | 'code'>('live');
+  const previewSwipe = useSwipeToClose({ onClose: () => setPreviewSlug(null) });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copiedArticle, setCopiedArticle] = useState(false);
   const [fontSize, setFontSize] = useState<'base' | 'lg'>('base');
@@ -788,15 +790,9 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                     }}
                     className="text-left font-display font-bold text-[17px] leading-[23px] text-text-primary group-hover:text-accent-stroke transition-colors"
                   >
-                    {g.access_level === 'member' && !hasActiveMembership
-                      ? `Panduan Eksklusif Member · ${g.category}`
-                      : g.title}
+                    {g.title}
                   </button>
-                  <p className="text-sm text-text-secondary line-clamp-2">
-                    {g.access_level === 'member' && !hasActiveMembership
-                      ? 'Detail materi, potongan kode, dan pratinjau penuh terkunci khusus Member Aktif.'
-                      : g.excerpt}
-                  </p>
+                  <p className="text-sm text-text-secondary line-clamp-2">{g.excerpt}</p>
                 </div>
 
                 <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
@@ -864,8 +860,13 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: 20, opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              {...previewSwipe.swipeHandlers}
+              style={previewSwipe.swipeStyle}
               className="w-full sm:max-w-3xl max-h-[90vh] rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal overflow-hidden flex flex-col"
             >
+              <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-surface">
+                <div className="w-10 h-1 rounded-full bg-border-subtle" />
+              </div>
               {/* Modal Header */}
               <div className="px-6 py-4 border-b border-border-subtle flex items-start justify-between gap-3 bg-surface">
                 <div className="space-y-1.5 min-w-0">

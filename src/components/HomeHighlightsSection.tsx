@@ -99,9 +99,9 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
   }, [webinars]);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 lg:px-6 space-y-16 pt-4 pb-10">
+    <div className="w-full space-y-12 pt-4 pb-10">
       {/* 1. Sorotan Panduan & UI Kit */}
-      <section aria-labelledby="home-guides-heading" className="space-y-6">
+      <section aria-labelledby="home-guides-heading" className="max-w-6xl mx-auto px-4 lg:px-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="space-y-1">
             <span className="font-eyebrow italic text-[15px] font-medium text-accent-sky-stroke">
@@ -158,12 +158,10 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
                   </div>
 
                   <h3 className="font-display font-bold text-base text-text-primary leading-snug">
-                    {isLocked ? `Panduan Eksklusif Member · ${g.category}` : g.title}
+                    {g.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
-                    {isLocked
-                      ? 'Detail materi, kode siap salin, dan pratinjau penuh terkunci khusus Member Aktif.'
-                      : g.excerpt}
+                    {g.excerpt}
                   </p>
                 </div>
 
@@ -198,7 +196,7 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
 
       {/* 2. Sorotan Webinar & Rekaman */}
       {featuredWebinars.length > 0 && (
-        <section aria-labelledby="home-webinar-heading" className="space-y-6">
+        <section aria-labelledby="home-webinar-heading" className="w-full section-tint-mist py-12"><div className="max-w-6xl mx-auto px-4 lg:px-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1">
               <span className="font-eyebrow italic text-[15px] font-medium text-accent-lavender-stroke">
@@ -252,12 +250,10 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
                     </div>
 
                     <h3 className="font-display font-bold text-base sm:text-lg text-text-primary leading-snug">
-                      {isLockedRecording ? 'Arsip Rekaman Eksklusif Member' : w.title}
+                      {w.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
-                      {isLockedRecording
-                        ? 'Video rekaman sesi lengkap dan materi praktik terkunci khusus Member Aktif.'
-                        : w.summary}
+                      {w.summary}
                     </p>
                   </div>
 
@@ -292,13 +288,14 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
               );
             })}
           </div>
-        </section>
+        </div></section>
       )}
 
       {/* 3. Sorotan Area Member (Dinamis: Tamu vs Member Aktif) */}
+      <div className="max-w-6xl mx-auto px-4 lg:px-6">
       <section
         aria-labelledby="home-member-heading"
-        className="rounded-3xl bg-surface border border-border-subtle p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 saas-card"
+        className="rounded-3xl section-tint-sage border border-border-subtle/80 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
       >
         <div className="space-y-2 max-w-xl">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-cream text-on-accent-cream text-xs font-bold">
@@ -346,6 +343,7 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
           )}
         </div>
       </section>
+      </div>
     </div>
   );
 };

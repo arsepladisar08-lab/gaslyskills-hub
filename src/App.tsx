@@ -54,6 +54,7 @@ import { MemberSection } from './components/MemberSection';
 import { AdminSection } from './components/AdminSection';
 import { PrivacySection } from './components/PrivacySection';
 import { LoginPage } from './components/LoginPage';
+import { useSwipeToClose } from './lib/useSwipeToClose';
 import { FoxMascot } from './components/FoxMascot';
 import { BrandLogo } from './components/BrandLogo';
 import { CommandPalette } from './components/CommandPalette';
@@ -137,6 +138,7 @@ function HubContent() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const shortcutsSwipe = useSwipeToClose({ onClose: () => setShortcutsOpen(false) });
   const [deferredInstall, setDeferredInstall] = useState<BeforeInstallPromptEvent | null>(null);
   const [localAddedApps, setLocalAddedApps] = useState<AppShowcaseListItem[]>([]);
   const [targetGuideSlug, setTargetGuideSlug] = useState<string | null>(null);
@@ -278,9 +280,18 @@ function HubContent() {
 
     const onTouchStart = (e: TouchEvent) => {
       if (window.innerWidth >= 1024 || mobileSidebarOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest(
+          '.gc-stage, .trust-marquee-row, input, textarea, select, pre, [role="dialog"]'
+        )
+      ) {
+        return;
+      }
       const t = e.touches[0];
       if (!t) return;
-      if (t.clientX >= 20 && t.clientX <= 96) {
+      const maxEdgeX = Math.max(220, window.innerWidth * 0.55);
+      if (t.clientX >= 18 && t.clientX <= maxEdgeX) {
         startX = t.clientX;
         startY = t.clientY;
         tracking = true;
@@ -294,7 +305,7 @@ function HubContent() {
       if (!t) return;
       const dx = t.clientX - startX;
       const dy = Math.abs(t.clientY - startY);
-      if (dx > 52 && dy < 42) {
+      if (dx > 44 && dy < 56 && dx > dy * 1.2) {
         setMobileSidebarOpen(true);
       }
     };
@@ -904,6 +915,8 @@ function HubContent() {
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: 16, opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              {...shortcutsSwipe.swipeHandlers}
+              style={shortcutsSwipe.swipeStyle}
               className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal p-6 space-y-5"
             >
               <div className="flex items-center justify-between">

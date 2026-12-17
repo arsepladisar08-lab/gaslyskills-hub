@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useSwipeToClose } from '../lib/useSwipeToClose';
 import {
   AlertCircle,
   AppWindow,
@@ -72,6 +73,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
   const [search, setSearch] = useState('');
   const [accessFilter, setAccessFilter] = useState<'ALL' | 'PUBLIC' | 'MEMBER'>('ALL');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerSwipe = useSwipeToClose({ onClose: () => setDrawerOpen(false) });
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [title, setTitle] = useState('');
@@ -835,8 +837,11 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%', opacity: 0.7, transition: { duration: 0.16 } }}
               transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+              {...drawerSwipe.swipeHandlers}
+              style={drawerSwipe.swipeStyle}
               className="w-full sm:max-w-md bg-surface border-t sm:border-t-0 sm:border-l border-border-subtle rounded-t-3xl sm:rounded-none p-6 overflow-y-auto flex flex-col gap-5 max-h-[92vh] sm:max-h-full saas-modal"
             >
+              <div className="sm:hidden w-10 h-1 rounded-full bg-border-subtle mx-auto -mt-2 mb-1 shrink-0" />
               <div className="flex items-center justify-between">
                 <div>
                   <span className="font-mono text-[11px] font-bold text-accent-stroke uppercase">

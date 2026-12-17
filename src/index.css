@@ -126,6 +126,27 @@ body {
   mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
 }
 
+
+/* Variasi Warna Section Organik (Adaptif Mode Terang & Gelap Pastel Soft) */
+.section-tint-warm {
+  background-color: color-mix(in srgb, var(--accent-cream) 22%, var(--bg-base));
+}
+.section-tint-mist {
+  background-color: color-mix(in srgb, var(--accent-sky) 22%, var(--bg-base));
+}
+.section-tint-sage {
+  background-color: color-mix(in srgb, var(--accent-sage) 22%, var(--bg-base));
+}
+html.dark .section-tint-warm {
+  background-color: color-mix(in srgb, var(--accent-tangerine) 6%, var(--bg-base));
+}
+html.dark .section-tint-mist {
+  background-color: color-mix(in srgb, var(--accent-sky) 7%, var(--bg-base));
+}
+html.dark .section-tint-sage {
+  background-color: color-mix(in srgb, var(--accent-sage) 8%, var(--bg-surface));
+}
+
 h1, h2, h3 {
   text-wrap: balance;
 }

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ActiveTab, AppShowcaseListItem, GuideListItem, WebinarListItem } from '../types/hub';
 import { ThemeMode } from '../lib/theme';
+import { useSwipeToClose } from '../lib/useSwipeToClose';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -74,6 +75,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const paletteSwipe = useSwipeToClose({ onClose });
 
   useEffect(() => {
     if (open) {
@@ -149,10 +151,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       return {
         id: `app-${app.id}`,
         group: 'WebApps',
-        title: locked ? `WebApp Eksklusif Member (${app.category})` : app.title,
-        subtitle: locked
-          ? 'Identitas & tautan terkunci khusus Member Aktif'
-          : app.summary,
+        title: app.title,
+        subtitle: app.summary,
         badge: locked ? 'Terkunci' : app.category,
         icon: locked ? (
           <Lock className="w-4 h-4 text-text-helper" />
@@ -168,10 +168,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       return {
         id: `guide-${g.id}`,
         group: 'Panduan & Tips',
-        title: locked ? `Panduan Eksklusif Member (${g.category})` : g.title,
-        subtitle: locked
-          ? 'Konten & kode terkunci khusus Member Aktif'
-          : g.excerpt,
+        title: g.title,
+        subtitle: g.excerpt,
         badge: locked ? 'Terkunci' : g.guide_type === 'guide' ? 'Panduan' : 'Tips',
         icon: locked ? (
           <Lock className="w-4 h-4 text-text-helper" />
@@ -187,10 +185,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       return {
         id: `webinar-${w.id}`,
         group: 'Webinar',
-        title: locked ? 'Arsip Rekaman Eksklusif Member' : w.title,
-        subtitle: locked
-          ? 'Video rekaman terkunci khusus Member Aktif'
-          : `Pemateri: ${w.speaker_name}`,
+        title: w.title,
+        subtitle: locked ? w.summary : `Pemateri: ${w.speaker_name}`,
         badge: locked ? 'Terkunci' : w.status === 'upcoming' ? 'Mendatang' : 'Rekaman',
         icon: locked ? (
           <Lock className="w-4 h-4 text-text-helper" />
@@ -330,8 +326,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            {...paletteSwipe.swipeHandlers}
+            style={paletteSwipe.swipeStyle}
             className="w-full max-w-xl rounded-2xl bg-surface border border-border-subtle saas-modal overflow-hidden flex flex-col max-h-[75vh]"
           >
+            <div className="sm:hidden pt-2 pb-0.5 flex justify-center bg-surface">
+              <div className="w-10 h-1 rounded-full bg-border-subtle" />
+            </div>
             {/* Search Input Bar */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border-subtle">
               <Search className="w-4 h-4 text-accent-stroke shrink-0" aria-hidden="true" />

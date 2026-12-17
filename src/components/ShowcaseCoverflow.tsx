@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import '../styles/showcase-coverflow.css';
 import { SEED_APPS } from '../data/seedData';
+import { useSwipeToClose } from '../lib/useSwipeToClose';
 
 export interface ShowcaseCoverflowItem {
   id: string;
@@ -111,6 +112,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   const [isHovering, setIsHovering] = useState(false);
   const [previewItem, setPreviewItem] = useState<ShowcaseCoverflowItem | null>(null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const previewSwipe = useSwipeToClose({ onClose: () => setPreviewItem(null) });
 
   const stageRef = useRef<HTMLDivElement>(null);
   const dragMetaRef = useRef<{
@@ -445,20 +447,15 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
               <div className="gc-poster">
                 <img
                   src={item.thumbnail_url}
-                  alt={isMemberLocked ? 'Katalog Eksklusif Member' : item.title}
+                  alt={item.title}
                   loading="lazy"
                   draggable={false}
-                  className={isMemberLocked ? 'blur-[7px] scale-105 opacity-75 select-none' : undefined}
                 />
                 <div className="gc-poster-shade" aria-hidden="true" />
                 {isMemberLocked && (
-                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#1F222E]/45 backdrop-blur-[2px] text-[#F1EFEA] px-4 text-center pointer-events-none">
-                    <span className="w-10 h-10 rounded-full bg-badge-dark/90 border border-white/15 inline-flex items-center justify-center mb-2">
-                      <Lock className="w-4 h-4 text-accent-tangerine" aria-hidden="true" />
-                    </span>
-                    <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-accent-stroke">
-                      Khusus Member Aktif
-                    </span>
+                  <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-dark/90 text-on-badge-dark text-[10px] font-mono font-bold tracking-wide pointer-events-none shadow-sm">
+                    <Lock className="w-3 h-3 text-accent-tangerine" aria-hidden="true" />
+                    <span>Pratinjau · Khusus Member</span>
                   </div>
                 )}
 
@@ -502,14 +499,10 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
             {activeItem.category}
           </span>
           <h3 className="font-display font-extrabold text-xl sm:text-2xl tracking-[-0.02em] text-text-primary">
-            {activeItem.badge_type === 'MEMBER' && !hasActiveMembership
-              ? 'WebApp Eksklusif Member'
-              : activeItem.title}
+            {activeItem.title}
           </h3>
           <p className="text-xs sm:text-sm text-text-secondary line-clamp-2">
-            {activeItem.badge_type === 'MEMBER' && !hasActiveMembership
-              ? 'Detail identitas, tautan aplikasi, dan pratinjau penuh hanya dapat dilihat oleh Member Aktif.'
-              : activeItem.summary}
+            {activeItem.summary}
           </p>
         </div>
 
@@ -530,7 +523,8 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
             if (e.target === e.currentTarget) setPreviewItem(null);
           }}
         >
-          <div className="w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal p-6 space-y-5 text-left">
+          <div {...previewSwipe.swipeHandlers} style={previewSwipe.swipeStyle} className="w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-surface border border-border-subtle saas-modal p-6 space-y-5 text-left">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-border-subtle mx-auto -mt-2 mb-1" />
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1.5">
                 <span
