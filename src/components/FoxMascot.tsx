@@ -19,6 +19,8 @@ type MascotState =
   | 'dizzy'
   | 'sleeping';
 
+type PerchSide = 'left' | 'right';
+
 const STATE_VALID: Record<MascotState, true> = {
   idle: true,
   hover: true,
@@ -65,10 +67,13 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
 
   const posRef = useRef<{ x: number; y: number }>({ x: 24, y: 24 });
   const animFrameRef = useRef<number | null>(null);
-  const currentSectionIdxRef = useRef<number>(0);
+  const activeAnchorKeyRef = useRef<string>('init');
+  const activeSideRef = useRef<PerchSide>('right');
+  const activeZoneRef = useRef<number>(0);
   const stateRef = useRef<MascotState>('idle');
 
   const [bubbleOpen, setBubbleOpen] = useState(false);
+  const [perchSide, setPerchSide] = useState<PerchSide>('right');
   const [mood, setMood] = useState<MascotState>('idle');
   const [message, setMessage] = useState<string>(TAB_SHORT_TIPS.beranda);
   const [isSalto, setIsSalto] = useState(false);
@@ -85,7 +90,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     setMood(next);
   }, []);
 
-  const showBriefBubble = useCallback((text: string, autoHideMs = 3000) => {
+  const showBriefBubble = useCallback((text: string, autoHideMs = 2800) => {
     setMessage(text);
     setBubbleOpen(true);
     if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
@@ -155,60 +160,66 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
   }, []);
 
   /**
-   * Posisi hinggap yang rapi, konsisten, dan aman di seluruh layar:
-   * - Mobile (< 640px): selalu di rel aman kanan bawah (tidak menutupi teks/tombol),
-   *   bergeser vertikal halus mengikuti section yang aktif.
-   * - Tablet (640-1023px): rel tepi kanan aman dengan variasi ketinggian halus.
-   * - Desktop (>= 1024px): rel tepi kanan sejajar luar kontainer konten,
-   *   meluncur mulus naik-turun di area aman antar section.
+   * Perhitungan posisi hinggap dinamis Kiri ↔ Kanan & Atas ↔ Bawah:
+   * Tidak lagi terkunci di pojok kanan! Berpindah mulus di sisi kiri atau kanan
+   * sesuai anchor section yang sedang berada di tengah layar (Desktop, Tablet & Mobile).
    */
-  const computeSafePerchPos = useCallback((sectionIndex: number) => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const isMobile = vw < 640;
-    const isTablet = vw >= 640 && vw < 1024;
+  const computeDynamicPerch = useCallback(
+    (side: PerchSide, anchorIdx: number, anchorEl?: HTMLElement | null) => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobile = vw < 640;
+      const isTablet = vw >= 640 && vw < 1024;
 
-    const mw = isMobile ? 74 : isTablet ? 86 : 96;
-    const mh = isMobile ? 74 : isTablet ? 86 : 96;
+      const mw = isMobile ? 74 : isTablet ? 86 : 96;
+      const mh = isMobile ? 74 : isTablet ? 86 : 96;
 
-    const safeTop = 84;
-    const safeBottom = vh - mh - (isMobile ? 16 : 22);
+      const safeTop = isMobile ? 82 : 94;
+      const safeBottom = vh - mh - (isMobile ? 16 : 24);
+      const padX = isMobile ? 10 : isTablet ? 16 : 26;
 
-    if (isMobile) {
-      // Mobile: kanan bawah aman, sedikit variasi ketinggian agar terasa hidup tanpa mengganggu konten
-      const offsets = [0, 26, 12, 32, 16];
-      const lift = offsets[sectionIndex % offsets.length];
-      return {
-        x: Math.max(12, vw - mw - 12),
-        y: Math.max(safeTop, safeBottom - lift)
-      };
-    }
+      // X dinamis: kiri atau kanan (dan di desktop agak mendekati tepi luar konten)
+      let x: number;
+      if (side === 'left') {
+        if (!isMobile && !isTablet && anchorEl) {
+          const rect = anchorEl.getBoundingClientRect();
+          const outerLeft = rect.left - mw * 0.45;
+          x = Math.max(padX, Math.min(vw * 0.22, outerLeft));
+        } else {
+          x = padX;
+        }
+      } else {
+        if (!isMobile && !isTablet && anchorEl) {
+          const rect = anchorEl.getBoundingClientRect();
+          const outerRight = rect.right - mw * 0.55;
+          x = Math.min(vw - mw - padX, Math.max(vw * 0.72, outerRight));
+        } else {
+          x = Math.max(padX, vw - mw - padX);
+        }
+      }
 
-    if (isTablet) {
-      const ratios = [0.84, 0.72, 0.8, 0.68, 0.84];
-      const r = ratios[sectionIndex % ratios.length];
-      return {
-        x: Math.max(16, vw - mw - 16),
-        y: Math.min(safeBottom, Math.max(safeTop, vh * r - mh / 2))
-      };
-    }
+      // Y dinamis mengikuti ritme ketinggian section (tetap dalam batas aman viewport)
+      const verticalRatios = isMobile
+        ? [0.84, 0.78, 0.72, 0.82, 0.74, 0.84]
+        : [0.78, 0.34, 0.62, 0.44, 0.72, 0.38, 0.76];
+      const ratio = verticalRatios[anchorIdx % verticalRatios.length];
+      const y = Math.min(safeBottom, Math.max(safeTop, vh * ratio - mh / 2));
 
-    // Desktop: rel tepi kanan yang elegan dan selalu di dalam viewport
-    const ratios = [0.82, 0.64, 0.76, 0.58, 0.82];
-    const r = ratios[sectionIndex % ratios.length];
-    return {
-      x: Math.max(20, vw - mw - 24),
-      y: Math.min(safeBottom, Math.max(safeTop, vh * r - mh / 2))
-    };
-  }, []);
+      return { x, y };
+    },
+    []
+  );
 
   // MotionPath (Quadratic Bezier Flip) + Jet Exhaust Trail + Squash-and-Stretch Landing
   const swoopTo = useCallback(
-    (targetPos: { x: number; y: number }, onArrive?: () => void) => {
+    (targetPos: { x: number; y: number }, targetSide: PerchSide, onArrive?: () => void) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       const reducedMotion =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      activeSideRef.current = targetSide;
+      setPerchSide(targetSide);
 
       if (reducedMotion) {
         posRef.current = targetPos;
@@ -229,11 +240,12 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         return;
       }
 
+      const arcLift = Math.min(110, Math.max(36, dist * 0.22));
       const ctrl = {
-        x: (start.x + targetPos.x) / 2 - Math.min(48, Math.max(18, dist * 0.18)),
-        y: (start.y + targetPos.y) / 2 - Math.min(44, Math.max(18, dist * 0.16))
+        x: (start.x + targetPos.x) / 2,
+        y: Math.min(start.y, targetPos.y) - arcLift
       };
-      const duration = Math.min(540, Math.max(340, dist * 0.75));
+      const duration = Math.min(680, Math.max(380, dist * 0.65));
       const startTime = performance.now();
       let lastSparkle = 0;
 
@@ -249,35 +261,36 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         let sx = 1;
         let sy = 1;
         let rot = 0;
+        const flightTilt = dx >= 0 ? 14 : -14;
         if (t < 0.2) {
           sx = 0.92;
           sy = 1.1;
-          rot = dy >= 0 ? 8 : -8;
+          rot = flightTilt * 0.7;
         } else if (t > 0.84) {
           const p = (t - 0.84) / 0.16;
-          sx = 1 + Math.sin(p * Math.PI) * 0.1;
+          sx = 1 + Math.sin(p * Math.PI) * 0.11;
           sy = 1 - Math.sin(p * Math.PI) * 0.09;
         } else {
-          rot = dy >= 0 ? 10 : -10;
+          rot = flightTilt;
         }
 
         posRef.current = { x, y };
         setActorTransform(x, y, rot, sx, sy);
 
-        if (now - lastSparkle > 85 && t > 0.12 && t < 0.88 && particlesRef.current) {
+        if (now - lastSparkle > 75 && t > 0.1 && t < 0.9 && particlesRef.current) {
           const dot = document.createElement('span');
           const sparkColor = Math.random() > 0.45 ? '#38BDF8' : '#FBBC05';
           dot.style.cssText = `position:fixed;left:${x + 38}px;top:${
-            y + 58
-          }px;width:6px;height:6px;border-radius:9999px;background:${sparkColor};opacity:0.88;pointer-events:none;transition:transform 340ms ease-out,opacity 340ms ease-out;`;
+            y + 56
+          }px;width:6px;height:6px;border-radius:9999px;background:${sparkColor};opacity:0.9;pointer-events:none;transition:transform 360ms ease-out,opacity 360ms ease-out;`;
           particlesRef.current.appendChild(dot);
           requestAnimationFrame(() => {
-            dot.style.transform = `translate3d(${(Math.random() - 0.5) * 22}px, ${
-              10 + Math.random() * 16
+            dot.style.transform = `translate3d(${(Math.random() - 0.5) * 24}px, ${
+              12 + Math.random() * 18
             }px, 0) scale(0.2)`;
             dot.style.opacity = '0';
           });
-          setTimeout(() => dot.remove(), 360);
+          setTimeout(() => dot.remove(), 380);
           lastSparkle = now;
         }
 
@@ -303,11 +316,10 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
   useEffect(() => {
     setMessage(TAB_SHORT_TIPS[activeTab]);
     setBubbleOpen(false);
-    currentSectionIdxRef.current = 0;
+    activeAnchorKeyRef.current = 'init';
   }, [activeTab]);
 
-  // Lifecycle: Interactive Scroll-Perching, LED Face Tracking & 3D Hover Tilt
-  // (Tanpa auto-loncat saat disentuh / diklik)
+  // Lifecycle: Scroll Anchor Waypoint Tracker (anti-macet di section tinggi & pindah kiri-kanan)
   useEffect(() => {
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -315,8 +327,11 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     const finePointer =
       typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 
-    const initialPos = computeSafePerchPos(0);
+    const initialPos = computeDynamicPerch('right', 0, null);
     posRef.current = initialPos;
+    activeSideRef.current = 'right';
+    activeZoneRef.current = 0;
+    setPerchSide('right');
     setActorTransform(initialPos.x, initialPos.y, 0, 1, 1);
     resetSleepTimer();
 
@@ -349,35 +364,60 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
       }
     };
 
-    // Interactive Web Mascot Scroll: meluncur halus di rel aman saat scroll melewati section utama
-    let sectionsList: HTMLElement[] = [];
-    const scrollObserver = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((en) => en.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length === 0) return;
+    // Scroll Anchor Waypoint Evaluator (bekerja presisi di semua tinggi section & mobile/desktop)
+    let rafPending = false;
+    const evaluateScrollAnchor = () => {
+      rafPending = false;
+      const anchors = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-mascot-anchor], main section, footer')
+      ).filter((el) => el.offsetHeight >= 60);
 
-        const targetEl = visible[0].target as HTMLElement;
-        const idx = sectionsList.indexOf(targetEl);
-        if (idx !== -1 && idx !== currentSectionIdxRef.current) {
-          currentSectionIdxRef.current = idx;
-          const nextMood = (targetEl.getAttribute('data-guide-mood') as MascotState) || 'perched';
-          const dest = computeSafePerchPos(idx);
-          swoopTo(dest, () => {
-            transitionState(STATE_VALID[nextMood] ? nextMood : 'perched');
-          });
+      if (anchors.length === 0) return;
+
+      const focusY = window.innerHeight * 0.42;
+      let bestEl: HTMLElement | null = null;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+
+      anchors.forEach((el, idx) => {
+        const rect = el.getBoundingClientRect();
+        // Jika focusY berada tepat di dalam section ini, jarak = 0 (prioritas tertinggi)
+        let dist: number;
+        if (rect.top <= focusY && rect.bottom >= focusY) {
+          dist = Math.abs(rect.top - focusY) * 0.001;
+        } else {
+          dist = Math.min(Math.abs(rect.top - focusY), Math.abs(rect.bottom - focusY));
         }
-      },
-      { threshold: 0.25 }
-    );
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestEl = el;
+          bestIdx = idx;
+        }
+      });
 
-    const obsDelay = window.setTimeout(() => {
-      sectionsList = Array.from(document.querySelectorAll<HTMLElement>('main section')).filter(
-        (n) => n.offsetHeight >= 100
-      );
-      sectionsList.forEach((n) => scrollObserver.observe(n));
-    }, 300);
+      if (!bestEl) return;
+      const elRef = bestEl as HTMLElement;
+      const key = elRef.getAttribute('data-mascot-anchor') || elRef.id || `sec-${bestIdx}`;
+
+      if (key !== activeAnchorKeyRef.current) {
+        activeAnchorKeyRef.current = key;
+        activeZoneRef.current = bestIdx;
+
+        const attrSide = elRef.getAttribute('data-mascot-side');
+        const nextSide: PerchSide =
+          attrSide === 'left' || attrSide === 'right'
+            ? attrSide
+            : bestIdx % 2 === 1
+              ? 'left'
+              : 'right';
+
+        const nextMood = (elRef.getAttribute('data-guide-mood') as MascotState) || 'perched';
+        const dest = computeDynamicPerch(nextSide, bestIdx, elRef);
+        swoopTo(dest, nextSide, () => {
+          transitionState(STATE_VALID[nextMood] ? nextMood : 'perched');
+        });
+      }
+    };
 
     const onScroll = () => {
       resetSleepTimer();
@@ -390,21 +430,28 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
           }
         }, 240);
       }
+
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(evaluateScrollAnchor);
+      }
     };
 
     const onResize = () => {
-      const dest = computeSafePerchPos(currentSectionIdxRef.current);
+      const dest = computeDynamicPerch(activeSideRef.current, activeZoneRef.current, null);
       posRef.current = dest;
       setActorTransform(dest.x, dest.y, 0, 1, 1);
     };
+
+    // Evaluasi awal setelah DOM siap
+    const initTimer = window.setTimeout(evaluateScrollAnchor, 260);
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
-      window.clearTimeout(obsDelay);
-      scrollObserver.disconnect();
+      window.clearTimeout(initTimer);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       if (sleepTimerRef.current) window.clearTimeout(sleepTimerRef.current);
       if (scrollStateTimerRef.current) window.clearTimeout(scrollStateTimerRef.current);
@@ -415,7 +462,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     };
   }, [
     activeTab,
-    computeSafePerchPos,
+    computeDynamicPerch,
     resetSleepTimer,
     setActorTransform,
     swoopTo,
@@ -440,7 +487,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     if (nextCombo >= 5) {
       transitionState('dizzy');
       spawnBurstParticles(e.clientX, e.clientY, 10, ['🛠️', '✦', '⚡']);
-      showBriefBubble(DIALOGS_DIZZY[Math.floor(Math.random() * DIALOGS_DIZZY.length)], 2800);
+      showBriefBubble(DIALOGS_DIZZY[Math.floor(Math.random() * DIALOGS_DIZZY.length)], 2600);
     } else {
       transitionState('poked');
       spawnBurstParticles(e.clientX, e.clientY, 7);
@@ -451,7 +498,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
           nextCombo === 1
             ? TAB_SHORT_TIPS[activeTab]
             : DIALOGS_POKE[Math.floor(Math.random() * DIALOGS_POKE.length)];
-        showBriefBubble(line, 2800);
+        showBriefBubble(line, 2600);
       }
       window.setTimeout(() => {
         if (stateRef.current === 'poked' && clickCountRef.current < 5) {
@@ -467,7 +514,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     setIsSalto(true);
     transitionState('celebrate');
     spawnBurstParticles(e.clientX, e.clientY, 14, ['🚀', '⚡', '★', '{}']);
-    showBriefBubble('Salto turbo 360°! 🚀', 2800);
+    showBriefBubble('Salto turbo 360°! 🚀', 2600);
     window.setTimeout(() => {
       setIsSalto(false);
       if (stateRef.current === 'celebrate') {
@@ -493,14 +540,12 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
       className="fixed inset-0 pointer-events-none z-40"
       aria-live="polite"
     >
-      {/* Particle Burst & MotionPath Trail Layer */}
       <div
         id="genie-particles"
         ref={particlesRef}
         className="absolute inset-0 pointer-events-none overflow-hidden"
       />
 
-      {/* Floating / Scroll-Perching Gasly Rocket Bot Actor (bersih tanpa tombol play/pause) */}
       <div
         id="genie-mascot-actor"
         ref={actorRef}
@@ -512,11 +557,13 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
           willChange: 'transform',
           transform: 'translate3d(-200px, -200px, 0)'
         }}
-        className={`flex flex-col items-end gap-1.5 select-none fox-state-${mood} ${
+        className={`flex flex-col ${
+          perchSide === 'left' ? 'items-start' : 'items-end'
+        } gap-1.5 select-none fox-state-${mood} ${
           isSalto ? 'fox-anim-salto' : ''
         } ${isLanding ? 'fox-anim-land' : ''}`}
       >
-        {/* Micro Speech Bubble (singkat 1 baris, tidak memenuhi layar) */}
+        {/* Micro Speech Bubble (otomatis rata kiri/kanan agar tidak terpotong layar) */}
         {bubbleOpen && (
           <div
             id="genie-bubble"

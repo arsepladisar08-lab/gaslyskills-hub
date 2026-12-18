@@ -15,6 +15,7 @@ import {
 import { fetchAppDetail, fetchAppsPage } from '../lib/supabaseClient';
 import { ShowcaseCoverflow } from './ShowcaseCoverflow';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
+import { MaskedSlideUpText, RiseSquiggleText, ScrollRevealBlock } from './MotionEffects';
 
 interface GallerySectionProps {
   favoriteAppIds: string[];
@@ -114,17 +115,17 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   }
 
   return (
-    <section id="galeri-section" className="pt-12 pb-20 lg:pt-16 lg:pb-24">
+    <section id="galeri-section" data-mascot-anchor="gallery" data-mascot-side="right" data-guide-mood="perched" className="pt-12 pb-20 lg:pt-16 lg:pb-24">
       {/* Header + Filterisasi (terkunci rapi di max-w-6xl) */}
       <div className="max-w-6xl mx-auto px-4 lg:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <ScrollRevealBlock className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div className="flex flex-col gap-1">
-            <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
+            <RiseSquiggleText className="font-eyebrow italic text-[15px] font-medium text-accent-stroke w-fit">
               Pilihan kurasi komunitas
-            </span>
+            </RiseSquiggleText>
             <div className="flex items-center gap-3">
               <h2 className="font-display font-extrabold text-2xl lg:text-[32px] lg:leading-[38px] tracking-[-0.02em] text-text-primary">
-                Galeri WebApps
+                <MaskedSlideUpText>Galeri WebApps</MaskedSlideUpText>
               </h2>
               <svg
                 width="48"
@@ -175,7 +176,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
               </button>
             )}
           </div>
-        </div>
+        </ScrollRevealBlock>
 
         {/* Control Bar Filter Kategori + Level Akses */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
