@@ -19,24 +19,24 @@ type MascotState =
   | 'dizzy'
   | 'sleeping';
 
-const STATE_BADGE: Record<MascotState, string> = {
-  idle: 'bg-accent-sage',
-  hover: 'bg-accent-rose',
-  scrolling: 'bg-accent-sky',
-  flying: 'bg-accent-tangerine',
-  perched: 'bg-accent-mint',
-  pointing: 'bg-accent-cream',
-  thinking: 'bg-accent-lavender',
-  poked: 'bg-accent-tangerine',
-  celebrate: 'bg-accent-tangerine',
-  dizzy: 'bg-status-danger-bg',
-  sleeping: 'bg-accent-sky'
+const STATE_VALID: Record<MascotState, true> = {
+  idle: true,
+  hover: true,
+  scrolling: true,
+  flying: true,
+  perched: true,
+  pointing: true,
+  thinking: true,
+  poked: true,
+  celebrate: true,
+  dizzy: true,
+  sleeping: true
 };
 
 const TAB_DEFAULT_TIPS: Record<ActiveTab, string> = {
-  beranda: 'Halo! Aku Rubah Gasly. Gulir halaman atau klik aku untuk panduan cepat ekosistem Gaslyskills.',
+  beranda: 'Gasly siap ngebut! Gulir halaman atau klik aku untuk panduan cepat ekosistem Gaslyskills.',
   galeri: 'Gunakan filter kategori atau kotak pencarian untuk menemukan WebApp siap pakai.',
-  panduan: 'Baca panduan lengkap dan salin blok prompt/UI Kit hanya dengan 1 klik.',
+  panduan: 'Baca panduan lengkap dan salin blok prompt atau UI Kit hanya dengan 1 klik.',
   webinar: 'Daftar webinar 1-klik lalu simpan jadwalnya langsung ke Google Calendar!',
   member: 'Semua WebApp favorit dan webinar terdaftarmu terkumpul rapi di sini.',
   admin: 'Kelola katalog WebApps dan pantau sinkronisasi Google Sheets dari panel ini.',
@@ -45,26 +45,24 @@ const TAB_DEFAULT_TIPS: Record<ActiveTab, string> = {
 };
 
 const DIALOGS_POKE = [
-  'Hei, geli tau! Coba klik 2x buat lihat salto~',
-  'Wih, gesit banget! Klik 5x cepat bikin aku pusing lho!',
-  'Numpang duduk bentar di sini ya~',
-  'Eits, ketahuan nyolek Rubah Gasly!',
-  'Semangat eksplorasi WebApp di Gaslyskills Hub!'
+  'WebApp /exec aktif tanpa ribet server! Coba klik 2x buat salto turbo~',
+  'doGet() & doPost() selalu siaga! Klik 5x cepat bikin mode Debug nyala lho!',
+  'Gasly siap ngebut mendampingi eksplorasi WebApp-mu!',
+  'Cek dulu kurung kurawal { } biar kode makin rapi dan ngegas!',
+  'Mantap jiwa! GAS terus eksplorasi di Gaslyskills Hub!'
 ];
 
 const DIALOGS_DIZZY = [
-  'Aduh... bintangnya muter semua!',
-  'Pusing nih, pelan-pelan dong nyoleknya!',
-  'Dunia berputar-putar~ bentar ya!'
+  'Mode Debug aktif! Gasly sedang memindai log error...',
+  'Waduh terlalu kencang nyoleknya, sensor /exec lagi kalibrasi dulu~',
+  'Scanning kurung kurawal { }... tunggu sebentar ya!'
 ];
 
 export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
   const actorRef = useRef<HTMLDivElement>(null);
   const svgWrapRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLDivElement>(null);
-  const wispyTailRef = useRef<SVGPathElement>(null);
-  const pupilLRef = useRef<SVGCircleElement>(null);
-  const pupilRRef = useRef<SVGCircleElement>(null);
+  const faceGroupRef = useRef<SVGGElement>(null);
 
   const posRef = useRef<{ x: number; y: number }>({ x: 24, y: 24 });
   const animFrameRef = useRef<number | null>(null);
@@ -75,7 +73,6 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
   const [bubbleOpen, setBubbleOpen] = useState(false);
   const [mood, setMood] = useState<MascotState>('idle');
   const [message, setMessage] = useState<string>(TAB_DEFAULT_TIPS.beranda);
-  const [facingFlip, setFacingFlip] = useState<1 | -1>(1);
   const [isSalto, setIsSalto] = useState(false);
   const [isLanding, setIsLanding] = useState(false);
 
@@ -87,21 +84,21 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
   const scrollStateTimerRef = useRef<number | null>(null);
   const clickCountRef = useRef(0);
 
-  // Finite State Machine transition (internal, tanpa UI editor)
+  // Finite State Machine transition (otomatis, tanpa pengaturan editor)
   const transitionState = useCallback((next: MascotState) => {
     stateRef.current = next;
     setMood(next);
   }, []);
 
   const spawnBurstParticles = useCallback(
-    (x: number, y: number, count = 8, symbols: string[] = ['★', '♥', '✦', '✨']) => {
+    (x: number, y: number, count = 8, symbols: string[] = ['⚡', '✦', '★', '{}']) => {
       if (!particlesRef.current) return;
       const reducedMotion =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion) return;
 
-      const colors = ['#FF9E2C', '#F472B6', '#38BDF8', '#34D399', '#A78BFA'];
+      const colors = ['#38BDF8', '#4285F4', '#FBBC05', '#34A853', '#EA4335'];
       for (let i = 0; i < count; i++) {
         const el = document.createElement('span');
         el.className = 'fox-particle';
@@ -112,9 +109,9 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         particlesRef.current.appendChild(el);
 
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-        const dist = 42 + Math.random() * 54;
+        const dist = 38 + Math.random() * 50;
         const dx = Math.cos(angle) * dist;
-        const dy = Math.sin(angle) * dist - 24;
+        const dy = Math.sin(angle) * dist - 22;
 
         el.animate(
           [
@@ -122,11 +119,11 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
             {
               transform: `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(
                 1
-              )}px)) scale(1.25)`,
+              )}px)) scale(1.2)`,
               opacity: 0
             }
           ],
-          { duration: 640 + Math.random() * 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          { duration: 600 + Math.random() * 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
         ).onfinish = () => el.remove();
       }
     },
@@ -157,11 +154,11 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const isMobile = vw < 640;
-    const mw = isMobile ? 132 : 152;
-    const mh = isMobile ? 104 : 120;
+    const mw = isMobile ? 114 : vw < 1024 ? 132 : 144;
+    const mh = isMobile ? 84 : vw < 1024 ? 98 : 110;
     return {
       x: Math.max(12, vw - mw - (isMobile ? 10 : 18)),
-      y: Math.max(76, vh - mh - (isMobile ? 16 : 20))
+      y: Math.max(76, vh - mh - (isMobile ? 14 : 20))
     };
   }, []);
 
@@ -169,8 +166,9 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     const rect = el.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const mw = actorRef.current?.offsetWidth || (vw < 640 ? 132 : 152);
-    const mh = actorRef.current?.offsetHeight || (vw < 640 ? 104 : 120);
+    const isMobile = vw < 640;
+    const mw = actorRef.current?.offsetWidth || (isMobile ? 114 : 140);
+    const mh = actorRef.current?.offsetHeight || (isMobile ? 84 : 108);
     const pad = 12;
     const safeBottom = vh - 16;
 
@@ -198,7 +196,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     };
   }, []);
 
-  // MotionPath (Quadratic Bezier Flip) + Squash-and-Stretch Landing
+  // MotionPath (Quadratic Bezier Flip) + Jet Exhaust Trail + Squash-and-Stretch Landing
   const swoopTo = useCallback(
     (targetPos: { x: number; y: number }, onArrive?: () => void) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
@@ -225,18 +223,15 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         return;
       }
 
-      setFacingFlip(dx < 0 ? -1 : 1);
-
       const ctrl = {
-        x: (start.x + targetPos.x) / 2 + (dy > 0 ? -58 : 58),
-        y: Math.min(start.y, targetPos.y) - Math.min(100, Math.max(50, dist * 0.24))
+        x: (start.x + targetPos.x) / 2 + (dy > 0 ? -54 : 54),
+        y: Math.min(start.y, targetPos.y) - Math.min(96, Math.max(46, dist * 0.24))
       };
-      const duration = Math.min(580, Math.max(400, dist * 0.62));
+      const duration = Math.min(580, Math.max(380, dist * 0.6));
       const startTime = performance.now();
       let lastSparkle = 0;
 
       transitionState('flying');
-      if (wispyTailRef.current) wispyTailRef.current.style.opacity = '0.92';
 
       const step = (now: number) => {
         const t = Math.min(1, (now - startTime) / duration);
@@ -249,29 +244,30 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         let sy = 1;
         let rot = 0;
         if (t < 0.2) {
-          sx = 0.88;
-          sy = 1.14;
-          rot = dx >= 0 ? 10 : -10;
+          sx = 0.9;
+          sy = 1.12;
+          rot = dx >= 0 ? 11 : -11;
         } else if (t > 0.84) {
           const p = (t - 0.84) / 0.16;
-          sx = 1 + Math.sin(p * Math.PI) * 0.14;
-          sy = 1 - Math.sin(p * Math.PI) * 0.12;
+          sx = 1 + Math.sin(p * Math.PI) * 0.12;
+          sy = 1 - Math.sin(p * Math.PI) * 0.1;
         } else {
-          rot = dx >= 0 ? 12 : -12;
+          rot = dx >= 0 ? 13 : -13;
         }
 
         posRef.current = { x, y };
         setActorTransform(x, y, rot, sx, sy);
 
-        if (now - lastSparkle > 95 && t > 0.15 && t < 0.85 && particlesRef.current) {
+        if (now - lastSparkle > 80 && t > 0.12 && t < 0.88 && particlesRef.current) {
           const dot = document.createElement('span');
+          const sparkColor = Math.random() > 0.45 ? '#38BDF8' : '#FBBC05';
           dot.style.cssText = `position:fixed;left:${x + 56}px;top:${
-            y + 52
-          }px;width:8px;height:8px;border-radius:9999px;background:#FF9E2C;opacity:0.88;pointer-events:none;transition:transform 360ms ease-out,opacity 360ms ease-out;`;
+            y + 62
+          }px;width:7px;height:7px;border-radius:9999px;background:${sparkColor};opacity:0.9;pointer-events:none;transition:transform 360ms ease-out,opacity 360ms ease-out;`;
           particlesRef.current.appendChild(dot);
           requestAnimationFrame(() => {
-            dot.style.transform = `translate3d(${(Math.random() - 0.5) * 30}px, ${
-              (Math.random() - 0.5) * 30
+            dot.style.transform = `translate3d(${(Math.random() - 0.5) * 28}px, ${
+              12 + Math.random() * 20
             }px, 0) scale(0.2)`;
             dot.style.opacity = '0';
           });
@@ -282,7 +278,6 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         if (t < 1) {
           animFrameRef.current = requestAnimationFrame(step);
         } else {
-          if (wispyTailRef.current) wispyTailRef.current.style.opacity = '0';
           setActorTransform(targetPos.x, targetPos.y, 0, 1, 1);
           setIsLanding(true);
           window.setTimeout(() => setIsLanding(false), 480);
@@ -308,7 +303,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
       const nextMood = (el.getAttribute('data-guide-mood') as MascotState) || 'perched';
       const dest = computePerchPos(el, side);
       swoopTo(dest, () => {
-        transitionState(STATE_BADGE[nextMood] ? nextMood : 'perched');
+        transitionState(STATE_VALID[nextMood] ? nextMood : 'perched');
         if (tip) setMessage(tip);
       });
     },
@@ -319,7 +314,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     setMessage(TAB_DEFAULT_TIPS[activeTab]);
   }, [activeTab]);
 
-  // Lifecycle: Interactive Scroll-Perching, Eye-Tracking, 3D Hover Tilt & Guide Targets
+  // Lifecycle: Interactive Scroll-Perching, LED Face Tracking, 3D Hover Tilt & Guide Targets
   useEffect(() => {
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -339,27 +334,25 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
       const cy = rect.top + rect.height / 2;
       const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
       const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-      const mag = Math.min(2.1, dist / 45);
+      const mag = Math.min(7.5, dist / 34);
       const ox = Math.cos(angle) * mag;
-      const oy = Math.sin(angle) * mag;
+      const oy = Math.sin(angle) * mag * 0.72;
 
-      if (pupilLRef.current) {
-        pupilLRef.current.setAttribute('cx', String((29 + ox).toFixed(2)));
-        pupilLRef.current.setAttribute('cy', String((29 + oy).toFixed(2)));
-      }
-      if (pupilRRef.current) {
-        pupilRRef.current.setAttribute('cx', String((43 + ox).toFixed(2)));
-        pupilRRef.current.setAttribute('cy', String((29 + oy).toFixed(2)));
+      if (faceGroupRef.current) {
+        faceGroupRef.current.setAttribute(
+          'transform',
+          `translate(${ox.toFixed(1)}, ${oy.toFixed(1)})`
+        );
       }
 
       if (svgWrapRef.current && dist < 260 && stateRef.current !== 'dizzy') {
         const nx = (e.clientX - cx) / 260;
         const ny = (e.clientY - cy) / 260;
-        svgWrapRef.current.style.transform = `perspective(560px) rotateY(${(nx * 18).toFixed(
+        svgWrapRef.current.style.transform = `perspective(560px) rotateY(${(nx * 16).toFixed(
           1
-        )}deg) rotateX(${(-ny * 14).toFixed(1)}deg)${facingFlip === -1 ? ' scaleX(-1)' : ''}`;
+        )}deg) rotateX(${(-ny * 12).toFixed(1)}deg)`;
       } else if (svgWrapRef.current) {
-        svgWrapRef.current.style.transform = facingFlip === -1 ? 'scaleX(-1)' : '';
+        svgWrapRef.current.style.transform = '';
       }
     };
 
@@ -373,7 +366,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
       }
     };
 
-    // Interactive Web Mascot Scroll: otomatis meluncur hinggap saat scroll melewati waypoint
+    // Interactive Web Mascot Scroll: meluncur otomatis saat scroll melewati section / waypoint
     let lastObservedTarget: HTMLElement | null = null;
     const scrollObserver = new IntersectionObserver(
       (entries) => {
@@ -453,7 +446,6 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
   }, [
     activeTab,
     computePerchPos,
-    facingFlip,
     getDockPos,
     perchOnElement,
     resetSleepTimer,
@@ -461,7 +453,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     transitionState
   ]);
 
-  // Playful Micro-interaction (Single Tap Poke, Double Click Salto 360, Spam 5x Dizzy)
+  // Micro-interaction: Single tap sapa, Double-click salto turbo 360°, 5x spam mode Debug
   const handleMascotClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     resetSleepTimer();
     clickCountRef.current = Math.min(5, clickCountRef.current + 1);
@@ -479,7 +471,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
 
     if (nextCombo >= 5) {
       transitionState('dizzy');
-      spawnBurstParticles(e.clientX, e.clientY, 14, ['★', '💫', '✦']);
+      spawnBurstParticles(e.clientX, e.clientY, 12, ['🛠️', '✦', '⚡']);
       setMessage(DIALOGS_DIZZY[Math.floor(Math.random() * DIALOGS_DIZZY.length)]);
     } else {
       transitionState('poked');
@@ -499,8 +491,8 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     resetSleepTimer();
     setIsSalto(true);
     transitionState('celebrate');
-    spawnBurstParticles(e.clientX, e.clientY, 16, ['🎉', '★', '♥', '✨']);
-    setMessage('Wihh! Salto 360 derajat dari Rubah Gasly!');
+    spawnBurstParticles(e.clientX, e.clientY, 16, ['🚀', '⚡', '★', '{}']);
+    setMessage('NGEEEENG! Salto 360° Full Throttle dari Gasly!');
     setBubbleOpen(true);
     window.setTimeout(() => {
       setIsSalto(false);
@@ -510,10 +502,17 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
     }, 760);
   };
 
-  const badgeClass = STATE_BADGE[mood];
+  // Pemetaan ekspresi & efek roket Gasly berdasarkan state FSM
+  const isTurbo = mood === 'flying' || mood === 'scrolling';
+  const isCoding = mood === 'thinking' || mood === 'pointing';
+  const isDebug = mood === 'dizzy';
+  const isStar = mood === 'poked' || mood === 'celebrate';
   const isSleeping = mood === 'sleeping';
-  const isDizzy = mood === 'dizzy';
-  const isHappy = mood === 'poked' || mood === 'celebrate';
+  const isNormal = !isTurbo && !isCoding && !isDebug && !isStar && !isSleeping;
+
+  const flameScaleY = isTurbo ? 1.48 : isStar ? 1.25 : isSleeping ? 0.35 : 0.92;
+  const flameScaleX = isTurbo ? 1.15 : isSleeping ? 0.7 : 0.95;
+  const finAngle = isTurbo ? 15 : isCoding ? -5 : 0;
 
   return (
     <div
@@ -528,7 +527,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         className="absolute inset-0 pointer-events-none overflow-hidden"
       />
 
-      {/* Floating / Scroll-Perching Mascot Actor */}
+      {/* Floating / Scroll-Perching Gasly Rocket Bot Actor */}
       <div
         id="genie-mascot-actor"
         ref={actorRef}
@@ -548,11 +547,11 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         {bubbleOpen && (
           <div
             id="genie-bubble"
-            className="pointer-events-auto max-w-[240px] sm:max-w-[270px] bg-surface border border-border-subtle rounded-2xl p-3.5 shadow-lg flex flex-col gap-1"
+            className="pointer-events-auto max-w-[230px] sm:max-w-[265px] bg-surface border border-border-subtle rounded-2xl p-3.5 shadow-lg flex flex-col gap-1"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-text-secondary">
-                Rubah Pandu • Gasly
+                Gasly • Asisten GAS
               </span>
               <button
                 type="button"
@@ -567,12 +566,12 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
           </div>
         )}
 
-        {/* Enlarged Fox Character + Pause Control */}
-        <div className="flex items-end gap-1.5">
+        {/* Gasly Aero-Script Rocket Bot + Compact Pause Control */}
+        <div className="flex items-end gap-1">
           <button
             type="button"
-            aria-label={paused ? 'Aktifkan tour guide Rubah Gasly' : 'Jeda tour guide Rubah Gasly'}
-            title={paused ? 'Lanjutkan Rubah Pandu' : 'Jeda Rubah Pandu'}
+            aria-label={paused ? 'Aktifkan maskot Gasly' : 'Jeda maskot Gasly'}
+            title={paused ? 'Lanjutkan Gasly' : 'Jeda Gasly'}
             onClick={() => {
               setPaused((prev) => {
                 const next = !prev;
@@ -585,20 +584,20 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
                 return next;
               });
             }}
-            className="pointer-events-auto inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface border border-border-subtle text-text-secondary hover:text-text-primary hover:bg-bg-soft shadow-sm transition-colors"
+            className="pointer-events-auto inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface border border-border-subtle text-text-secondary hover:text-text-primary hover:bg-bg-soft shadow-sm transition-colors mb-1"
           >
             {paused ? (
-              <Play className="w-3.5 h-3.5" aria-hidden="true" />
+              <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
             ) : (
-              <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+              <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
             )}
           </button>
 
           <button
             type="button"
-            aria-label="Buka panduan dari Rubah Gasly"
+            aria-label="Buka panduan dari Gasly"
             onPointerEnter={() => {
-              if (!isDizzy && !isSleeping && stateRef.current !== 'flying') {
+              if (!isDebug && !isSleeping && stateRef.current !== 'flying') {
                 transitionState('hover');
               }
             }}
@@ -609,234 +608,498 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
             }}
             onClick={handleMascotClick}
             onDoubleClick={handleMascotDoubleClick}
-            className={`pointer-events-auto relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-transparent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary transition-opacity ${
+            className={`pointer-events-auto relative w-[74px] h-[74px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] rounded-full bg-transparent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine transition-opacity ${
               paused ? 'opacity-65' : 'opacity-100'
             }`}
           >
             <div
               ref={svgWrapRef}
-              className="fox-svg-wrap w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center"
-              style={{
-                transform: facingFlip === -1 ? 'scaleX(-1)' : undefined
-              }}
+              className="fox-svg-wrap w-[74px] h-[74px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] flex items-center justify-center"
             >
               <svg
                 id="genie-fox-svg"
-                width="112"
-                height="112"
-                viewBox="0 0 72 72"
-                className="w-24 h-24 sm:w-28 sm:h-28 overflow-visible"
-                fill="none"
+                viewBox="0 0 360 360"
+                className="w-full h-full overflow-visible"
+                xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
               >
-                {/* Bintang Pusing (DIZZY State) */}
-                {isDizzy && (
-                  <g className="fox-dizzy-stars" fill="#FBBF24">
-                    <circle cx="23" cy="8" r="2.6" />
-                    <circle cx="36" cy="4" r="3" />
-                    <circle cx="49" cy="8" r="2.6" />
+                <defs>
+                  {/* Metallic Aero Shell Gradient */}
+                  <linearGradient id="gaslyShellGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="55%" stopColor="#E2E8F0" />
+                    <stop offset="100%" stopColor="#94A3B8" />
+                  </linearGradient>
+                  <linearGradient id="gaslyShellShade" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0" />
+                    <stop offset="100%" stopColor="#334155" stopOpacity="0.38" />
+                  </linearGradient>
+                  {/* Visor Dark Glass */}
+                  <linearGradient id="gaslyVisorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#0F172A" />
+                    <stop offset="55%" stopColor="#1E293B" />
+                    <stop offset="100%" stopColor="#020617" />
+                  </linearGradient>
+                  {/* Exhaust Flame Gradients (Normal vs Turbo) */}
+                  <linearGradient id="gaslyFlameOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor={isTurbo ? '#38BDF8' : '#FB923C'} />
+                    <stop offset="65%" stopColor={isTurbo ? '#0284C7' : '#EA4335'} />
+                    <stop offset="100%" stopColor={isTurbo ? '#0284C7' : '#EA4335'} stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="gaslyFlameMid" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor={isTurbo ? '#E0F2FE' : '#FEF08A'} />
+                    <stop offset="70%" stopColor={isTurbo ? '#38BDF8' : '#FBBC05'} />
+                    <stop offset="100%" stopColor={isTurbo ? '#0EA5E9' : '#F97316'} stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="gaslyFlameCore" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="65%" stopColor="#E0F2FE" />
+                    <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+                  </linearGradient>
+                  {/* Metallic Nozzle */}
+                  <linearGradient id="gaslyNozzleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#334155" />
+                    <stop offset="50%" stopColor="#64748B" />
+                    <stop offset="100%" stopColor="#1E293B" />
+                  </linearGradient>
+                  {/* Accent Fin Gradients */}
+                  <linearGradient id="gaslyFinLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#4285F4" />
+                    <stop offset="100%" stopColor="#1D4ED8" />
+                  </linearGradient>
+                  <linearGradient id="gaslyFinRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#34A853" />
+                    <stop offset="100%" stopColor="#15803D" />
+                  </linearGradient>
+                  {/* Visor Clip Path */}
+                  <clipPath id="gaslyVisorClip">
+                    <rect x="118" y="114" width="124" height="82" rx="22" />
+                  </clipPath>
+                  <filter id="gaslyLedGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="2.4" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                {/* Debug Stars (5x Spam Click) */}
+                {isDebug && (
+                  <g className="fox-dizzy-stars" fill="#FBBC05">
+                    <circle cx="115" cy="36" r="7" />
+                    <circle cx="180" cy="14" r="8" />
+                    <circle cx="245" cy="36" r="7" />
                   </g>
                 )}
 
-                {/* Huruf Zzz (SLEEPING State) */}
+                {/* Zzz Indicator (Sleeping) */}
                 {isSleeping && (
                   <text
                     className="fox-zzz"
-                    x="51"
-                    y="15"
+                    x="234"
+                    y="62"
                     fill="#38BDF8"
-                    fontSize="11"
+                    fontSize="30"
                     fontWeight="900"
-                    fontFamily="system-ui, sans-serif"
+                    fontFamily="'JetBrains Mono', monospace"
                   >
                     Zzz
                   </text>
                 )}
 
-                {/* Wispy Genie Magic Tail */}
-                <path
-                  ref={wispyTailRef}
-                  id="genie-wispy-tail"
-                  d="M36 56C26 64 16 62 12 68C22 68 32 66 40 58Z"
-                  fill="#FF9E2C"
-                  opacity="0"
-                  style={{ transition: 'opacity 150ms ease' }}
-                />
-
+                {/* UNIFIED GASLY ROCKET BOT RIG */}
                 <g className="fox-body-rig">
-                  {/* Fox Tail Layer */}
-                  <g id="genie-tail">
-                    <path
-                      d="M46 48C58 46 64 36 58 28C52 30 48 38 44 44Z"
-                      fill="#FF9E2C"
-                      stroke="#18181B"
-                      strokeWidth="2.2"
-                      strokeLinejoin="round"
-                    />
-                    <path d="M58 28C60 32 58 36 54 37C54 33 55 30 58 28Z" fill="#FDE6C4" />
+                  {/* 1. TWIN EXHAUST FLAMES */}
+                  <g id="gasly-flames">
+                    <g transform="translate(148, 266)">
+                      <g transform={`scale(${flameScaleX}, ${flameScaleY})`}>
+                        <g className="gasly-flame-flicker">
+                          <path d="M-14 0 Q-16 28 0 55 Q16 28 14 0 Z" fill="url(#gaslyFlameOuter)" />
+                          <path d="M-9 0 Q-10 20 0 38 Q10 20 9 0 Z" fill="url(#gaslyFlameMid)" />
+                          <path d="M-4.5 0 Q-5 11 0 20 Q5 11 4.5 0 Z" fill="url(#gaslyFlameCore)" />
+                        </g>
+                      </g>
+                    </g>
+                    <g transform="translate(212, 266)">
+                      <g transform={`scale(${flameScaleX}, ${flameScaleY})`}>
+                        <g className="gasly-flame-flicker" style={{ animationDelay: '0.1s' }}>
+                          <path d="M-14 0 Q-16 28 0 55 Q16 28 14 0 Z" fill="url(#gaslyFlameOuter)" />
+                          <path d="M-9 0 Q-10 20 0 38 Q10 20 9 0 Z" fill="url(#gaslyFlameMid)" />
+                          <path d="M-4.5 0 Q-5 11 0 20 Q5 11 4.5 0 Z" fill="url(#gaslyFlameCore)" />
+                        </g>
+                      </g>
+                    </g>
                   </g>
 
-                  {/* Body */}
-                  <ellipse
-                    cx="36"
-                    cy="48"
-                    rx="14"
-                    ry="12"
-                    fill="#FF9E2C"
-                    stroke="#18181B"
-                    strokeWidth="2.2"
-                  />
-                  <ellipse cx="36" cy="50" rx="8" ry="8" fill="#FDE6C4" />
-
-                  {/* Head & Ears */}
-                  <g id="genie-head">
+                  {/* 2. TWIN METALLIC EXHAUST NOZZLES */}
+                  <g>
                     <path
-                      d="M21 26L17 10L30 20Z"
-                      fill="#FF9E2C"
-                      stroke="#18181B"
-                      strokeWidth="2.2"
+                      d="M133 240 L163 240 L167 268 L129 268 Z"
+                      fill="url(#gaslyNozzleGrad)"
+                      stroke="#0F172A"
+                      strokeWidth="2"
                       strokeLinejoin="round"
                     />
-                    <path d="M20 14L20 22L26 19Z" fill="#FDE6C4" />
+                    <rect
+                      x="131"
+                      y="262"
+                      width="34"
+                      height="6"
+                      rx="2.5"
+                      fill="#1E293B"
+                      stroke="#475569"
+                      strokeWidth="1"
+                    />
+                    <rect x="134" y="264" width="28" height="2.5" rx="1.2" fill="#38BDF8" opacity="0.9" />
+
                     <path
-                      d="M51 26L55 10L42 20Z"
-                      fill="#FF9E2C"
-                      stroke="#18181B"
-                      strokeWidth="2.2"
+                      d="M197 240 L227 240 L231 268 L193 268 Z"
+                      fill="url(#gaslyNozzleGrad)"
+                      stroke="#0F172A"
+                      strokeWidth="2"
                       strokeLinejoin="round"
                     />
-                    <path d="M52 14L52 22L46 19Z" fill="#FDE6C4" />
+                    <rect
+                      x="195"
+                      y="262"
+                      width="34"
+                      height="6"
+                      rx="2.5"
+                      fill="#1E293B"
+                      stroke="#475569"
+                      strokeWidth="1"
+                    />
+                    <rect x="198" y="264" width="28" height="2.5" rx="1.2" fill="#38BDF8" opacity="0.9" />
+                  </g>
 
-                    {/* Face */}
-                    <ellipse
-                      cx="36"
-                      cy="30"
-                      rx="16"
-                      ry="13"
-                      fill="#FF9E2C"
-                      stroke="#18181B"
-                      strokeWidth="2.2"
+                  {/* 3. APPS SCRIPT CURLY-BRACE { } SIDE FINS */}
+                  <g
+                    transform={`rotate(${-finAngle} 112 165)`}
+                    style={{ transition: 'transform 220ms ease' }}
+                  >
+                    <path
+                      d="M108 122 C78 122 78 150 62 162 C78 174 78 202 108 202"
+                      fill="none"
+                      stroke="url(#gaslyFinLeft)"
+                      strokeWidth="18"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
                     <path
-                      d="M21 31C24 38 30 42 36 42C42 42 48 38 51 31C46 31 41 34 36 37C31 34 26 31 21 31Z"
-                      fill="#FDE6C4"
+                      d="M108 122 C78 122 78 150 62 162 C78 174 78 202 108 202"
+                      fill="none"
+                      stroke="#93C5FD"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      opacity="0.8"
+                    />
+                  </g>
+                  <g
+                    transform={`rotate(${finAngle} 248 165)`}
+                    style={{ transition: 'transform 220ms ease' }}
+                  >
+                    <path
+                      d="M252 122 C282 122 282 150 298 162 C282 174 282 202 252 202"
+                      fill="none"
+                      stroke="url(#gaslyFinRight)"
+                      strokeWidth="18"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M252 122 C282 122 282 150 298 162 C282 174 282 202 252 202"
+                      fill="none"
+                      stroke="#86EFAC"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      opacity="0.8"
+                    />
+                  </g>
+
+                  {/* 4. TOP ANTENNA </> */}
+                  <g>
+                    <rect x="176" y="48" width="8" height="24" rx="4" fill="url(#gaslyNozzleGrad)" />
+                    <circle
+                      className="antenna-glow"
+                      cx="180"
+                      cy="36"
+                      r="16"
+                      fill="#0F172A"
+                      stroke="#38BDF8"
+                      strokeWidth="3"
+                    />
+                    <text
+                      x="180"
+                      y="41"
+                      textAnchor="middle"
+                      fontFamily="'JetBrains Mono', monospace"
+                      fontWeight="800"
+                      fontSize="11"
+                      fill="#38BDF8"
+                    >
+                      {'</>'}
+                    </text>
+                  </g>
+
+                  {/* 5. MAIN AERO-SCRIPT CAPSULE BODY */}
+                  <g>
+                    <path
+                      d="M180 62 C236 62 258 112 258 172 C258 224 232 252 180 252 C128 252 102 224 102 172 C102 112 124 62 180 62 Z"
+                      fill="url(#gaslyShellGrad)"
+                      stroke="#CBD5E1"
+                      strokeWidth="2"
+                    />
+                    <path
+                      d="M180 62 C236 62 258 112 258 172 C258 224 232 252 180 252 C128 252 102 224 102 172 C102 112 124 62 180 62 Z"
+                      fill="url(#gaslyShellShade)"
                     />
 
-                    {/* Cheek Blush (Hover / Poked / Celebrate) */}
-                    <ellipse
-                      className="fox-blush"
-                      cx="24.5"
-                      cy="34.5"
-                      rx="3.2"
-                      ry="1.9"
-                      fill="#F43F5E"
-                      opacity="0.22"
-                      style={{ transition: 'opacity 180ms ease' }}
+                    {/* Specular Highlight */}
+                    <path
+                      d="M148 80 C162 71 198 71 212 80"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth="7"
+                      strokeLinecap="round"
+                      opacity="0.85"
                     />
                     <ellipse
-                      className="fox-blush"
-                      cx="47.5"
-                      cy="34.5"
-                      rx="3.2"
-                      ry="1.9"
-                      fill="#F43F5E"
-                      opacity="0.22"
-                      style={{ transition: 'opacity 180ms ease' }}
+                      cx="136"
+                      cy="98"
+                      rx="8"
+                      ry="14"
+                      transform="rotate(28 136 98)"
+                      fill="#FFFFFF"
+                      opacity="0.45"
                     />
 
-                    {/* Multi-State Eyes (State Machine Rig) */}
-                    {isSleeping ? (
-                      <g stroke="#18181B" strokeWidth="2.1" strokeLinecap="round" fill="none">
-                        <path d="M25.5 29.5 Q29 33 32.5 29.5" />
-                        <path d="M39.5 29.5 Q43 33 46.5 29.5" />
-                      </g>
-                    ) : isDizzy ? (
-                      <g stroke="#18181B" strokeWidth="2.1" strokeLinecap="round">
-                        <path d="M26.5 26.5 L31.5 31.5 M31.5 26.5 L26.5 31.5" />
-                        <path d="M40.5 26.5 L45.5 31.5 M45.5 26.5 L40.5 31.5" />
-                      </g>
-                    ) : isHappy ? (
-                      <g stroke="#18181B" strokeWidth="2.2" strokeLinecap="round" fill="none">
-                        <path d="M25.5 30.5 Q29 25.5 32.5 30.5" />
-                        <path d="M39.5 30.5 Q43 25.5 46.5 30.5" />
-                      </g>
-                    ) : (
-                      <g className="genie-eye-group">
-                        <circle
-                          cx="29"
-                          cy="29"
-                          r="3.8"
-                          fill="#FFFFFF"
-                          stroke="#18181B"
-                          strokeWidth="1.6"
-                        />
-                        <circle
-                          cx="43"
-                          cy="29"
-                          r="3.8"
-                          fill="#FFFFFF"
-                          stroke="#18181B"
-                          strokeWidth="1.6"
-                        />
-                        <circle ref={pupilLRef} cx="29" cy="29" r="1.8" fill="#18181B" />
-                        <circle ref={pupilRRef} cx="43" cy="29" r="1.8" fill="#18181B" />
+                    {/* 4-Color Google Racing Stripe Belt */}
+                    <g transform="translate(0, 212)">
+                      <rect x="116" y="0" width="32" height="7" rx="3.5" fill="#4285F4" />
+                      <rect x="150" y="0" width="28" height="7" rx="3.5" fill="#EA4335" />
+                      <rect x="180" y="0" width="28" height="7" rx="3.5" fill="#FBBC05" />
+                      <rect x="210" y="0" width="32" height="7" rx="3.5" fill="#34A853" />
+                    </g>
+
+                    {/* Pulsing Chest Energy Core */}
+                    <circle cx="180" cy="234" r="9" fill="#0F172A" stroke="#38BDF8" strokeWidth="3" />
+                    <circle cx="180" cy="234" r="4" fill={isTurbo ? '#FBBC05' : '#38BDF8'} />
+                  </g>
+
+                  {/* 6. WEBAPP FACE VISOR (Mini Browser /exec) */}
+                  <g>
+                    <rect x="114" y="110" width="132" height="90" rx="25" fill="#334155" opacity="0.55" />
+                    <rect
+                      x="118"
+                      y="114"
+                      width="124"
+                      height="82"
+                      rx="22"
+                      fill="url(#gaslyVisorGrad)"
+                      stroke="#475569"
+                      strokeWidth="2"
+                    />
+
+                    {/* Mini Browser Dots & /exec URL Pill */}
+                    <g transform="translate(132, 125)">
+                      <circle cx="0" cy="0" r="2.8" fill="#EA4335" />
+                      <circle cx="8.5" cy="0" r="2.8" fill="#FBBC05" />
+                      <circle cx="17" cy="0" r="2.8" fill="#34A853" />
+                      <rect
+                        x="28"
+                        y="-5"
+                        width="66"
+                        height="10"
+                        rx="5"
+                        fill="#0F172A"
+                        stroke="#334155"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="61"
+                        y="2.5"
+                        textAnchor="middle"
+                        fontFamily="'JetBrains Mono', monospace"
+                        fontSize="6.8"
+                        fontWeight="700"
+                        fill="#38BDF8"
+                      >
+                        /exec
+                      </text>
+                    </g>
+
+                    {/* Coding Mode Scrolling Lines Overlay */}
+                    {isCoding && (
+                      <g clipPath="url(#gaslyVisorClip)">
+                        <g className="coding-lines" opacity="0.45">
+                          <rect x="132" y="138" width="48" height="3" rx="1.5" fill="#38BDF8" />
+                          <rect x="186" y="138" width="24" height="3" rx="1.5" fill="#34A853" />
+                          <rect x="138" y="146" width="66" height="3" rx="1.5" fill="#FBBC05" />
+                          <rect x="132" y="154" width="38" height="3" rx="1.5" fill="#EA4335" />
+                          <rect x="176" y="154" width="42" height="3" rx="1.5" fill="#38BDF8" />
+                          <rect x="138" y="162" width="54" height="3" rx="1.5" fill="#34A853" />
+                          <rect x="132" y="170" width="72" height="3" rx="1.5" fill="#38BDF8" />
+                          <rect x="132" y="178" width="48" height="3" rx="1.5" fill="#FBBC05" />
+                        </g>
                       </g>
                     )}
 
-                    {/* Nose & Multi-State Mouth */}
-                    <ellipse cx="36" cy="35" rx="2.4" ry="1.8" fill="#18181B" />
-                    {isDizzy ? (
-                      <path
-                        d="M31.5 39.2 Q33.8 36.8 36 39.2 T40.5 39.2"
-                        stroke="#18181B"
-                        strokeWidth="1.8"
-                        fill="none"
-                        strokeLinecap="round"
-                      />
-                    ) : isHappy ? (
-                      <circle cx="36" cy="39.2" r="2.7" fill="#18181B" />
-                    ) : (
-                      <path
-                        d={
-                          mood === 'thinking'
-                            ? 'M33 39H39'
-                            : 'M32 38.5C34 40.6 38 40.6 40 38.5'
-                        }
-                        stroke="#18181B"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      />
+                    {/* Debug Mode Amber Scanline Sweep */}
+                    {isDebug && (
+                      <g clipPath="url(#gaslyVisorClip)">
+                        <rect
+                          className="debug-scanline"
+                          x="118"
+                          y="135"
+                          width="124"
+                          height="4"
+                          fill="#FBBC05"
+                          opacity="0.75"
+                        />
+                      </g>
                     )}
-                  </g>
 
-                  {/* Front Paws */}
-                  <g id="genie-paws">
-                    <ellipse
-                      cx="27"
-                      cy="57"
-                      rx="4"
-                      ry="2.6"
-                      fill="#FDE6C4"
-                      stroke="#18181B"
-                      strokeWidth="2"
-                    />
-                    <ellipse
-                      cx="45"
-                      cy="57"
-                      rx="4"
-                      ry="2.6"
-                      fill="#FDE6C4"
-                      stroke="#18181B"
-                      strokeWidth="2"
+                    {/* Expressive Tracking LED Face Group */}
+                    <g ref={faceGroupRef} filter="url(#gaslyLedGlow)">
+                      {/* Normal / Idle / Perched / Hover */}
+                      {isNormal && (
+                        <g className="gasly-eye-blink">
+                          <ellipse cx="156" cy="158" rx="10" ry="12.5" fill="#38BDF8" />
+                          <ellipse cx="204" cy="158" rx="10" ry="12.5" fill="#38BDF8" />
+                          <path
+                            d="M171 175 Q180 182 189 175"
+                            fill="none"
+                            stroke="#38BDF8"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                          />
+                        </g>
+                      )}
+
+                      {/* Turbo / Flying / Scrolling */}
+                      {isTurbo && (
+                        <g>
+                          <path d="M144 150 L168 159 L146 167 Z" fill="#FBBC05" />
+                          <path d="M216 150 L192 159 L214 167 Z" fill="#FBBC05" />
+                          <path
+                            d="M166 177 Q180 172 194 177"
+                            fill="none"
+                            stroke="#FB923C"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                          />
+                        </g>
+                      )}
+
+                      {/* Coding / Thinking / Pointing */}
+                      {isCoding && (
+                        <g>
+                          <text
+                            x="156"
+                            y="165"
+                            textAnchor="middle"
+                            fontFamily="'JetBrains Mono', monospace"
+                            fontWeight="800"
+                            fontSize="22"
+                            fill="#38BDF8"
+                          >
+                            {'{'}
+                          </text>
+                          <text
+                            x="204"
+                            y="165"
+                            textAnchor="middle"
+                            fontFamily="'JetBrains Mono', monospace"
+                            fontWeight="800"
+                            fontSize="22"
+                            fill="#38BDF8"
+                          >
+                            {'}'}
+                          </text>
+                          <line
+                            x1="172"
+                            y1="176"
+                            x2="188"
+                            y2="176"
+                            stroke="#34A853"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                          />
+                        </g>
+                      )}
+
+                      {/* Debug / Dizzy (5x Spam Click) */}
+                      {isDebug && (
+                        <g>
+                          <rect x="145" y="154" width="22" height="6" rx="3" fill="#FBBC05" />
+                          <circle
+                            cx="204"
+                            cy="157"
+                            r="10"
+                            fill="none"
+                            stroke="#FBBC05"
+                            strokeWidth="3.5"
+                          />
+                          <circle cx="204" cy="157" r="3" fill="#FBBC05" />
+                          <path
+                            d="M170 178 Q180 174 190 178"
+                            fill="none"
+                            stroke="#FBBC05"
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                          />
+                        </g>
+                      )}
+
+                      {/* Star / Happy (Poked / Celebrate Salto) */}
+                      {isStar && (
+                        <g>
+                          <path
+                            d="M145 162 Q156 146 167 162"
+                            fill="none"
+                            stroke="#34A853"
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M193 162 Q204 146 215 162"
+                            fill="none"
+                            stroke="#34A853"
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M166 174 Q180 186 194 174"
+                            fill="none"
+                            stroke="#FBBC05"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                          />
+                        </g>
+                      )}
+
+                      {/* Sleeping (Idle 16s) */}
+                      {isSleeping && (
+                        <g stroke="#38BDF8" strokeWidth="3.5" strokeLinecap="round" fill="none">
+                          <path d="M146 160 Q156 169 166 160" />
+                          <path d="M194 160 Q204 169 214 160" />
+                          <line x1="173" y1="176" x2="187" y2="176" strokeWidth="2.6" opacity="0.7" />
+                        </g>
+                      )}
+                    </g>
+
+                    {/* Subtle Diagonal Glass Reflection */}
+                    <path
+                      d="M128 118 L152 118 L126 178 L118 178 L118 134 Z"
+                      fill="#FFFFFF"
+                      opacity="0.08"
+                      clipPath="url(#gaslyVisorClip)"
                     />
                   </g>
                 </g>
               </svg>
             </div>
-            <span
-              className={`absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full border-2 border-surface ${badgeClass}`}
-              aria-hidden="true"
-            />
           </button>
         </div>
       </div>

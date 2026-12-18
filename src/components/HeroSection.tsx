@@ -78,7 +78,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       data-enter="hero"
-      className="relative max-w-6xl mx-auto px-4 lg:px-6 pt-10 pb-12 lg:pt-16 lg:pb-16 overflow-x-clip"
+      className="relative max-w-6xl mx-auto px-4 lg:px-6 pt-14 pb-16 lg:pt-24 lg:pb-24 overflow-x-clip"
     >
       {/* Floating Tactile 3D Squircle Icons (Assemble-inspired, desktop only) */}
       <div className="hidden lg:block pointer-events-none" aria-hidden="true">
@@ -172,7 +172,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           data-guide-perch="bottom"
           data-guide-mood="pointing"
           data-guide-tip="Ketik kata kunci WebApp atau UI Kit di sini, atau klik Jelajahi untuk membuka pencarian cepat."
-          className="w-full max-w-2xl mt-7 sm:mt-8 p-2 pl-4 sm:pl-5 rounded-2xl bg-surface border border-border-subtle shadow-[0_20px_48px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.45)] flex items-center gap-2.5 focus-within:border-accent-tangerine transition-colors"
+          className="w-full max-w-2xl mt-8 sm:mt-10 p-2 pl-4 sm:pl-5 rounded-2xl bg-surface border border-border-subtle shadow-[0_20px_48px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.45)] flex items-center gap-2.5 focus-within:border-accent-tangerine transition-colors"
         >
           <Search className="w-4 h-4 text-text-helper shrink-0 hidden sm:block" aria-hidden="true" />
           <input
@@ -214,7 +214,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         data-guide-perch="top"
         data-guide-mood="celebrate"
         data-guide-tip="Klik salah satu dari 3 kartu pratinjau ini untuk langsung masuk ke Katalog, Panduan UI Kit, atau Webinar."
-        className="relative max-w-4xl mx-auto mt-10 sm:mt-12 pt-2 pb-6"
+        className="relative max-w-4xl mx-auto mt-12 sm:mt-16 pt-2 pb-8"
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 items-end">
           {/* Card 1 (Left, Tilted -4deg) — WebApps Katalog */}
@@ -332,7 +332,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       </motion.div>
 
       {/* Compact Bottom Copy + Assemble-style Primary Pill CTA */}
-      <div className="relative z-20 max-w-xl mx-auto text-center mt-4 flex flex-col items-center gap-5">
+      <div className="relative z-20 max-w-xl mx-auto text-center mt-6 sm:mt-8 flex flex-col items-center gap-6">
         <p className="text-sm sm:text-[15px] leading-relaxed font-medium text-text-secondary">
           {config?.description ||
             'Jelajahi katalog WebApp operasional, panduan UI Kit siap copy-paste, dan sesi webinar yang dibangun langsung bersama komunitas pembelajar Gaslyskills.'}

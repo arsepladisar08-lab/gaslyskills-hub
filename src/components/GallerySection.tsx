@@ -114,10 +114,10 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   }
 
   return (
-    <section id="galeri-section" className="pt-4 pb-12">
+    <section id="galeri-section" className="pt-12 pb-20 lg:pt-16 lg:pb-24">
       {/* Header + Filterisasi (terkunci rapi di max-w-6xl) */}
       <div className="max-w-6xl mx-auto px-4 lg:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div className="flex flex-col gap-1">
             <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
               Pilihan kurasi komunitas
@@ -178,7 +178,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
         </div>
 
         {/* Control Bar Filter Kategori + Level Akses */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
           <div
             role="tablist"
             aria-label="Filter kategori WebApps"

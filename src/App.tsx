@@ -680,6 +680,7 @@ function HubContent() {
                 onOpenLogin={() => navigateToTab('masuk')}
               />
               <HomeHighlightsSection
+                appsCount={allApps.length}
                 guides={allGuides}
                 webinars={allWebinars}
                 user={user}

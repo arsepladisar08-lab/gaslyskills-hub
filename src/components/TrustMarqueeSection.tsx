@@ -123,15 +123,15 @@ export const TrustMarqueeSection: React.FC<{ config?: TrustMarqueeConfig }> = ({
   return (
     <section
       aria-label="Ekosistem teknologi dan karya Gaslyskills"
-      className="py-6 lg:py-8 overflow-x-clip"
+      className="py-10 lg:py-14 overflow-x-clip"
     >
-      <div className="max-w-6xl mx-auto px-4 lg:px-6 mb-4 text-center">
+      <div className="max-w-6xl mx-auto px-4 lg:px-6 mb-6 text-center">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-text-helper">
           {config?.headline || 'Didukung Stack Modern & Telah Melahirkan 13+ WebApps Aktif'}
         </p>
       </div>
 
-      <div className="trust-marquee-mask relative w-full space-y-2">
+      <div className="trust-marquee-mask relative w-full space-y-3">
         <MarqueeRow items={TOP_ROW_ITEMS} direction="left" />
         <MarqueeRow items={BOTTOM_ROW_ITEMS} direction="right" />
       </div>
