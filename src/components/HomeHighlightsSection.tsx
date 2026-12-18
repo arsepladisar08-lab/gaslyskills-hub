@@ -441,13 +441,13 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+        <div className="flex md:grid md:grid-cols-3 gap-4 lg:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0">
           {featuredGuides.map((g, idx) => {
             const isLocked = g.access_level === 'member' && !hasActiveMembership;
             return (
               <article
                 key={g.id}
-                className="group rounded-2xl bg-surface border border-border-subtle overflow-hidden flex flex-col justify-between saas-card"
+                className="group w-[82vw] sm:w-[330px] md:w-auto shrink-0 snap-center rounded-2xl bg-surface border border-border-subtle overflow-hidden flex flex-col justify-between saas-card"
               >
                 <div>
                   <GuideVisualStage guide={g} isLocked={isLocked} index={idx} />
@@ -516,14 +516,14 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+            <div className="flex md:grid md:grid-cols-2 gap-4 lg:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0">
               {featuredWebinars.map((w) => {
                 const isRecording = w.status === 'completed';
                 const isLockedRecording = isRecording && !hasActiveMembership;
                 return (
                   <article
                     key={w.id}
-                    className="group rounded-2xl bg-surface border border-border-subtle overflow-hidden flex flex-col justify-between saas-card"
+                    className="group w-[82vw] sm:w-[330px] md:w-auto shrink-0 snap-center rounded-2xl bg-surface border border-border-subtle overflow-hidden flex flex-col justify-between saas-card"
                   >
                     <div>
                       <WebinarPosterBanner
@@ -595,9 +595,9 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-3.5 sm:gap-5 lg:gap-6">
           {/* Bento 1 (5 cols): WebApps Aktif + Mini App Tiles */}
-          <div className="md:col-span-5 rounded-3xl bg-surface border border-border-subtle p-6 flex flex-col justify-between gap-5 saas-card relative overflow-hidden">
+          <div className="col-span-2 md:col-span-5 rounded-3xl bg-surface border border-border-subtle p-5 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 saas-card relative overflow-hidden">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-display font-extrabold text-4xl sm:text-5xl text-text-primary tabular-nums tracking-tight">
@@ -639,7 +639,7 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
           </div>
 
           {/* Bento 2 (4 cols): UI Kit & Panduan + Component Chips */}
-          <div className="md:col-span-4 rounded-3xl bg-surface border border-border-subtle p-6 flex flex-col justify-between gap-5 saas-card relative overflow-hidden">
+          <div className="col-span-1 md:col-span-4 rounded-3xl bg-surface border border-border-subtle p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 saas-card relative overflow-hidden">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-display font-extrabold text-4xl sm:text-5xl text-text-primary tabular-nums tracking-tight">
@@ -679,7 +679,7 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
           </div>
 
           {/* Bento 3 (3 cols): Zero Server Cost + Speed Visual */}
-          <div className="md:col-span-3 rounded-3xl bg-badge-dark text-on-badge-dark border border-border-subtle/40 p-6 flex flex-col justify-between gap-5 saas-card relative overflow-hidden">
+          <div className="col-span-1 md:col-span-3 rounded-3xl bg-badge-dark text-on-badge-dark border border-border-subtle/40 p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 saas-card relative overflow-hidden">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 font-mono text-[10px] font-bold text-accent-tangerine">
                 <Zap className="w-3 h-3" aria-hidden="true" />

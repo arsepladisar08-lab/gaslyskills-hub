@@ -60,11 +60,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       }
       return;
     }
-    if (q.includes('ui') || q.includes('kit') || q.includes('panduan') || q.includes('tips') || q.includes('kode')) {
+    if (
+      q.includes('ui') ||
+      q.includes('kit') ||
+      q.includes('panduan') ||
+      q.includes('tips') ||
+      q.includes('kode')
+    ) {
       onOpenGuides();
       return;
     }
-    if (q.includes('webinar') || q.includes('rekaman') || q.includes('jadwal') || q.includes('sesi')) {
+    if (
+      q.includes('webinar') ||
+      q.includes('rekaman') ||
+      q.includes('jadwal') ||
+      q.includes('sesi')
+    ) {
       onOpenWebinars();
       return;
     }
@@ -80,69 +91,68 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       data-enter="hero"
       className="relative max-w-6xl mx-auto px-4 lg:px-6 pt-14 pb-16 lg:pt-24 lg:pb-24 overflow-x-clip"
     >
-      {/* Floating Tactile 3D Squircle Icons (Assemble-inspired, desktop only) */}
-      <div className="hidden lg:block pointer-events-none" aria-hidden="true">
-        {/* Kiri Atas: WebApp Store */}
+      {/* Floating Tactile 3D Squircle Icons — Aktif di Mobile, Tablet & Desktop */}
+      <div className="pointer-events-none" aria-hidden="true">
+        {/* Kiri Atas: WebApp Store (Mobile + Desktop) */}
         <motion.div
-          animate={{ y: [0, -8, 0], rotate: [-7, -5, -7] }}
+          animate={{ y: [0, -7, 0], rotate: [-8, -5, -8] }}
           transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute left-6 xl:left-10 top-14 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.18)] flex items-center justify-center"
+          className="absolute left-3 sm:left-6 xl:left-10 top-4 sm:top-10 lg:top-16 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl lg:rounded-2xl bg-surface border border-border-subtle shadow-[0_14px_28px_-10px_rgba(15,23,42,0.18)] flex items-center justify-center"
         >
-          <div className="w-9 h-9 rounded-xl bg-accent-tangerine/20 text-accent-stroke flex items-center justify-center">
-            <Store className="w-5 h-5" />
+          <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-lg lg:rounded-xl bg-accent-tangerine/20 text-accent-stroke flex items-center justify-center">
+            <Store className="w-4 h-4 lg:w-5 lg:h-5" />
           </div>
         </motion.div>
 
-        {/* Kiri Tengah: Kalender 28 (Assemble signature touch) */}
+        {/* Kanan Atas: Google Sheets Grid (Mobile + Desktop) */}
+        <motion.div
+          animate={{ y: [0, 7, 0], rotate: [8, 5, 8] }}
+          transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+          className="absolute right-3 sm:right-6 xl:right-12 top-5 sm:top-12 lg:top-18 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl lg:rounded-2xl bg-surface border border-border-subtle shadow-[0_14px_28px_-10px_rgba(15,23,42,0.18)] flex items-center justify-center"
+        >
+          <div className="w-7 h-7 lg:w-9 lg:h-9 rounded-lg lg:rounded-xl bg-accent-mint/25 text-status-success-text flex items-center justify-center">
+            <FileSpreadsheet className="w-4 h-4 lg:w-5 lg:h-5" />
+          </div>
+        </motion.div>
+
+        {/* Kiri Tengah: Kalender 28 (Tablet + Desktop) */}
         <motion.div
           animate={{ y: [0, 7, 0], rotate: [-10, -8, -10] }}
           transition={{ duration: 6.1, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-          className="absolute left-14 xl:left-24 top-52 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_18px_36px_-12px_rgba(15,23,42,0.18)] flex flex-col items-center justify-center"
+          className="hidden sm:flex absolute left-4 md:left-10 xl:left-24 top-48 lg:top-56 w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_18px_36px_-12px_rgba(15,23,42,0.18)] flex-col items-center justify-center"
         >
-          <span className="font-display font-extrabold text-xl leading-none text-text-primary tabular-nums">
+          <span className="font-display font-extrabold text-base lg:text-xl leading-none text-text-primary tabular-nums">
             28
           </span>
-          <span className="text-[9px] font-bold uppercase tracking-wider text-text-helper mt-0.5">
+          <span className="text-[8px] lg:text-[9px] font-bold uppercase tracking-wider text-text-helper mt-0.5">
             Live
           </span>
         </motion.div>
 
-        {/* Kiri Bawah: Code / UI Kit */}
+        {/* Kanan Tengah: Layers / UI Kit (Tablet + Desktop) */}
+        <motion.div
+          animate={{ y: [0, -7, 0], rotate: [10, 12, 10] }}
+          transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+          className="hidden sm:flex absolute right-4 md:right-10 xl:right-24 top-52 lg:top-60 w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_18px_36px_-12px_rgba(15,23,42,0.18)] items-center justify-center"
+        >
+          <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-xl bg-accent-lavender/30 text-text-primary flex items-center justify-center">
+            <Layers className="w-4 h-4 lg:w-5 lg:h-5" />
+          </div>
+        </motion.div>
+
+        {/* Kiri & Kanan Bawah (Desktop) */}
         <motion.div
           animate={{ y: [0, -6, 0], rotate: [6, 9, 6] }}
           transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-          className="absolute left-4 xl:left-12 top-[340px] w-13 h-13 p-3 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] flex items-center justify-center"
+          className="hidden lg:flex absolute left-4 xl:left-12 top-[355px] p-3 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] items-center justify-center"
         >
           <Code2 className="w-5 h-5 text-accent-sky" />
         </motion.div>
 
-        {/* Kanan Atas: Google Sheets Grid */}
-        <motion.div
-          animate={{ y: [0, 8, 0], rotate: [8, 6, 8] }}
-          transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
-          className="absolute right-6 xl:right-12 top-16 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.18)] flex items-center justify-center"
-        >
-          <div className="w-9 h-9 rounded-xl bg-accent-mint/25 text-status-success-text flex items-center justify-center">
-            <FileSpreadsheet className="w-5 h-5" />
-          </div>
-        </motion.div>
-
-        {/* Kanan Tengah: Layers / UI Kit */}
-        <motion.div
-          animate={{ y: [0, -7, 0], rotate: [10, 12, 10] }}
-          transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-          className="absolute right-14 xl:right-24 top-56 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_18px_36px_-12px_rgba(15,23,42,0.18)] flex items-center justify-center"
-        >
-          <div className="w-9 h-9 rounded-xl bg-accent-lavender/30 text-text-primary flex items-center justify-center">
-            <Layers className="w-5 h-5" />
-          </div>
-        </motion.div>
-
-        {/* Kanan Bawah: Sparkles / Prompt */}
         <motion.div
           animate={{ y: [0, 6, 0], rotate: [-6, -9, -6] }}
           transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-          className="absolute right-5 xl:right-12 top-[345px] w-13 h-13 p-3 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] flex items-center justify-center"
+          className="hidden lg:flex absolute right-5 xl:right-12 top-[360px] p-3 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] items-center justify-center"
         >
           <Sparkles className="w-5 h-5 text-accent-rose" />
         </motion.div>
@@ -153,48 +163,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center"
+        className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center pt-4 sm:pt-0"
       >
-        {/* Main H1 — Opsi B dengan highlight stabilo pastel ala Assemble */}
-        <h1 className="font-display font-extrabold text-[36px] leading-[1.08] sm:text-[52px] lg:text-[64px] tracking-[-0.035em] text-text-primary">
+        <h1 className="font-display font-extrabold text-[34px] leading-[1.08] sm:text-[52px] lg:text-[64px] tracking-[-0.035em] text-text-primary">
           Bangun WebApp nyata,
-          <span className="block mt-1 sm:mt-1.5">
+          <span className="block mt-1.5">
             <span className="relative inline-block px-3 py-0.5 rounded-2xl bg-accent-cream/90 dark:bg-accent-tangerine/25 text-text-primary">
               lebih cepat.
             </span>
           </span>
         </h1>
 
-        {/* Interactive Floating Search / Quick-Try Bar (Qatalog-inspired) */}
+        {/* Interactive Floating Search / Quick-Try Bar */}
         <form
           onSubmit={handleQuickSearch}
-          data-guide-target="hero-cta"
-          data-guide-perch="bottom"
-          data-guide-mood="pointing"
-          data-guide-tip="Ketik kata kunci WebApp atau UI Kit di sini, atau klik Jelajahi untuk membuka pencarian cepat."
-          className="w-full max-w-2xl mt-8 sm:mt-10 p-2 pl-4 sm:pl-5 rounded-2xl bg-surface border border-border-subtle shadow-[0_20px_48px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.45)] flex items-center gap-2.5 focus-within:border-accent-tangerine transition-colors"
+          className="w-full max-w-2xl mt-7 sm:mt-10 p-1.5 sm:p-2 pl-3.5 sm:pl-5 rounded-2xl bg-surface border border-border-subtle shadow-[0_20px_48px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.45)] flex items-center gap-2 focus-within:border-accent-tangerine transition-colors"
         >
-          <Search className="w-4 h-4 text-text-helper shrink-0 hidden sm:block" aria-hidden="true" />
+          <Search className="w-4 h-4 text-text-helper shrink-0" aria-hidden="true" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={SEARCH_PROMPTS[promptIndex]}
             aria-label="Cari WebApp, panduan UI Kit, atau webinar Gaslyskills Hub"
-            className="w-full bg-transparent text-sm sm:text-[15px] font-medium text-text-primary placeholder:text-text-helper focus:outline-none py-2"
+            className="w-full bg-transparent text-xs sm:text-[15px] font-medium text-text-primary placeholder:text-text-helper focus:outline-none py-2"
           />
           <motion.button
             type="submit"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 sm:px-5 rounded-xl bg-badge-dark text-on-badge-dark text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 rounded-xl bg-badge-dark text-on-badge-dark text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <span>Jelajahi</span>
           </motion.button>
         </form>
 
-        {/* Micro-Tagline Jargon (Qatalog position) */}
-        <p className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-text-helper">
+        {/* Micro-Tagline Jargon */}
+        <p className="mt-4 inline-flex items-center gap-1.5 sm:gap-2 font-mono text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-text-helper">
           <span aria-hidden="true" className="text-accent-stroke">
             ★
           </span>
@@ -205,25 +210,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </p>
       </motion.div>
 
-      {/* 3 Fanned Overlapping Preview Cards (Qatalog-inspired) */}
+      {/* 3 Fanned Overlapping Preview Cards — Fanned Snap-Deck di Mobile & Overlapping Fan di Desktop */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        data-guide-target="bento-alur"
-        data-guide-perch="top"
-        data-guide-mood="celebrate"
-        data-guide-tip="Klik salah satu dari 3 kartu pratinjau ini untuk langsung masuk ke Katalog, Panduan UI Kit, atau Webinar."
-        className="relative max-w-4xl mx-auto mt-12 sm:mt-16 pt-2 pb-8"
+        className="relative max-w-4xl mx-auto mt-10 sm:mt-14 pt-2 pb-6 sm:pb-8"
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 items-end">
-          {/* Card 1 (Left, Tilted -4deg) — WebApps Katalog */}
+        <div className="flex md:grid md:grid-cols-3 gap-3.5 md:gap-0 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 items-end no-scrollbar">
+          {/* Card 1 (Left, Tilted -3deg) — WebApps Katalog */}
           <motion.button
             type="button"
             onClick={onExploreGallery}
             whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
             transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-            className="group text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] md:-rotate-3 md:translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+            className="group w-[78vw] sm:w-[300px] md:w-auto shrink-0 snap-center text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] -rotate-1 md:-rotate-3 md:translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
           >
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-tangerine/20 text-accent-stroke">
@@ -255,7 +256,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             onClick={onOpenGuides}
             whileHover={{ y: -10, scale: 1.03 }}
             transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-            className="group relative z-10 text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_24px_50px_-18px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_50px_-18px_rgba(0,0,0,0.5)] md:-translate-y-3 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+            className="group relative z-10 w-[80vw] sm:w-[310px] md:w-auto shrink-0 snap-center text-left rounded-2xl bg-surface border border-accent-tangerine/40 md:border-border-subtle p-5 shadow-[0_24px_50px_-18px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_50px_-18px_rgba(0,0,0,0.5)] md:-translate-y-3 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
           >
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-mint/25 text-status-success-text">
@@ -283,16 +284,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </motion.button>
 
-          {/* Card 3 (Right, Tilted +4deg) — Webinar & Komunitas */}
+          {/* Card 3 (Right, Tilted +3deg) — Webinar & Komunitas */}
           <motion.button
             type="button"
             onClick={onOpenWebinars}
             whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
             transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-            className="group text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] md:rotate-3 md:-translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+            className="group w-[78vw] sm:w-[300px] md:w-auto shrink-0 snap-center text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] rotate-1 md:rotate-3 md:-translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
           >
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-sky/25 text-accent-sky">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-sky/25 text-accent-sky-stroke">
                 <CalendarCheck className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-bg-soft text-text-secondary tabular-nums">
@@ -305,9 +306,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <p className="text-[11.5px] text-text-secondary mt-0.5 line-clamp-1">
               Jadwal rutin + arsip rekaman Member
             </p>
-            {/* Mini Activity Sparkline ala Qatalog */}
             <div className="mt-4 relative h-14 flex items-end">
-              <svg viewBox="0 0 180 48" className="w-full h-12 overflow-visible" fill="none" aria-hidden="true">
+              <svg
+                viewBox="0 0 180 48"
+                className="w-full h-12 overflow-visible"
+                fill="none"
+                aria-hidden="true"
+              >
                 <path
                   d="M2 38 L28 24 L56 30 L86 14 L118 22 L148 8 L178 18"
                   stroke="var(--accent-stroke)"
@@ -315,7 +320,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="86" cy="14" r="4" fill="var(--accent-tangerine)" stroke="var(--bg-surface)" strokeWidth="2" />
+                <circle
+                  cx="86"
+                  cy="14"
+                  r="4"
+                  fill="var(--accent-tangerine)"
+                  stroke="var(--bg-surface)"
+                  strokeWidth="2"
+                />
               </svg>
               <span className="absolute right-2 top-0 px-2 py-0.5 rounded-md bg-bg-soft border border-border-subtle font-mono text-[9.5px] font-bold text-text-primary shadow-sm">
                 Live · WIB
@@ -324,27 +336,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </motion.button>
         </div>
 
-        {/* Soft bottom fade-out mask ala Qatalog */}
+        {/* Soft bottom fade-out mask ala Qatalog (Desktop & Mobile) */}
         <div
-          className="hidden md:block pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--bg-base)] via-[var(--bg-base)]/60 to-transparent z-10"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 md:h-16 bg-gradient-to-t from-[var(--bg-base)] via-[var(--bg-base)]/60 to-transparent z-10"
           aria-hidden="true"
         />
       </motion.div>
 
       {/* Compact Bottom Copy + Assemble-style Primary Pill CTA */}
-      <div className="relative z-20 max-w-xl mx-auto text-center mt-6 sm:mt-8 flex flex-col items-center gap-6">
-        <p className="text-sm sm:text-[15px] leading-relaxed font-medium text-text-secondary">
+      <div className="relative z-20 max-w-xl mx-auto text-center mt-5 sm:mt-8 flex flex-col items-center gap-5 sm:gap-6">
+        <p className="text-xs sm:text-[15px] leading-relaxed font-medium text-text-secondary px-2">
           {config?.description ||
             'Jelajahi katalog WebApp operasional, panduan UI Kit siap copy-paste, dan sesi webinar yang dibangun langsung bersama komunitas pembelajar Gaslyskills.'}
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           <motion.button
             type="button"
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.97 }}
             onClick={onExploreGallery}
-            className="inline-flex items-center justify-center gap-2.5 min-h-[46px] px-6 py-2.5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold shadow-md hover:opacity-90 transition-opacity"
+            className="inline-flex items-center justify-center gap-2.5 min-h-[46px] px-5 sm:px-6 py-2.5 rounded-full bg-badge-dark text-on-badge-dark text-xs sm:text-sm font-bold shadow-md hover:opacity-90 transition-opacity"
           >
             <span className="w-2 h-2 rounded-full bg-accent-tangerine" aria-hidden="true" />
             <span>Mulai Jelajahi Katalog</span>
@@ -353,7 +365,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <button
             type="button"
             onClick={onOpenGuides}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-5 py-2.5 rounded-full bg-surface border border-border-subtle text-sm font-bold text-text-primary hover:border-accent-tangerine transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-5 py-2.5 rounded-full bg-surface border border-border-subtle text-xs sm:text-sm font-bold text-text-primary hover:border-accent-tangerine transition-colors"
           >
             <span>Buka Panduan &amp; UI Kit</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
