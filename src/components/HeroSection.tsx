@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { HeroSiteConfig } from '../types/hub';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-  AppWindow,
   ArrowRight,
-  ArrowUpRight,
   CalendarCheck,
+  Code2,
+  FileSpreadsheet,
   Layers,
-  Play,
+  Search,
   Sparkles,
   Store
 } from 'lucide-react';
@@ -19,13 +19,14 @@ interface HeroSectionProps {
   onExploreGallery: () => void;
   onOpenGuides: () => void;
   onOpenWebinars: () => void;
+  onOpenSearch?: () => void;
   config?: HeroSiteConfig;
 }
 
-const KINETIC_PHRASES = [
-  'WebApps & panduan praktis',
-  'kasir UMKM & stok harian',
-  'dasbor tim siap pakai'
+const SEARCH_PROMPTS = [
+  'Cari WebApp kasir UMKM, stok gudang, atau CRM...',
+  'Temukan UI Kit scroll-driven & panduan siap copy-paste...',
+  'Cek jadwal webinar live & arsip rekaman komunitas...'
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -35,362 +36,330 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreGallery,
   onOpenGuides,
   onOpenWebinars,
+  onOpenSearch,
   config
 }) => {
-  const phrases = config?.kineticPhrases?.length ? config.kineticPhrases : KINETIC_PHRASES;
-  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [promptIndex, setPromptIndex] = useState(0);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setPhraseIndex((prev) => (prev + 1) % phrases.length);
-    }, 3200);
+      setPromptIndex((prev) => (prev + 1) % SEARCH_PROMPTS.length);
+    }, 3600);
     return () => window.clearInterval(timer);
-  }, [phrases.length]);
+  }, []);
+
+  const handleQuickSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      if (onOpenSearch) {
+        onOpenSearch();
+      } else {
+        onExploreGallery();
+      }
+      return;
+    }
+    if (q.includes('ui') || q.includes('kit') || q.includes('panduan') || q.includes('tips') || q.includes('kode')) {
+      onOpenGuides();
+      return;
+    }
+    if (q.includes('webinar') || q.includes('rekaman') || q.includes('jadwal') || q.includes('sesi')) {
+      onOpenWebinars();
+      return;
+    }
+    if (onOpenSearch) {
+      onOpenSearch();
+    } else {
+      onExploreGallery();
+    }
+  };
 
   return (
-    <div>
-      {/* Split Hero 1:1 Stitch + Premium Startup-Ad Repeating Kinetic Motion */}
-      <section data-enter="hero" className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 pb-8 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
-          {/* Hero Copy + Vertical Rotated Micro-Label */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 flex items-start gap-3"
+    <section
+      data-enter="hero"
+      className="relative max-w-6xl mx-auto px-4 lg:px-6 pt-10 pb-12 lg:pt-16 lg:pb-16 overflow-x-clip"
+    >
+      {/* Floating Tactile 3D Squircle Icons (Assemble-inspired, desktop only) */}
+      <div className="hidden lg:block pointer-events-none" aria-hidden="true">
+        {/* Kiri Atas: WebApp Store */}
+        <motion.div
+          animate={{ y: [0, -8, 0], rotate: [-7, -5, -7] }}
+          transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute left-6 xl:left-10 top-14 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.18)] flex items-center justify-center"
+        >
+          <div className="w-9 h-9 rounded-xl bg-accent-tangerine/20 text-accent-stroke flex items-center justify-center">
+            <Store className="w-5 h-5" />
+          </div>
+        </motion.div>
+
+        {/* Kiri Tengah: Kalender 28 (Assemble signature touch) */}
+        <motion.div
+          animate={{ y: [0, 7, 0], rotate: [-10, -8, -10] }}
+          transition={{ duration: 6.1, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+          className="absolute left-14 xl:left-24 top-52 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_18px_36px_-12px_rgba(15,23,42,0.18)] flex flex-col items-center justify-center"
+        >
+          <span className="font-display font-extrabold text-xl leading-none text-text-primary tabular-nums">
+            28
+          </span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-text-helper mt-0.5">
+            Live
+          </span>
+        </motion.div>
+
+        {/* Kiri Bawah: Code / UI Kit */}
+        <motion.div
+          animate={{ y: [0, -6, 0], rotate: [6, 9, 6] }}
+          transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+          className="absolute left-4 xl:left-12 top-[340px] w-13 h-13 p-3 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] flex items-center justify-center"
+        >
+          <Code2 className="w-5 h-5 text-accent-sky" />
+        </motion.div>
+
+        {/* Kanan Atas: Google Sheets Grid */}
+        <motion.div
+          animate={{ y: [0, 8, 0], rotate: [8, 6, 8] }}
+          transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+          className="absolute right-6 xl:right-12 top-16 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.18)] flex items-center justify-center"
+        >
+          <div className="w-9 h-9 rounded-xl bg-accent-mint/25 text-status-success-text flex items-center justify-center">
+            <FileSpreadsheet className="w-5 h-5" />
+          </div>
+        </motion.div>
+
+        {/* Kanan Tengah: Layers / UI Kit */}
+        <motion.div
+          animate={{ y: [0, -7, 0], rotate: [10, 12, 10] }}
+          transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+          className="absolute right-14 xl:right-24 top-56 w-14 h-14 rounded-2xl bg-surface border border-border-subtle shadow-[0_18px_36px_-12px_rgba(15,23,42,0.18)] flex items-center justify-center"
+        >
+          <div className="w-9 h-9 rounded-xl bg-accent-lavender/30 text-text-primary flex items-center justify-center">
+            <Layers className="w-5 h-5" />
+          </div>
+        </motion.div>
+
+        {/* Kanan Bawah: Sparkles / Prompt */}
+        <motion.div
+          animate={{ y: [0, 6, 0], rotate: [-6, -9, -6] }}
+          transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+          className="absolute right-5 xl:right-12 top-[345px] w-13 h-13 p-3 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] flex items-center justify-center"
+        >
+          <Sparkles className="w-5 h-5 text-accent-rose" />
+        </motion.div>
+      </div>
+
+      {/* Centered Hero Core (Qatalog × Assemble) */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center"
+      >
+        {/* Main H1 — Opsi B dengan highlight stabilo pastel ala Assemble */}
+        <h1 className="font-display font-extrabold text-[36px] leading-[1.08] sm:text-[52px] lg:text-[64px] tracking-[-0.035em] text-text-primary">
+          Bangun WebApp nyata,
+          <span className="block mt-1 sm:mt-1.5">
+            <span className="relative inline-block px-3 py-0.5 rounded-2xl bg-accent-cream/90 dark:bg-accent-tangerine/25 text-text-primary">
+              lebih cepat.
+            </span>
+          </span>
+        </h1>
+
+        {/* Interactive Floating Search / Quick-Try Bar (Qatalog-inspired) */}
+        <form
+          onSubmit={handleQuickSearch}
+          data-guide-target="hero-cta"
+          data-guide-perch="bottom"
+          data-guide-mood="pointing"
+          data-guide-tip="Ketik kata kunci WebApp atau UI Kit di sini, atau klik Jelajahi untuk membuka pencarian cepat."
+          className="w-full max-w-2xl mt-7 sm:mt-8 p-2 pl-4 sm:pl-5 rounded-2xl bg-surface border border-border-subtle shadow-[0_20px_48px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.45)] flex items-center gap-2.5 focus-within:border-accent-tangerine transition-colors"
+        >
+          <Search className="w-4 h-4 text-text-helper shrink-0 hidden sm:block" aria-hidden="true" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={SEARCH_PROMPTS[promptIndex]}
+            aria-label="Cari WebApp, panduan UI Kit, atau webinar Gaslyskills Hub"
+            className="w-full bg-transparent text-sm sm:text-[15px] font-medium text-text-primary placeholder:text-text-helper focus:outline-none py-2"
+          />
+          <motion.button
+            type="submit"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 sm:px-5 rounded-xl bg-badge-dark text-on-badge-dark text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity"
           >
-            <div className="hidden sm:flex flex-col items-center pt-8 shrink-0" aria-hidden="true">
-              <span className="font-mono text-xs font-semibold text-text-helper tracking-widest -rotate-90 origin-center whitespace-nowrap translate-y-10">
-                GASLYSKILLS
+            <span>Jelajahi</span>
+          </motion.button>
+        </form>
+
+        {/* Micro-Tagline Jargon (Qatalog position) */}
+        <p className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-text-helper">
+          <span aria-hidden="true" className="text-accent-stroke">
+            ★
+          </span>
+          <span>Think. Design. Develop. Launch. Scale.</span>
+          <span aria-hidden="true" className="text-accent-stroke">
+            ★
+          </span>
+        </p>
+      </motion.div>
+
+      {/* 3 Fanned Overlapping Preview Cards (Qatalog-inspired) */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        data-guide-target="bento-alur"
+        data-guide-perch="top"
+        data-guide-mood="celebrate"
+        data-guide-tip="Klik salah satu dari 3 kartu pratinjau ini untuk langsung masuk ke Katalog, Panduan UI Kit, atau Webinar."
+        className="relative max-w-4xl mx-auto mt-10 sm:mt-12 pt-2 pb-6"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 items-end">
+          {/* Card 1 (Left, Tilted -4deg) — WebApps Katalog */}
+          <motion.button
+            type="button"
+            onClick={onExploreGallery}
+            whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+            className="group text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] md:-rotate-3 md:translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+          >
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-tangerine/20 text-accent-stroke">
+                <Store className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-bg-soft text-text-secondary tabular-nums">
+                {appsCount} WebApps
               </span>
             </div>
-
-            <div className="flex flex-col items-start gap-4">
-
-              <span className="font-eyebrow italic text-[15px] font-medium text-accent-stroke">
-                {config?.eyebrow || 'Satu rumah untuk karya, panduan & komunitas Gaslyskills'}
-              </span>
-
-              <div className="flex items-end gap-2">
-                <h1 className="font-display font-extrabold text-[34px] leading-[40px] lg:text-[48px] lg:leading-[56px] tracking-[-0.03em] text-text-primary">
-                  <span className="relative inline-block z-0">
-                    <motion.span
-                      animate={{ scale: [1, 1.05, 1] }}
-                      transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                      className="absolute -left-2 -top-1 w-14 h-12 lg:w-20 lg:h-14 rounded-full bg-accent-tangerine -z-10"
-                      aria-hidden="true"
-                    />
-                    {config?.headlinePrefix || 'Karya'}
-                  </span>{' '}
-                  {config?.headlineMiddle || 'nyata'}
-                  <span className="block relative overflow-hidden min-h-[42px] lg:min-h-[58px] mt-0.5">
-                    <AnimatePresence mode="wait">
-                      <motion.span
-                        key={phrases[phraseIndex % phrases.length]}
-                        initial={{ y: 20, opacity: 0, filter: 'blur(4px)' }}
-                        animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-                        exit={{ y: -20, opacity: 0, filter: 'blur(4px)' }}
-                        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                        className="inline-block text-text-primary"
-                      >
-                        {phrases[phraseIndex % phrases.length]}
-                      </motion.span>
-                    </AnimatePresence>
-                  </span>
-                </h1>
-                <motion.svg
-                  animate={{ x: [0, 3, 0] }}
-                  transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                  width="48"
-                  height="24"
-                  viewBox="0 0 64 26"
-                  className="w-12 h-6 shrink-0 mb-2 hidden sm:block"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 18C18 22 36 16 56 6M56 6L46 4M56 6L52 16"
-                    stroke="var(--accent-stroke)"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </motion.svg>
-              </div>
-
-              <p className="text-[15px] leading-6 text-text-secondary max-w-prose">
-                {config?.description ||
-                  'Jelajahi aplikasi kasir UMKM, inventaris, dan dasbor operasional siap pakai yang dibangun langsung bersama komunitas pembelajar Gaslyskills.'}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  onClick={onExploreGallery}
-                  data-guide-target="hero-cta"
-                  data-guide-perch="top"
-                  data-guide-mood="pointing"
-                  data-guide-tip="Mulai jelajahi WebApps karya komunitas di sini!"
-                  className="relative overflow-hidden inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover font-bold text-sm shadow-[0_8px_20px_-6px_rgba(255,158,44,0.55)] transition-colors"
-                >
-                  {/* Subtle Startup-Ad Repeating Sheen Sweep */}
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ x: '-140%' }}
-                    animate={{ x: '240%' }}
-                    transition={{
-                      duration: 1.3,
-                      repeat: Infinity,
-                      repeatDelay: 3.4,
-                      ease: 'easeInOut'
-                    }}
-                    className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent skew-x-[-20deg]"
-                  />
-                  <span className="relative z-10">Jelajahi Galeri</span>
-                  <ArrowRight className="relative z-10 w-4 h-4" aria-hidden="true" />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileHover={{ x: 2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={onOpenGuides}
-                  className="inline-flex items-center gap-2.5 min-h-[46px] pr-3 rounded-full text-text-primary hover:text-accent-stroke font-bold text-sm transition-colors"
-                >
-                  <span className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-subtle bg-surface text-text-primary shadow-sm">
-                    <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
-                  </span>
-                  <span>Baca Panduan</span>
-                </motion.button>
+            <p className="font-display font-bold text-sm text-text-primary">
+              Katalog WebApp UMKM
+            </p>
+            <p className="text-[11.5px] text-text-secondary mt-0.5 line-clamp-1">
+              Kasir, inventaris &amp; dasbor operasional
+            </p>
+            <div className="mt-4 space-y-2">
+              <div className="h-2.5 w-4/5 rounded-full bg-bg-soft" />
+              <div className="h-2.5 w-3/5 rounded-full bg-accent-tangerine/30" />
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className="h-8 rounded-lg bg-bg-soft/80 border border-border-subtle/60" />
+                <div className="h-8 rounded-lg bg-bg-soft/80 border border-border-subtle/60" />
               </div>
             </div>
-          </motion.div>
+          </motion.button>
 
-          {/* Restored Circular Hero Visual Composition with Subtle Ambient Startup-Ad Motion */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.42, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 flex justify-center"
+          {/* Card 2 (Center, Elevated) — Panduan & UI Kit */}
+          <motion.button
+            type="button"
+            onClick={onOpenGuides}
+            whileHover={{ y: -10, scale: 1.03 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+            className="group relative z-10 text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_24px_50px_-18px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_50px_-18px_rgba(0,0,0,0.5)] md:-translate-y-3 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
           >
-            <div className="relative w-full max-w-[340px] sm:max-w-[400px] aspect-square flex items-center justify-center">
-              {/* Subtle Ambient Outer Orbit Ring */}
-              <motion.div
-                aria-hidden="true"
-                animate={{ scale: [1, 1.02, 1], opacity: [0.45, 0.75, 0.45] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-3 rounded-full border border-dashed border-border-subtle pointer-events-none"
-              />
-
-              <div className="w-[84%] h-[84%] rounded-full bg-bg-soft overflow-hidden border-2 border-border-subtle shadow-[0_24px_48px_-20px_rgba(24,24,27,0.2)]">
-                <img
-                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
-                  alt="Kreator Gaslyskills sedang membangun aplikasi web komunitas"
-                  loading="eager"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              {/* 8-Ray Starburst Ornament (Top-Left, calm continuous rotation) */}
-              <motion.svg
-                animate={{ rotate: [0, 360] }}
-                transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-                width="32"
-                height="32"
-                viewBox="0 0 36 36"
-                className="absolute top-5 left-4 w-8 h-8"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M18 2V34M2 18H34M6.7 6.7L29.3 29.3M29.3 6.7L6.7 29.3"
-                  stroke="var(--text-primary)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </motion.svg>
-
-              {/* Floating Dark Badge (Top-Right, gentle vertical float) */}
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute top-4 right-2 sm:right-4 px-3.5 py-2 rounded-2xl bg-badge-dark text-on-badge-dark shadow-lg border border-white/10 flex items-center gap-1.5 cursor-default whitespace-nowrap"
-              >
-                <AppWindow className="w-4 h-4 text-accent-tangerine" aria-hidden="true" />
-                <span className="text-xs font-semibold">WebApps &amp; Tips</span>
-              </motion.div>
-
-              {/* Floating Warm Cream Card (Bottom-Left, offset gentle float) */}
-              <motion.div
-                animate={{ y: [0, 5, 0] }}
-                transition={{ duration: 4.8, delay: 0.6, repeat: Infinity, ease: 'easeInOut' }}
-                className="hidden sm:flex absolute bottom-7 left-0 px-4 py-3 rounded-2xl bg-accent-cream text-on-accent-cream shadow-lg items-center gap-2 border border-border-subtle cursor-default whitespace-nowrap"
-              >
-                <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="text-xs font-bold">Kasir UMKM &amp; Stok</span>
-              </motion.div>
-
-              {/* Soft Sage Floating Pill (Bottom-Right, interactive CTA) */}
-              <motion.button
-                type="button"
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 4.5, delay: 1.1, repeat: Infinity, ease: 'easeInOut' }}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={onOpenWebinars}
-                className="absolute bottom-3 right-2 sm:right-4 min-h-[44px] px-4 py-2 rounded-full bg-accent-sage text-on-accent-sage shadow-lg flex items-center gap-1.5 border border-border-subtle hover:brightness-95 transition whitespace-nowrap"
-              >
-                <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="text-xs font-bold">Webinar Rutin • Daftar 1-Klik</span>
-              </motion.button>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-mint/25 text-status-success-text">
+                <Layers className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-accent-cream text-on-accent-cream tabular-nums">
+                {guidesCount} Panduan &amp; UI Kit
+              </span>
             </div>
-          </motion.div>
-        </div>
-      </section>
+            <p className="font-display font-bold text-sm text-text-primary">
+              UI Kit Siap Copy-Paste
+            </p>
+            <p className="text-[11.5px] text-text-secondary mt-0.5 line-clamp-1">
+              Marquee, scrollytelling &amp; maskot interaktif
+            </p>
+            <div className="mt-4 rounded-xl bg-bg-soft/90 border border-border-subtle/70 p-3 space-y-1.5 font-mono text-[10px] text-text-secondary">
+              <div className="flex items-center justify-between">
+                <span className="text-accent-stroke font-bold">.sd-pinned-*</span>
+                <span className="px-1.5 py-0.5 rounded bg-surface text-text-primary text-[9px]">
+                  Live Preview
+                </span>
+              </div>
+              <div className="h-2 w-full rounded bg-surface" />
+              <div className="h-2 w-3/4 rounded bg-surface" />
+            </div>
+          </motion.button>
 
-      {/* 3-Part Bento Strip 1:1 Stitch */}
-      <section className="max-w-6xl mx-auto px-4 lg:px-6 pb-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* Left: Soft Sage 3-Photo Collage Frame */}
-          <motion.div
-            whileHover={{ y: -2 }}
+          {/* Card 3 (Right, Tilted +4deg) — Webinar & Komunitas */}
+          <motion.button
+            type="button"
             onClick={onOpenWebinars}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onOpenWebinars();
-              }
-            }}
-            className="lg:col-span-4 rounded-2xl bg-accent-sage text-on-accent-sage p-3.5 flex flex-col justify-between gap-3 border border-border-subtle/60 saas-card cursor-pointer group"
+            whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+            className="group text-left rounded-2xl bg-surface border border-border-subtle p-5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] md:rotate-3 md:-translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
           >
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                {
-                  src: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=320&q=75',
-                  alt: 'Diskusi pengembangan aplikasi komunitas'
-                },
-                {
-                  src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=320&q=75',
-                  alt: 'Pratinjau antarmuka web di laptop'
-                },
-                {
-                  src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=320&q=75',
-                  alt: 'Sesi berbagi panduan kreator'
-                }
-              ].map((img) => (
-                <div
-                  key={img.alt}
-                  className="aspect-square rounded-xl overflow-hidden bg-surface ring-1 ring-black/5"
-                >
-                  <img
-                    src={img.src}
-                    alt={img.alt}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center justify-between gap-2 px-1">
-              <span className="text-sm font-bold text-on-accent-sage inline-flex items-center gap-1">
-                Komunitas Pembelajar
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-sky/25 text-accent-sky">
+                <CalendarCheck className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface/85 font-mono text-[11px] font-bold text-on-accent-sage tabular-nums whitespace-nowrap">
-                {upcomingWebinarsCount} Sesi Aktif
+              <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-bg-soft text-text-secondary tabular-nums">
+                {upcomingWebinarsCount} Sesi Live
               </span>
             </div>
-          </motion.div>
-
-          {/* Center: Soft Neutral Gray Bento Process Card */}
-          <motion.article
-            whileHover={{ y: -2 }}
-            data-guide-target="bento-alur"
-            data-guide-perch="top"
-            data-guide-mood="idle"
-            data-guide-tip="Setiap aplikasi sudah dikurasi agar siap pakai."
-            className="lg:col-span-4 rounded-2xl bg-bg-soft text-on-bg-soft p-6 flex flex-col justify-between gap-4 border border-border-subtle saas-card"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-badge-dark text-on-badge-dark shadow-sm">
-                <Layers className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface text-text-primary border border-border-subtle text-xs font-semibold whitespace-nowrap">
-                <Sparkles className="w-3 h-3 text-accent-stroke" aria-hidden="true" />
-                Cepat &amp; Ringkas
+            <p className="font-display font-bold text-sm text-text-primary">
+              Webinar &amp; Bedah Kode
+            </p>
+            <p className="text-[11.5px] text-text-secondary mt-0.5 line-clamp-1">
+              Jadwal rutin + arsip rekaman Member
+            </p>
+            {/* Mini Activity Sparkline ala Qatalog */}
+            <div className="mt-4 relative h-14 flex items-end">
+              <svg viewBox="0 0 180 48" className="w-full h-12 overflow-visible" fill="none" aria-hidden="true">
+                <path
+                  d="M2 38 L28 24 L56 30 L86 14 L118 22 L148 8 L178 18"
+                  stroke="var(--accent-stroke)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="86" cy="14" r="4" fill="var(--accent-tangerine)" stroke="var(--bg-surface)" strokeWidth="2" />
+              </svg>
+              <span className="absolute right-2 top-0 px-2 py-0.5 rounded-md bg-bg-soft border border-border-subtle font-mono text-[9.5px] font-bold text-text-primary shadow-sm">
+                Live · WIB
               </span>
             </div>
-            <div className="flex items-end justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="font-display font-bold text-[17px] leading-[23px] text-text-primary">
-                  Alur pakai &amp; belajar yang praktis
-                </h2>
-                <p className="text-xs text-text-secondary">
-                  Pilih WebApp, baca dokumentasi, lalu terapkan langsung.
-                </p>
-              </div>
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.94 }}
-                onClick={onExploreGallery}
-                aria-label="Lihat alur galeri"
-                className="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover shadow-sm transition-colors"
-              >
-                <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </motion.button>
-            </div>
-          </motion.article>
-
-          {/* Right: 3 Clean Tabular-Nums Metrics */}
-          <motion.div
-            whileHover={{ y: -2 }}
-            className="lg:col-span-4 rounded-2xl bg-surface border border-border-subtle p-6 flex flex-col justify-between gap-4 saas-card"
-          >
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={onExploreGallery}
-                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors min-h-[44px]"
-              >
-                <span className="font-display font-extrabold text-2xl text-text-primary tabular-nums">
-                  {appsCount}
-                </span>
-                <span className="text-xs font-semibold text-text-secondary">WebApps</span>
-              </button>
-              <button
-                type="button"
-                onClick={onOpenGuides}
-                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors min-h-[44px]"
-              >
-                <span className="font-display font-extrabold text-2xl text-text-primary tabular-nums">
-                  {guidesCount}
-                </span>
-                <span className="text-xs font-semibold text-text-secondary">Panduan</span>
-              </button>
-              <button
-                type="button"
-                onClick={onOpenWebinars}
-                className="flex flex-col text-left p-2 -m-2 rounded-xl hover:bg-bg-soft transition-colors min-h-[44px]"
-              >
-                <span className="font-display font-extrabold text-2xl text-text-primary tabular-nums">
-                  {upcomingWebinarsCount}
-                </span>
-                <span className="text-xs font-semibold text-text-secondary">Webinar</span>
-              </button>
-            </div>
-            <div className="pt-3 border-t border-border-subtle flex items-center justify-between text-xs text-text-secondary">
-              <span>Diperbarui langsung dari katalog aktif</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-status-success-text whitespace-nowrap">
-                <span className="w-2 h-2 rounded-full bg-status-success-text" aria-hidden="true" />
-                Live
-              </span>
-            </div>
-          </motion.div>
+          </motion.button>
         </div>
-      </section>
-    </div>
+
+        {/* Soft bottom fade-out mask ala Qatalog */}
+        <div
+          className="hidden md:block pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--bg-base)] via-[var(--bg-base)]/60 to-transparent z-10"
+          aria-hidden="true"
+        />
+      </motion.div>
+
+      {/* Compact Bottom Copy + Assemble-style Primary Pill CTA */}
+      <div className="relative z-20 max-w-xl mx-auto text-center mt-4 flex flex-col items-center gap-5">
+        <p className="text-sm sm:text-[15px] leading-relaxed font-medium text-text-secondary">
+          {config?.description ||
+            'Jelajahi katalog WebApp operasional, panduan UI Kit siap copy-paste, dan sesi webinar yang dibangun langsung bersama komunitas pembelajar Gaslyskills.'}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={onExploreGallery}
+            className="inline-flex items-center justify-center gap-2.5 min-h-[46px] px-6 py-2.5 rounded-full bg-badge-dark text-on-badge-dark text-sm font-bold shadow-md hover:opacity-90 transition-opacity"
+          >
+            <span className="w-2 h-2 rounded-full bg-accent-tangerine" aria-hidden="true" />
+            <span>Mulai Jelajahi Katalog</span>
+          </motion.button>
+
+          <button
+            type="button"
+            onClick={onOpenGuides}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-5 py-2.5 rounded-full bg-surface border border-border-subtle text-sm font-bold text-text-primary hover:border-accent-tangerine transition-colors"
+          >
+            <span>Buka Panduan &amp; UI Kit</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </section>
   );
 };

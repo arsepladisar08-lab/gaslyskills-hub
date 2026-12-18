@@ -666,6 +666,7 @@ function HubContent() {
                   }}
                   onOpenGuides={() => navigateToTab('panduan')}
                   onOpenWebinars={() => navigateToTab('webinar')}
+                  onOpenSearch={() => setCommandOpen(true)}
                   config={siteSettings.hero}
                 />
                 <TrustMarqueeSection config={siteSettings.trustMarquee} />

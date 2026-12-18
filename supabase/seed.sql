@@ -493,3 +493,456 @@ on conflict (slot_key) do update set
   label = excluded.label,
   public_url = excluded.public_url,
   folder_name = excluded.folder_name;
+
+-- Interactive Web Mascot UI Kit (5 Variasi Eksklusif Member)
+insert into public.guides (slug, title, excerpt, guide_type, category, access_level, reading_time_min, content_md, is_published)
+values
+  (
+    'ui-kit-wm-ambient-brand-mascot',
+    'UI Kit 11 — Ambient Brand Mascot & Eye-Tracking (.wm-*)',
+    'Maskot pendamping selalu hadir dengan eye-tracking pupil kursor real-time, animasi napas lembut, kedipan natural, dan efek 3D tilt.',
+    'guide',
+    'UI Kit',
+    'member',
+    5,
+    '## Ringkasan Komponen (Eksklusif Member)
+Komponen **Ambient Brand Mascot** (`.wm-*`) menghadirkan karakter SVG vektor yang hidup dengan *eye-tracking* mengikuti arah kursor secara real-time, animasi napas (`wm-breathe`), efek 3D *tilt* saat pointer mendekat, dan reaksi lompat ceria saat diklik.
+
+## Cara Kustomisasi Cepat
+1. Ganti isi `<svg>` dengan karakter maskot brand milikmu sambil mempertahankan class `.wm-pupil`, `.wm-eye-open`, dan `.wm-eye-happy`.
+2. Ubah `const maxOffset = 3.2;` di script untuk mengatur sensitivitas gerakan pupil mata.
+3. Seluruh aturan sudah aman dari bentrok CSS berkat prefix `.wm-*` dan mendukung `prefers-reduced-motion`.
+
+## Kode Lengkap Siap Copy-Paste (HTML + CSS + Vanilla JS)
+```html
+<style>
+/* === INTERACTIVE WEB MASCOT BASE (.wm-*) === */
+.wm-stage {
+  min-height: 185px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), transparent 65%), #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.wm-mascot { width: 96px; height: 96px; cursor: pointer; user-select: none; will-change: transform; }
+.wm-svg { width: 100%; height: 100%; overflow: visible; }
+.wm-body { animation: wm-breathe 3s ease-in-out infinite; transform-origin: 50px 85px; }
+.wm-eye-sleep, .wm-eye-dizzy, .wm-eye-happy, .wm-mouth-open, .wm-mouth-dizzy, .wm-dizzy-stars, .wm-zzz { opacity: 0; transition: opacity 0.2s ease; }
+.wm-mascot.wm-poked { animation: wm-jump 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+.wm-mascot.wm-poked .wm-eye-open, .wm-mascot.wm-poked .wm-mouth-normal { opacity: 0; }
+.wm-mascot.wm-poked .wm-eye-happy, .wm-mascot.wm-poked .wm-mouth-open { opacity: 1; }
+@keyframes wm-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97) translateY(1.5px); } }
+@keyframes wm-jump { 0% { transform: scale(1.16, 0.84); } 40% { transform: translateY(-22px) scale(0.92, 1.12); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wm-mascot, .wm-mascot * { animation: none !important; transition: none !important; } }
+.wm-hint { font-size: 12px; color: #94a3b8; }
+</style>
+
+<!-- Ambient Brand Mascot (.wm-*) -->
+<div class="wm-stage" id="wmAmbientStage">
+  <div class="wm-mascot" id="wmAmbientMascot" title="Gerakkan kursor & klik aku!"><svg class="wm-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g class="wm-dizzy-stars" fill="#fbbf24"><circle cx="32" cy="14" r="3.5"/><circle cx="50" cy="8" r="4"/><circle cx="68" cy="14" r="3.5"/></g><text class="wm-zzz" x="72" y="24" fill="#38bdf8" font-size="14" font-weight="900" font-family="sans-serif">Zzz</text><g class="wm-body"><line x1="50" y1="24" x2="50" y2="12" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="10" r="5" fill="#fbbf24"/><rect x="18" y="24" width="64" height="58" rx="20" fill="#0ea5e9" stroke="#bae6fd" stroke-width="3"/><rect x="25" y="33" width="50" height="36" rx="12" fill="#0f172a"/><ellipse class="wm-blush" cx="31" cy="58" rx="4.5" ry="2.5" fill="#f472b6" opacity="0.25"/><ellipse class="wm-blush" cx="69" cy="58" rx="4.5" ry="2.5" fill="#f472b6" opacity="0.25"/><g class="wm-eye-open"><circle cx="39" cy="48" r="6.5" fill="#38bdf8"/><circle cx="61" cy="48" r="6.5" fill="#38bdf8"/><circle class="wm-pupil" cx="39" cy="48" r="3" fill="#ffffff"/><circle class="wm-pupil" cx="61" cy="48" r="3" fill="#ffffff"/></g><g class="wm-eye-sleep" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"><path d="M33 49 Q39 54 45 49"/><path d="M55 49 Q61 54 67 49"/></g><g class="wm-eye-happy" stroke="#34d399" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M33 50 Q39 43 45 50"/><path d="M55 50 Q61 43 67 50"/></g><g class="wm-eye-dizzy" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"><path d="M35 44 L43 52 M43 44 L35 52"/><path d="M57 44 L65 52 M65 44 L57 52"/></g><path class="wm-mouth-normal" d="M44 60 Q50 64 56 60" stroke="#38bdf8" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle class="wm-mouth-open" cx="50" cy="60" r="4.5" fill="#34d399"/><path class="wm-mouth-dizzy" d="M43 61 Q47 57 50 61 T57 61" stroke="#fbbf24" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg></div>
+  <span class="wm-hint">Gerakkan kursor untuk eye-tracking + 3D tilt, lalu klik maskot!</span>
+</div>
+
+<script>
+(function() {
+  const stage = document.getElementById(''wmAmbientStage'');
+  const m = document.getElementById(''wmAmbientMascot'');
+  if (!stage || !m) return;
+  window.addEventListener(''pointermove'', (e) => {
+    m.querySelectorAll(''.wm-pupil'').forEach((p) => {
+      const r = p.getBoundingClientRect();
+      const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+      p.style.transform = ''translate('' + (Math.cos(ang) * 3.2).toFixed(1) + ''px,'' + (Math.sin(ang) * 3.2).toFixed(1) + ''px)'';
+    });
+    const sr = stage.getBoundingClientRect();
+    const nx = (e.clientX - sr.left) / sr.width - 0.5;
+    const ny = (e.clientY - sr.top) / sr.height - 0.5;
+    m.style.transform = ''perspective(600px) rotateY('' + (nx * 24).toFixed(1) + ''deg) rotateX('' + (-ny * 18).toFixed(1) + ''deg)'';
+  }, { passive: true });
+  stage.addEventListener(''pointerleave'', () => { m.style.transform = ''''; });
+  m.addEventListener(''click'', () => {
+    m.classList.add(''wm-poked'');
+    setTimeout(() => m.classList.remove(''wm-poked''), 550);
+  });
+})();
+</script>
+```',
+    true
+  ),
+  (
+    'ui-kit-wm-scroll-perching-waypoint',
+    'UI Kit 12 — Scroll-Perching / Waypoint Mascot (.wm-*)',
+    'Maskot terbang melengkung mengikuti kurva Bezier kuadratik lalu hinggap kenyal (squash-and-stretch) pada titik jangkar kartu atau section.',
+    'guide',
+    'UI Kit',
+    'member',
+    5,
+    '## Ringkasan Komponen (Eksklusif Member)
+Komponen **Scroll-Perching / Waypoint Mascot** (`.wm-*`) menerbangkan maskot secara otomatis ke elemen bertanda `data-wm-anchor` memakai lintasan parabola lembut dan pendaratan *squash-and-stretch*. Cocok untuk memandu perhatian pengunjung pada kartu harga, fitur unggulan, atau CTA.
+
+## Cara Kustomisasi Cepat
+1. Tambahkan atribut `data-wm-anchor` pada kartu atau section target di halamanmu.
+2. Panggil `wmPerchTo(element)` untuk menerbangkan maskot secara manual atau sambungkan dengan `IntersectionObserver` saat scroll.
+3. Ubah durasi `480ms` pada fungsi `flyTo()` agar lintasan lebih gesit atau lebih santai.
+
+## Kode Lengkap Siap Copy-Paste (HTML + CSS + Vanilla JS)
+```html
+<style>
+/* === INTERACTIVE WEB MASCOT BASE (.wm-*) === */
+.wm-stage {
+  min-height: 185px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), transparent 65%), #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.wm-mascot { width: 96px; height: 96px; cursor: pointer; user-select: none; will-change: transform; }
+.wm-svg { width: 100%; height: 100%; overflow: visible; }
+.wm-body { animation: wm-breathe 3s ease-in-out infinite; transform-origin: 50px 85px; }
+.wm-eye-sleep, .wm-eye-dizzy, .wm-eye-happy, .wm-mouth-open, .wm-mouth-dizzy, .wm-dizzy-stars, .wm-zzz { opacity: 0; transition: opacity 0.2s ease; }
+.wm-mascot.wm-poked { animation: wm-jump 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+.wm-mascot.wm-poked .wm-eye-open, .wm-mascot.wm-poked .wm-mouth-normal { opacity: 0; }
+.wm-mascot.wm-poked .wm-eye-happy, .wm-mascot.wm-poked .wm-mouth-open { opacity: 1; }
+@keyframes wm-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97) translateY(1.5px); } }
+@keyframes wm-jump { 0% { transform: scale(1.16, 0.84); } 40% { transform: translateY(-22px) scale(0.92, 1.12); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wm-mascot, .wm-mascot * { animation: none !important; transition: none !important; } }
+.wm-perch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 520px; }
+.wm-anchor-card { padding: 14px 10px; border-radius: 12px; background: #131f38; border: 1px solid rgba(148,163,184,0.25); text-align: center; cursor: pointer; font-size: 12px; font-weight: 700; color: #e2e8f0; transition: border-color 0.2s; }
+.wm-anchor-card.is-active { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.22); }
+.wm-flyer { position: absolute; top: 0; left: 0; width: 66px; height: 66px; z-index: 5; pointer-events: none; }
+</style>
+
+<!-- Scroll-Perching / Waypoint Mascot (.wm-*) -->
+<div class="wm-stage" id="wmPerchStage" style="padding-top:68px;">
+  <div class="wm-mascot wm-flyer" id="wmPerchMascot"><svg class="wm-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g class="wm-dizzy-stars" fill="#fbbf24"><circle cx="32" cy="14" r="3.5"/><circle cx="50" cy="8" r="4"/><circle cx="68" cy="14" r="3.5"/></g><text class="wm-zzz" x="72" y="24" fill="#38bdf8" font-size="14" font-weight="900" font-family="sans-serif">Zzz</text><g class="wm-body"><polygon points="22,34 30,16 42,28" fill="#6366f1"/><polygon points="78,34 70,16 58,28" fill="#6366f1"/><rect x="20" y="24" width="60" height="62" rx="28" fill="#818cf8" stroke="#c7d2fe" stroke-width="3"/><ellipse cx="50" cy="68" rx="19" ry="15" fill="#e0e7ff"/><ellipse class="wm-blush" cx="29" cy="56" rx="5" ry="3" fill="#f43f5e" opacity="0.3"/><ellipse class="wm-blush" cx="71" cy="56" rx="5" ry="3" fill="#f43f5e" opacity="0.3"/><g class="wm-eye-open"><circle cx="38" cy="46" r="9.5" fill="#ffffff"/><circle cx="62" cy="46" r="9.5" fill="#ffffff"/><circle class="wm-pupil" cx="38" cy="46" r="4.5" fill="#0f172a"/><circle class="wm-pupil" cx="62" cy="46" r="4.5" fill="#0f172a"/></g><g class="wm-eye-sleep" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M31 47 Q38 53 45 47"/><path d="M55 47 Q62 53 69 47"/></g><g class="wm-eye-happy" stroke="#0f172a" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M31 48 Q38 40 45 48"/><path d="M55 48 Q62 40 69 48"/></g><g class="wm-eye-dizzy" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"><path d="M34 42 L42 50 M42 42 L34 50"/><path d="M58 42 L66 50 M66 42 L58 50"/></g><polygon class="wm-mouth-normal" points="45,54 55,54 50,62" fill="#f59e0b"/><circle class="wm-mouth-open" cx="50" cy="58" r="5" fill="#f59e0b"/><polygon class="wm-mouth-dizzy" points="45,56 55,56 50,62" fill="#f59e0b"/></g></svg></div>
+  <div class="wm-perch-grid">
+    <button type="button" class="wm-anchor-card is-active" data-wm-anchor>Anchor A</button>
+    <button type="button" class="wm-anchor-card" data-wm-anchor>Anchor B</button>
+    <button type="button" class="wm-anchor-card" data-wm-anchor>Anchor C</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const stage = document.getElementById(''wmPerchStage'');
+  const mascot = document.getElementById(''wmPerchMascot'');
+  const cards = Array.from(stage.querySelectorAll(''[data-wm-anchor]''));
+  let curX = 30, curY = 12;
+  function perch(el) {
+    cards.forEach((c) => c.classList.toggle(''is-active'', c === el));
+    const sr = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const tx = r.left - sr.left + r.width / 2 - 33;
+    const ty = r.top - sr.top - 52;
+    const sx = curX, sy = curY, cpX = (sx + tx) / 2, cpY = Math.min(sy, ty) - 36;
+    const t0 = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - t0) / 460);
+      const e = 1 - Math.pow(1 - t, 3), inv = 1 - e;
+      curX = inv*inv*sx + 2*inv*e*cpX + e*e*tx;
+      curY = inv*inv*sy + 2*inv*e*cpY + e*e*ty;
+      mascot.style.transform = ''translate3d('' + curX.toFixed(1) + ''px,'' + curY.toFixed(1) + ''px,0)'';
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  cards.forEach((c) => c.addEventListener(''click'', () => perch(c)));
+  setTimeout(() => perch(cards[0]), 60);
+})();
+</script>
+```',
+    true
+  ),
+  (
+    'ui-kit-wm-web-pet-shimeji',
+    'UI Kit 13 — Web Pet / Browser Shimeji Physics (.wm-*)',
+    'Maskot mini semi-otonom yang berjalan sendiri, bisa di-drag & drop dengan gravitasi, pantulan lantai, serta mode tidur Zzz.',
+    'guide',
+    'UI Kit',
+    'member',
+    6,
+    '## Ringkasan Komponen (Eksklusif Member)
+Komponen **Web Pet / Browser Shimeji** (`.wm-*`) menggunakan loop fisika `requestAnimationFrame` ringan (gravitasi, pantulan dinding/lantai, dan orientasi arah `scaleX`) sehingga maskot bisa berjalan bebas dan diseret lalu dijatuhkan oleh pengguna.
+
+## Cara Kustomisasi Cepat
+1. Ubah konstanta gravitasi `vy += 0.45` dan faktor pantulan `-vy * 0.35` untuk mengatur bobot karakter.
+2. Gunakan `touch-action: none` pada `.wm-pet` agar interaksi *drag & drop* mulus di layar sentuh mobile.
+3. Tambahkan tombol *Tidur* (`wm-sleeping`) untuk menghentikan kecepatan horizontal `vx` dan memunculkan animasi `Zzz`.
+
+## Kode Lengkap Siap Copy-Paste (HTML + CSS + Vanilla JS)
+```html
+<style>
+/* === INTERACTIVE WEB MASCOT BASE (.wm-*) === */
+.wm-stage {
+  min-height: 185px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), transparent 65%), #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.wm-mascot { width: 96px; height: 96px; cursor: pointer; user-select: none; will-change: transform; }
+.wm-svg { width: 100%; height: 100%; overflow: visible; }
+.wm-body { animation: wm-breathe 3s ease-in-out infinite; transform-origin: 50px 85px; }
+.wm-eye-sleep, .wm-eye-dizzy, .wm-eye-happy, .wm-mouth-open, .wm-mouth-dizzy, .wm-dizzy-stars, .wm-zzz { opacity: 0; transition: opacity 0.2s ease; }
+.wm-mascot.wm-poked { animation: wm-jump 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+.wm-mascot.wm-poked .wm-eye-open, .wm-mascot.wm-poked .wm-mouth-normal { opacity: 0; }
+.wm-mascot.wm-poked .wm-eye-happy, .wm-mascot.wm-poked .wm-mouth-open { opacity: 1; }
+@keyframes wm-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97) translateY(1.5px); } }
+@keyframes wm-jump { 0% { transform: scale(1.16, 0.84); } 40% { transform: translateY(-22px) scale(0.92, 1.12); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wm-mascot, .wm-mascot * { animation: none !important; transition: none !important; } }
+.wm-shimeji-box { position: relative; width: 100%; height: 190px; border-radius: 16px; background: #0f172a; border: 1px solid rgba(148,163,184,0.26); overflow: hidden; user-select: none; }
+.wm-floor { position: absolute; bottom: 0; left: 0; right: 0; height: 16px; background: repeating-linear-gradient(45deg, rgba(148,163,184,0.2), rgba(148,163,184,0.2) 8px, transparent 8px, transparent 16px); border-top: 1px solid rgba(148,163,184,0.35); }
+.wm-pet { position: absolute; width: 64px; height: 64px; cursor: grab; touch-action: none; }
+.wm-pet:active { cursor: grabbing; }
+</style>
+
+<!-- Web Pet / Browser Shimeji (.wm-*) -->
+<div class="wm-shimeji-box" id="wmShimejiBox">
+  <div class="wm-mascot wm-pet" id="wmPet" title="Seret & jatuhkan aku!"><svg class="wm-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g class="wm-dizzy-stars" fill="#fbbf24"><circle cx="32" cy="14" r="3.5"/><circle cx="50" cy="8" r="4"/><circle cx="68" cy="14" r="3.5"/></g><text class="wm-zzz" x="72" y="24" fill="#38bdf8" font-size="14" font-weight="900" font-family="sans-serif">Zzz</text><g class="wm-body"><path d="M16 68 C16 32, 30 22, 50 22 C70 22, 84 32, 84 68 C84 82, 74 88, 50 88 C26 88, 16 82, 16 68 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="3"/><ellipse cx="36" cy="36" rx="9" ry="5" fill="#ffffff" opacity="0.45" transform="rotate(-20 36 36)"/><ellipse class="wm-blush" cx="28" cy="60" rx="6" ry="3.5" fill="#be185d" opacity="0.35"/><ellipse class="wm-blush" cx="72" cy="60" rx="6" ry="3.5" fill="#be185d" opacity="0.35"/><g class="wm-eye-open"><circle cx="37" cy="52" r="7" fill="#ffffff"/><circle cx="63" cy="52" r="7" fill="#ffffff"/><circle class="wm-pupil" cx="37" cy="52" r="3.8" fill="#0f172a"/><circle class="wm-pupil" cx="63" cy="52" r="3.8" fill="#0f172a"/></g><g class="wm-eye-sleep" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M31 53 Q37 58 43 53"/><path d="M57 53 Q63 58 69 53"/></g><g class="wm-eye-happy" stroke="#0f172a" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M31 54 Q37 46 43 54"/><path d="M57 54 Q63 46 69 54"/></g><g class="wm-eye-dizzy" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"><path d="M33 48 L41 56 M41 48 L33 56"/><path d="M59 48 L67 56 M67 48 L59 56"/></g><path class="wm-mouth-normal" d="M44 63 Q50 68 56 63" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/><circle class="wm-mouth-open" cx="50" cy="66" r="5" fill="#0f172a"/><path class="wm-mouth-dizzy" d="M43 66 Q47 62 50 66 T57 66" stroke="#0f172a" stroke-width="2.8" fill="none" stroke-linecap="round"/></g></svg></div>
+  <div class="wm-floor"></div>
+</div>
+
+<script>
+(function() {
+  const box = document.getElementById(''wmShimejiBox'');
+  const pet = document.getElementById(''wmPet'');
+  if (!box || !pet) return;
+  let x = 36, y = 24, vx = 1.6, vy = 0, drag = false;
+  pet.addEventListener(''pointerdown'', (e) => { drag = true; pet.setPointerCapture(e.pointerId); });
+  window.addEventListener(''pointermove'', (e) => {
+    if (!drag) return;
+    const r = box.getBoundingClientRect();
+    x = Math.max(0, Math.min(r.width - 64, e.clientX - r.left - 32));
+    y = Math.max(0, Math.min(r.height - 80, e.clientY - r.top - 32));
+    vy = 0;
+  });
+  window.addEventListener(''pointerup'', () => { drag = false; });
+  function loop() {
+    const floorY = box.clientHeight - 16 - 64;
+    if (!drag) {
+      vy += 0.45; y += vy; x += vx;
+      if (x <= 4) { x = 4; vx = Math.abs(vx); }
+      if (x >= box.clientWidth - 68) { x = box.clientWidth - 68; vx = -Math.abs(vx); }
+      if (y >= floorY) { y = floorY; vy = vy > 3 ? -vy * 0.35 : 0; }
+    }
+    pet.style.transform = ''translate3d('' + x.toFixed(1) + ''px,'' + y.toFixed(1) + ''px,0) scaleX('' + (vx < 0 ? -1 : 1) + '')'';
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+```',
+    true
+  ),
+  (
+    'ui-kit-wm-playful-poke-lab',
+    'UI Kit 14 — Playful Micro-interaction & Poke Lab (.wm-*)',
+    'Easter egg interaksi lengkap: hover blush, klik tunggal lompat + dialog, double-click salto 360°, dan spam-click 5x combo meter DIZZY.',
+    'guide',
+    'UI Kit',
+    'member',
+    5,
+    '## Ringkasan Komponen (Eksklusif Member)
+Komponen **Playful Micro-interaction / Poke Lab** (`.wm-*`) menambahkan *delight* yang membuat pengguna betah: hover memunculkan pipi merona (*blush*), single-click memicu lompatan kaget, double-click memicu **salto 360°**, dan spam-click 5x cepat mengisi *combo meter* lalu memicu state **DIZZY**.
+
+## Cara Kustomisasi Cepat
+1. Sesuaikan ambang `combo >= 5` dan durasi reset `2200ms` agar tingkat kesulitan *easter egg* pas.
+2. Ganti teks pada array dialog untuk menyesuaikan gaya bahasa brand kamu.
+
+## Kode Lengkap Siap Copy-Paste (HTML + CSS + Vanilla JS)
+```html
+<style>
+/* === INTERACTIVE WEB MASCOT BASE (.wm-*) === */
+.wm-stage {
+  min-height: 185px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), transparent 65%), #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.wm-mascot { width: 96px; height: 96px; cursor: pointer; user-select: none; will-change: transform; }
+.wm-svg { width: 100%; height: 100%; overflow: visible; }
+.wm-body { animation: wm-breathe 3s ease-in-out infinite; transform-origin: 50px 85px; }
+.wm-eye-sleep, .wm-eye-dizzy, .wm-eye-happy, .wm-mouth-open, .wm-mouth-dizzy, .wm-dizzy-stars, .wm-zzz { opacity: 0; transition: opacity 0.2s ease; }
+.wm-mascot.wm-poked { animation: wm-jump 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+.wm-mascot.wm-poked .wm-eye-open, .wm-mascot.wm-poked .wm-mouth-normal { opacity: 0; }
+.wm-mascot.wm-poked .wm-eye-happy, .wm-mascot.wm-poked .wm-mouth-open { opacity: 1; }
+@keyframes wm-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97) translateY(1.5px); } }
+@keyframes wm-jump { 0% { transform: scale(1.16, 0.84); } 40% { transform: translateY(-22px) scale(0.92, 1.12); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wm-mascot, .wm-mascot * { animation: none !important; transition: none !important; } }
+.wm-mascot:hover .wm-blush { opacity: 0.9 !important; }
+.wm-mascot.wm-salto { animation: wm-salto 0.7s cubic-bezier(0.22,1,0.36,1); }
+.wm-mascot.wm-dizzy { animation: wm-wobble 0.55s ease-in-out infinite; }
+.wm-mascot.wm-dizzy .wm-eye-open, .wm-mascot.wm-dizzy .wm-mouth-normal { opacity: 0; }
+.wm-mascot.wm-dizzy .wm-eye-dizzy, .wm-mascot.wm-dizzy .wm-mouth-dizzy, .wm-mascot.wm-dizzy .wm-dizzy-stars { opacity: 1; }
+.wm-combo-badge { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; color: #f472b6; }
+@keyframes wm-salto { 0%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-30px) rotate(180deg)} 100%{transform:translateY(0) rotate(360deg)} }
+@keyframes wm-wobble { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
+</style>
+
+<!-- Playful Poke Lab (.wm-*) -->
+<div class="wm-stage">
+  <div class="wm-mascot" id="wmPokeMascot" title="Klik, Double-Click, atau Spam 5x!"><svg class="wm-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g class="wm-dizzy-stars" fill="#fbbf24"><circle cx="32" cy="14" r="3.5"/><circle cx="50" cy="8" r="4"/><circle cx="68" cy="14" r="3.5"/></g><text class="wm-zzz" x="72" y="24" fill="#38bdf8" font-size="14" font-weight="900" font-family="sans-serif">Zzz</text><g class="wm-body"><path d="M16 68 C16 32, 30 22, 50 22 C70 22, 84 32, 84 68 C84 82, 74 88, 50 88 C26 88, 16 82, 16 68 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="3"/><ellipse cx="36" cy="36" rx="9" ry="5" fill="#ffffff" opacity="0.45" transform="rotate(-20 36 36)"/><ellipse class="wm-blush" cx="28" cy="60" rx="6" ry="3.5" fill="#be185d" opacity="0.35"/><ellipse class="wm-blush" cx="72" cy="60" rx="6" ry="3.5" fill="#be185d" opacity="0.35"/><g class="wm-eye-open"><circle cx="37" cy="52" r="7" fill="#ffffff"/><circle cx="63" cy="52" r="7" fill="#ffffff"/><circle class="wm-pupil" cx="37" cy="52" r="3.8" fill="#0f172a"/><circle class="wm-pupil" cx="63" cy="52" r="3.8" fill="#0f172a"/></g><g class="wm-eye-sleep" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M31 53 Q37 58 43 53"/><path d="M57 53 Q63 58 69 53"/></g><g class="wm-eye-happy" stroke="#0f172a" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M31 54 Q37 46 43 54"/><path d="M57 54 Q63 46 69 54"/></g><g class="wm-eye-dizzy" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"><path d="M33 48 L41 56 M41 48 L33 56"/><path d="M59 48 L67 56 M67 48 L59 56"/></g><path class="wm-mouth-normal" d="M44 63 Q50 68 56 63" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/><circle class="wm-mouth-open" cx="50" cy="66" r="5" fill="#0f172a"/><path class="wm-mouth-dizzy" d="M43 66 Q47 62 50 66 T57 66" stroke="#0f172a" stroke-width="2.8" fill="none" stroke-linecap="round"/></g></svg></div>
+  <div class="wm-combo-badge" id="wmPokeStatus">Combo: 0 / 5 — Klik 2x untuk Salto!</div>
+</div>
+
+<script>
+(function() {
+  const m = document.getElementById(''wmPokeMascot'');
+  const st = document.getElementById(''wmPokeStatus'');
+  if (!m || !st) return;
+  let combo = 0, timer;
+  m.addEventListener(''click'', () => {
+    combo = Math.min(5, combo + 1);
+    clearTimeout(timer);
+    timer = setTimeout(() => { combo = 0; m.classList.remove(''wm-dizzy''); st.textContent = ''Combo: 0 / 5 — Klik 2x untuk Salto!''; }, 2200);
+    if (combo >= 5) {
+      m.classList.add(''wm-dizzy'');
+      st.textContent = ''DIZZY! (5 / 5) Bintangnya berputar~'';
+    } else {
+      m.classList.add(''wm-poked'');
+      st.textContent = ''Combo: '' + combo + '' / 5 — Hei, geli tau!'';
+      setTimeout(() => m.classList.remove(''wm-poked''), 520);
+    }
+  });
+  m.addEventListener(''dblclick'', () => {
+    m.classList.add(''wm-salto'');
+    st.textContent = ''Wihh! Salto 360 derajat!'';
+    setTimeout(() => m.classList.remove(''wm-salto''), 720);
+  });
+})();
+</script>
+```',
+    true
+  ),
+  (
+    'ui-kit-wm-state-machine-rig',
+    'UI Kit 15 — State-Machine Character Vector Rig / FSM (.wm-*)',
+    'Rig karakter SVG berbasis Finite State Machine 7 status (IDLE, HOVER, SCROLLING, PERCHED, POKED, DIZZY, SLEEPING) lengkap dengan Transition Log.',
+    'guide',
+    'UI Kit',
+    'member',
+    6,
+    '## Ringkasan Komponen (Eksklusif Member)
+Komponen **State-Machine Character Vector Rig** (`.wm-*`) memisahkan logika status karakter dari tampilan SVG melalui pola **Finite State Machine (FSM)**. Setiap perubahan state otomatis memperbarui ekspresi wajah, animasi tubuh, dan mencatat riwayat transisi secara deterministik.
+
+## Cara Kustomisasi Cepat
+1. Hubungkan fungsi `setWmState(nextState)` ke event nyata aplikasi seperti `fetch` loading (`thinking`), sukses form (`poked`), atau idle timer (`sleeping`).
+2. Seluruh state hanya mengganti class root `.wm-state-*`, sehingga performanya sangat ringan (tanpa re-render DOM berat).
+
+## Kode Lengkap Siap Copy-Paste (HTML + CSS + Vanilla JS)
+```html
+<style>
+/* === INTERACTIVE WEB MASCOT BASE (.wm-*) === */
+.wm-stage {
+  min-height: 185px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), transparent 65%), #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.wm-mascot { width: 96px; height: 96px; cursor: pointer; user-select: none; will-change: transform; }
+.wm-svg { width: 100%; height: 100%; overflow: visible; }
+.wm-body { animation: wm-breathe 3s ease-in-out infinite; transform-origin: 50px 85px; }
+.wm-eye-sleep, .wm-eye-dizzy, .wm-eye-happy, .wm-mouth-open, .wm-mouth-dizzy, .wm-dizzy-stars, .wm-zzz { opacity: 0; transition: opacity 0.2s ease; }
+.wm-mascot.wm-poked { animation: wm-jump 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+.wm-mascot.wm-poked .wm-eye-open, .wm-mascot.wm-poked .wm-mouth-normal { opacity: 0; }
+.wm-mascot.wm-poked .wm-eye-happy, .wm-mascot.wm-poked .wm-mouth-open { opacity: 1; }
+@keyframes wm-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97) translateY(1.5px); } }
+@keyframes wm-jump { 0% { transform: scale(1.16, 0.84); } 40% { transform: translateY(-22px) scale(0.92, 1.12); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wm-mascot, .wm-mascot * { animation: none !important; transition: none !important; } }
+.wm-state-sleeping .wm-eye-open { opacity: 0; }
+.wm-state-sleeping .wm-eye-sleep, .wm-state-sleeping .wm-zzz { opacity: 1; }
+.wm-state-dizzy .wm-eye-open, .wm-state-dizzy .wm-mouth-normal { opacity: 0; }
+.wm-state-dizzy .wm-eye-dizzy, .wm-state-dizzy .wm-mouth-dizzy, .wm-state-dizzy .wm-dizzy-stars { opacity: 1; }
+.wm-fsm-btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.wm-fsm-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: #131f38; color: #cbd5e1; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800; cursor: pointer; }
+.wm-fsm-btn.is-on { border-color: #38bdf8; color: #38bdf8; background: rgba(56,189,248,0.16); }
+.wm-fsm-log { font-family: ui-monospace, monospace; font-size: 11px; color: #94a3b8; }
+</style>
+
+<!-- State-Machine Character Vector Rig (.wm-*) -->
+<div class="wm-stage">
+  <div class="wm-mascot wm-state-idle" id="wmFsmMascot"><svg class="wm-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g class="wm-dizzy-stars" fill="#fbbf24"><circle cx="32" cy="14" r="3.5"/><circle cx="50" cy="8" r="4"/><circle cx="68" cy="14" r="3.5"/></g><text class="wm-zzz" x="72" y="24" fill="#38bdf8" font-size="14" font-weight="900" font-family="sans-serif">Zzz</text><g class="wm-body"><line x1="50" y1="24" x2="50" y2="12" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="10" r="5" fill="#fbbf24"/><rect x="18" y="24" width="64" height="58" rx="20" fill="#0ea5e9" stroke="#bae6fd" stroke-width="3"/><rect x="25" y="33" width="50" height="36" rx="12" fill="#0f172a"/><ellipse class="wm-blush" cx="31" cy="58" rx="4.5" ry="2.5" fill="#f472b6" opacity="0.25"/><ellipse class="wm-blush" cx="69" cy="58" rx="4.5" ry="2.5" fill="#f472b6" opacity="0.25"/><g class="wm-eye-open"><circle cx="39" cy="48" r="6.5" fill="#38bdf8"/><circle cx="61" cy="48" r="6.5" fill="#38bdf8"/><circle class="wm-pupil" cx="39" cy="48" r="3" fill="#ffffff"/><circle class="wm-pupil" cx="61" cy="48" r="3" fill="#ffffff"/></g><g class="wm-eye-sleep" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"><path d="M33 49 Q39 54 45 49"/><path d="M55 49 Q61 54 67 49"/></g><g class="wm-eye-happy" stroke="#34d399" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M33 50 Q39 43 45 50"/><path d="M55 50 Q61 43 67 50"/></g><g class="wm-eye-dizzy" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"><path d="M35 44 L43 52 M43 44 L35 52"/><path d="M57 44 L65 52 M65 44 L57 52"/></g><path class="wm-mouth-normal" d="M44 60 Q50 64 56 60" stroke="#38bdf8" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle class="wm-mouth-open" cx="50" cy="60" r="4.5" fill="#34d399"/><path class="wm-mouth-dizzy" d="M43 61 Q47 57 50 61 T57 61" stroke="#fbbf24" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg></div>
+  <div class="wm-fsm-btns" id="wmFsmBtns">
+    <button type="button" class="wm-fsm-btn is-on" data-st="idle">IDLE</button>
+    <button type="button" class="wm-fsm-btn" data-st="poked">POKED</button>
+    <button type="button" class="wm-fsm-btn" data-st="dizzy">DIZZY</button>
+    <button type="button" class="wm-fsm-btn" data-st="sleeping">SLEEPING</button>
+  </div>
+  <div class="wm-fsm-log" id="wmFsmLog">[INIT] BOOT &rarr; IDLE</div>
+</div>
+
+<script>
+(function() {
+  const m = document.getElementById(''wmFsmMascot'');
+  const log = document.getElementById(''wmFsmLog'');
+  const btns = Array.from(document.querySelectorAll(''#wmFsmBtns .wm-fsm-btn''));
+  let prev = ''IDLE'';
+  function setWmState(st) {
+    m.className = ''wm-mascot wm-state-'' + st + (st === ''poked'' ? '' wm-poked'' : '''');
+    btns.forEach((b) => b.classList.toggle(''is-on'', b.dataset.st === st));
+    const upper = st.toUpperCase();
+    log.textContent = ''[TRANSITION] '' + prev + '' -> '' + upper;
+    prev = upper;
+  }
+  btns.forEach((b) => b.addEventListener(''click'', () => setWmState(b.dataset.st)));
+})();
+</script>
+```',
+    true
+  )
+on conflict (slug) do update set
+  title = excluded.title,
+  excerpt = excluded.excerpt,
+  guide_type = excluded.guide_type,
+  category = excluded.category,
+  access_level = excluded.access_level,
+  reading_time_min = excluded.reading_time_min,
+  content_md = excluded.content_md,
+  is_published = excluded.is_published;
