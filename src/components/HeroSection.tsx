@@ -4,11 +4,15 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CalendarCheck,
+  CheckCircle2,
   Code2,
+  Copy,
   FileSpreadsheet,
   Layers,
+  Play,
   Search,
-  Store
+  Store,
+  TrendingUp
 } from 'lucide-react';
 import {
   LetterWaveText,
@@ -210,141 +214,318 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </p>
       </ScrollRevealBlock>
 
-      {/* 3 Preview Cards: Bertumpuk Rapi (Stacked Deck) di Mobile & Overlapping Fan di Desktop */}
-      <ScrollRevealBlock delay={0.08} className="relative max-w-4xl mx-auto mt-10 sm:mt-14 pt-2 pb-6 sm:pb-8">
-        <div className="flex flex-col items-center md:grid md:grid-cols-3 md:items-end gap-0">
-          {/* Card 1 (Back-Top on Mobile / Left Tilted on Desktop) — WebApps Katalog */}
-          <motion.button
-            type="button"
-            onClick={onExploreGallery}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.15 }}
-            whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-            className="group w-[90%] sm:w-[86%] md:w-auto text-left rounded-2xl bg-surface border border-border-subtle p-4 sm:p-5 shadow-[0_14px_32px_-14px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.4)] relative z-[1] md:-rotate-3 md:translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
-          >
-            <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-tangerine/20 text-accent-stroke">
-                <Store className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-bg-soft text-text-secondary tabular-nums">
-                {appsCount} WebApps
-              </span>
-            </div>
-            <p className="font-display font-bold text-sm text-text-primary">
-              Katalog WebApp UMKM
-            </p>
-            <p className="text-[11.5px] text-text-secondary mt-0.5 line-clamp-1">
-              Kasir, inventaris &amp; dasbor operasional
-            </p>
-            <div className="mt-3.5 space-y-2 pb-2 md:pb-0">
-              <div className="h-2 w-4/5 rounded-full bg-bg-soft" />
-              <div className="h-2 w-3/5 rounded-full bg-accent-tangerine/30" />
-              <div className="hidden md:grid grid-cols-2 gap-2 pt-1">
-                <div className="h-8 rounded-lg bg-bg-soft/80 border border-border-subtle/60" />
-                <div className="h-8 rounded-lg bg-bg-soft/80 border border-border-subtle/60" />
-              </div>
-            </div>
-          </motion.button>
-
-          {/* Card 2 (Middle Stacked on Mobile / Center Elevated on Desktop) — Panduan & UI Kit */}
-          <motion.button
-            type="button"
-            onClick={onOpenGuides}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.15 }}
-            whileHover={{ y: -10, scale: 1.03 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 26, delay: 0.06 }}
-            className="group w-[95%] sm:w-[92%] md:w-auto -mt-5 md:mt-0 relative z-[2] md:z-10 text-left rounded-2xl bg-surface border border-accent-tangerine/40 md:border-border-subtle p-4 sm:p-5 shadow-[0_20px_42px_-16px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_50px_-18px_rgba(0,0,0,0.5)] md:-translate-y-3 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
-          >
-            <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-mint/25 text-status-success-text">
-                <Layers className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-accent-cream text-on-accent-cream tabular-nums">
-                {guidesCount} Panduan &amp; UI Kit
-              </span>
-            </div>
-            <p className="font-display font-bold text-sm text-text-primary">
-              UI Kit Siap Copy-Paste
-            </p>
-            <p className="text-[11.5px] text-text-secondary mt-0.5 line-clamp-1">
-              Marquee, scrollytelling &amp; maskot interaktif
-            </p>
-            <div className="mt-3.5 rounded-xl bg-bg-soft/90 border border-border-subtle/70 p-2.5 sm:p-3 space-y-1.5 font-mono text-[10px] text-text-secondary">
-              <div className="flex items-center justify-between">
-                <span className="text-accent-stroke font-bold">.sd-pinned-*</span>
-                <span className="px-1.5 py-0.5 rounded bg-surface text-text-primary text-[9px]">
-                  Live Preview
+      {/* 3 Preview Cards: Kartu Menumpuk Premium (Kartu Tengah Layer Terdepan z-30 — Desktop & Mobile) */}
+      <ScrollRevealBlock delay={0.08} className="relative max-w-5xl mx-auto mt-10 sm:mt-14 pt-3 pb-6 sm:pb-10">
+        <div className="relative flex flex-col items-center md:flex-row md:items-center md:justify-center">
+          {/* Card 1 (Left Tilted Back Layer on Desktop / Top-Back on Mobile) — Katalog WebApp UMKM */}
+          <div className="relative z-10 w-[88%] sm:w-[82%] md:w-[34%] lg:w-[35%] md:-mr-10 lg:-mr-14 md:translate-y-4 md:-rotate-[6deg] transition-all duration-300 ease-out hover:z-40 md:hover:-translate-y-2 md:hover:-rotate-[2deg]">
+            <button
+              type="button"
+              onClick={onExploreGallery}
+              className="group w-full text-left rounded-[22px] bg-surface border border-border-subtle p-4 pb-9 md:p-4 lg:p-5 shadow-[0_18px_42px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.52)] hover:border-accent-tangerine/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+            >
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-tangerine/20 text-accent-stroke shrink-0">
+                    <Store className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display font-bold text-xs sm:text-sm text-text-primary leading-tight truncate">
+                      Katalog WebApp UMKM
+                    </span>
+                    <span className="block text-[10.5px] text-text-helper truncate">
+                      Kasir POS &amp; stok harian
+                    </span>
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-bg-soft text-text-secondary tabular-nums shrink-0">
+                  {appsCount} Apps
                 </span>
               </div>
-              <div className="h-2 w-full rounded bg-surface" />
-              <div className="h-2 w-3/4 rounded bg-surface" />
-            </div>
-          </motion.button>
 
-          {/* Card 3 (Front-Bottom Stacked on Mobile / Right Tilted on Desktop) — Webinar & Komunitas */}
-          <motion.button
-            type="button"
-            onClick={onOpenWebinars}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.15 }}
-            whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 26, delay: 0.12 }}
-            className="group w-full sm:w-[98%] md:w-auto -mt-5 md:mt-0 relative z-[3] md:z-[1] text-left rounded-2xl bg-surface border border-border-subtle p-4 sm:p-5 shadow-[0_22px_44px_-16px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.45)] md:rotate-3 md:-translate-x-4 md:translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
-          >
-            <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-sky/25 text-accent-sky-stroke">
-                <CalendarCheck className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-bg-soft text-text-secondary tabular-nums">
-                {upcomingWebinarsCount} Sesi Live
-              </span>
-            </div>
-            <p className="font-display font-bold text-sm text-text-primary">
-              Webinar &amp; Bedah Kode
-            </p>
-            <p className="text-[11.5px] text-text-secondary mt-0.5 line-clamp-1">
-              Jadwal rutin + arsip rekaman Member
-            </p>
-            <div className="mt-3.5 relative h-12 sm:h-14 flex items-end">
-              <svg
-                viewBox="0 0 180 48"
-                className="w-full h-11 sm:h-12 overflow-visible"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 38 L28 24 L56 30 L86 14 L118 22 L148 8 L178 18"
-                  stroke="var(--accent-stroke)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle
-                  cx="86"
-                  cy="14"
-                  r="4"
-                  fill="var(--accent-tangerine)"
-                  stroke="var(--bg-surface)"
-                  strokeWidth="2"
-                />
-              </svg>
-              <span className="absolute right-2 top-0 px-2 py-0.5 rounded-md bg-bg-soft border border-border-subtle font-mono text-[9.5px] font-bold text-text-primary shadow-sm">
-                Live · WIB
-              </span>
-            </div>
-          </motion.button>
+              {/* Mini Live POS Analytics Window */}
+              <div className="rounded-xl bg-bg-soft/85 dark:bg-[#191D2A] border border-border-subtle/80 overflow-hidden">
+                <div className="px-2.5 py-1.5 border-b border-border-subtle/70 bg-surface/75 dark:bg-[#202536] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1" aria-hidden="true">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF5F56]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFBD2E]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#27C93F]" />
+                  </div>
+                  <span className="font-mono text-[9px] text-text-helper truncate">
+                    kasir-umkm.app
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 font-mono text-[8.5px] font-bold text-status-success-text">
+                    <CheckCircle2 className="w-2.5 h-2.5" aria-hidden="true" />
+                    Sync
+                  </span>
+                </div>
+
+                <div className="p-2.5 sm:p-3 space-y-2.5">
+                  <div className="flex items-end justify-between gap-2">
+                    <div>
+                      <p className="text-[9.5px] font-semibold text-text-helper">Omzet Hari Ini</p>
+                      <p className="font-display font-extrabold text-sm sm:text-base text-text-primary tracking-tight tabular-nums leading-tight">
+                        Rp 4.820.000
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-status-success-bg text-status-success-text font-mono text-[9px] font-bold tabular-nums">
+                      <TrendingUp className="w-2.5 h-2.5" aria-hidden="true" />
+                      +18.4%
+                    </span>
+                  </div>
+
+                  {/* Mini Bar Spark Chart */}
+                  <div className="flex items-end gap-1.5 h-12 pt-1" aria-hidden="true">
+                    {[38, 54, 46, 72, 60, 86, 100].map((height, idx) => (
+                      <div
+                        key={idx}
+                        className="flex-1 h-full flex items-end rounded-sm bg-border-subtle/35 overflow-hidden"
+                      >
+                        <div
+                          className={`w-full rounded-t-sm transition-all duration-300 ${
+                            idx === 6
+                              ? 'bg-gradient-to-t from-[#F58B14] to-[#FFB866]'
+                              : idx >= 4
+                                ? 'bg-accent-tangerine/55'
+                                : 'bg-text-helper/25'
+                          }`}
+                          style={{ height: `${height}%` }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Mini Operational Row */}
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border-subtle/60 text-[10px]">
+                    <span className="font-semibold text-text-primary truncate">
+                      Kopi Susu Aren ×3
+                    </span>
+                    <span className="font-mono font-bold text-accent-stroke tabular-nums shrink-0">
+                      +Rp 54.000
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* Card 2 (CENTER FRONTMOST LAYER z-30 — Desktop & Mobile) — UI Kit & Panduan Interaktif */}
+          <div className="relative z-30 -mt-7 md:mt-0 w-[96%] sm:w-[90%] md:w-[41%] lg:w-[42%] md:-translate-y-3 transition-all duration-300 ease-out hover:-translate-y-5 hover:scale-[1.015]">
+            <button
+              type="button"
+              onClick={onOpenGuides}
+              className="group w-full text-left rounded-[24px] bg-surface border border-accent-tangerine/50 dark:border-accent-tangerine/40 ring-1 ring-black/[0.04] dark:ring-white/[0.08] p-4 sm:p-5 shadow-[0_30px_70px_-18px_rgba(15,23,42,0.28)] dark:shadow-[0_32px_76px_-16px_rgba(0,0,0,0.72)] hover:border-accent-tangerine transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+            >
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="inline-flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-accent-mint/30 text-status-success-text shrink-0">
+                    <Layers className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display font-extrabold text-sm sm:text-[15px] text-text-primary leading-tight truncate">
+                      UI Kit Siap Copy-Paste
+                    </span>
+                    <span className="block text-[11px] text-text-secondary truncate">
+                      Komponen interaktif, token &amp; motion
+                    </span>
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-accent-cream text-on-accent-cream tabular-nums shrink-0">
+                  {guidesCount} Panduan
+                </span>
+              </div>
+
+              {/* Premium Dark Component Inspector & Design Token Canvas */}
+              <div className="rounded-2xl bg-[#0F1322] text-white border border-slate-700/80 shadow-inner overflow-hidden">
+                {/* Studio Top Chrome */}
+                <div className="px-3 py-2 bg-[#161B2E] border-b border-white/10 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2 h-2 rounded-full bg-[#FF5F56]" />
+                    <span className="w-2 h-2 rounded-full bg-[#FFBD2E]" />
+                    <span className="w-2 h-2 rounded-full bg-[#27C93F]" />
+                  </div>
+                  <span className="font-mono text-[9.5px] font-semibold text-slate-300 truncate">
+                    HeroDeck.tsx · Studio
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 font-mono text-[8.5px] font-semibold text-sky-300">
+                    <Copy className="w-2.5 h-2.5" aria-hidden="true" />
+                    TSX
+                  </span>
+                </div>
+
+                {/* Interactive Canvas Stage with Dotted Grid & Figma Selection Frame */}
+                <div
+                  className="relative p-3 sm:p-3.5 space-y-2.5"
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px)',
+                    backgroundSize: '12px 12px'
+                  }}
+                >
+                  {/* Selected Component Preview Box with Blue Handles */}
+                  <div className="relative rounded-xl border border-sky-400/80 bg-gradient-to-br from-[#1C2644]/95 via-[#182039]/95 to-[#12172A]/95 p-2.5 sm:p-3 shadow-[0_12px_28px_-10px_rgba(56,189,248,0.35)]">
+                    {/* 4 Corner Selection Handles */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1 -left-1 w-2 h-2 rounded-[2px] bg-white border border-sky-500"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1 -right-1 w-2 h-2 rounded-[2px] bg-white border border-sky-500"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-1 -left-1 w-2 h-2 rounded-[2px] bg-white border border-sky-500"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-1 -right-1 w-2 h-2 rounded-[2px] bg-white border border-sky-500"
+                    />
+
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white">
+                        <span className="w-4 h-4 rounded-md bg-gradient-to-br from-[#FF9E2C] to-[#F58B14] inline-flex items-center justify-center text-[8px] font-black text-[#18181B]">
+                          G
+                        </span>
+                        Motion Kit v3
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 font-mono text-[8.5px] font-bold text-sky-300 tabular-nums">
+                        360 × 180
+                      </span>
+                    </div>
+
+                    {/* Design Token Swatches + Live Mini Curve */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
+                        <span className="w-4 h-4 rounded-full bg-[#FF9E2C] ring-2 ring-white/25" />
+                        <span className="w-4 h-4 rounded-full bg-[#38BDF8] ring-2 ring-white/20" />
+                        <span className="w-4 h-4 rounded-full bg-[#A78BFA] ring-2 ring-white/20" />
+                        <span className="w-4 h-4 rounded-full bg-[#34D399] ring-2 ring-white/20" />
+                      </div>
+                      <span className="font-mono text-[9px] text-emerald-300 font-semibold">
+                        60fps · GPU
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Clean Syntax-Highlighted Code Snippet */}
+                  <div className="rounded-lg bg-[#0A0D18]/90 border border-white/10 px-2.5 py-2 font-mono text-[9.5px] leading-relaxed text-slate-300">
+                    <div className="truncate">
+                      <span className="text-sky-400">&lt;StackedDeck</span>{' '}
+                      <span className="text-amber-300">layer</span>=
+                      <span className="text-emerald-300">&quot;front&quot;</span>
+                    </div>
+                    <div className="truncate pl-2.5">
+                      <span className="text-amber-300">theme</span>=
+                      <span className="text-violet-300">&quot;adaptive&quot;</span>{' '}
+                      <span className="text-sky-400">/&gt;</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between text-[11px] font-semibold text-text-secondary">
+                <span>Tailwind + Framer Motion</span>
+                <span className="inline-flex items-center gap-1 text-accent-stroke font-bold group-hover:translate-x-0.5 transition-transform">
+                  <span>Buka Kit</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </div>
+            </button>
+          </div>
+
+          {/* Card 3 (Right Tilted Back Layer on Desktop / Bottom-Back on Mobile) — Webinar & Bedah Kode */}
+          <div className="relative z-10 -mt-7 md:mt-0 w-[88%] sm:w-[82%] md:w-[34%] lg:w-[35%] md:-ml-10 lg:-ml-14 md:translate-y-4 md:rotate-[6deg] transition-all duration-300 ease-out hover:z-40 md:hover:-translate-y-2 md:hover:rotate-[2deg]">
+            <button
+              type="button"
+              onClick={onOpenWebinars}
+              className="group w-full text-left rounded-[22px] bg-surface border border-border-subtle p-4 pt-9 md:p-4 lg:p-5 shadow-[0_18px_42px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.52)] hover:border-accent-sky-stroke/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+            >
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-accent-sky/30 text-accent-sky-stroke shrink-0">
+                    <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display font-bold text-xs sm:text-sm text-text-primary leading-tight truncate">
+                      Webinar &amp; Bedah Kode
+                    </span>
+                    <span className="block text-[10.5px] text-text-helper truncate">
+                      Sesi live + arsip HD
+                    </span>
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-bg-soft text-text-secondary tabular-nums shrink-0">
+                  {upcomingWebinarsCount} Live
+                </span>
+              </div>
+
+              {/* Mini Live Studio & Video Player Preview */}
+              <div className="rounded-xl bg-gradient-to-br from-[#13192B] via-[#1B223C] to-[#0F1322] text-white border border-slate-700/80 p-2.5 sm:p-3 space-y-2.5 overflow-hidden">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/35 font-mono text-[8.5px] font-bold text-rose-200 tracking-wide">
+                    LIVE · WIB
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex -space-x-1.5" aria-hidden="true">
+                      <span className="w-4 h-4 rounded-full bg-[#FF9E2C] border border-[#13192B] text-[7.5px] font-extrabold text-[#18181B] inline-flex items-center justify-center">
+                        A
+                      </span>
+                      <span className="w-4 h-4 rounded-full bg-[#38BDF8] border border-[#13192B] text-[7.5px] font-extrabold text-[#0F172A] inline-flex items-center justify-center">
+                        R
+                      </span>
+                      <span className="w-4 h-4 rounded-full bg-[#A78BFA] border border-[#13192B] text-[7.5px] font-extrabold text-[#1E1B4B] inline-flex items-center justify-center">
+                        D
+                      </span>
+                    </div>
+                    <span className="font-mono text-[8.5px] text-slate-300 tabular-nums">
+                      HD 1080p
+                    </span>
+                  </div>
+                </div>
+
+                {/* Split Screen Stage: Code Demo + Speaker Tile */}
+                <div className="relative grid grid-cols-12 gap-1.5 h-16">
+                  <div className="col-span-7 rounded-lg bg-[#0A0E1A] border border-white/10 p-2 flex flex-col justify-between">
+                    <div className="space-y-1" aria-hidden="true">
+                      <div className="h-1.5 w-3/4 rounded-full bg-sky-400/65" />
+                      <div className="h-1.5 w-full rounded-full bg-white/20" />
+                      <div className="h-1.5 w-2/3 rounded-full bg-amber-300/60" />
+                    </div>
+                    <span className="font-mono text-[8px] text-emerald-300">Code.gs ✓</span>
+                  </div>
+
+                  <div className="col-span-5 rounded-lg bg-gradient-to-br from-[#2563EB]/45 to-[#7C3AED]/45 border border-white/15 p-1.5 flex flex-col items-center justify-center gap-1">
+                    <span className="w-6 h-6 rounded-full bg-white/20 border border-white/35 flex items-center justify-center shadow-sm">
+                      <Play className="w-2.5 h-2.5 fill-white text-white ml-0.5" aria-hidden="true" />
+                    </span>
+                    {/* Mini Audio Equalizer Bars */}
+                    <div className="flex items-end gap-0.5 h-2.5" aria-hidden="true">
+                      {[45, 95, 65, 100, 55].map((h, i) => (
+                        <span
+                          key={i}
+                          className="w-0.5 rounded-full bg-sky-300"
+                          style={{ height: `${h}%` }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Timeline Scrubber */}
+                <div className="space-y-1">
+                  <div className="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+                    <div className="w-3/5 h-full rounded-full bg-gradient-to-r from-[#38BDF8] via-[#818CF8] to-[#FBBF24]" />
+                  </div>
+                  <div className="flex items-center justify-between font-mono text-[8.5px] text-slate-300 tabular-nums">
+                    <span>Bedah Arsitektur</span>
+                    <span>24:18 / 60:00</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
         </div>
-
-        {/* Soft bottom fade-out mask ala Qatalog */}
-        <div
-          className="hidden md:block pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--bg-base)] via-[var(--bg-base)]/60 to-transparent z-10"
-          aria-hidden="true"
-        />
       </ScrollRevealBlock>
 
       {/* Compact Bottom Copy + Assemble-style Primary Pill CTA */}
