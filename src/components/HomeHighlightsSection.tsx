@@ -13,11 +13,9 @@ import {
   Layers,
   Lock,
   Play,
-  Rocket,
-  Sparkles,
+  ShieldCheck,
   Store,
-  UserCheck,
-  Zap
+  UserCheck
 } from 'lucide-react';
 import {
   ActiveTab,
@@ -129,7 +127,7 @@ const GuideVisualStage: React.FC<{
             <div className="p-3 space-y-2">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white shrink-0">
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
                 <div className="space-y-1 flex-1">
                   <div className="h-2 w-3/4 rounded-full bg-slate-200/90" />
@@ -177,7 +175,7 @@ const GuideVisualStage: React.FC<{
 
             <div className="flex flex-col items-center gap-1">
               <div className="w-11 h-11 rounded-2xl bg-surface border border-border-subtle shadow-sm flex items-center justify-center text-accent-stroke">
-                <Rocket className="w-5 h-5" aria-hidden="true" />
+                <Globe className="w-5 h-5" aria-hidden="true" />
               </div>
               <span className="font-mono text-[9px] font-bold text-text-helper">WebApp</span>
             </div>
@@ -210,7 +208,7 @@ const GuideVisualStage: React.FC<{
       </div>
 
       {isLocked && (
-        <div className="absolute inset-0 bg-bg-base/35 backdrop-blur-[2px] flex items-center justify-center z-10">
+        <div className="absolute inset-0 bg-bg-base/55 flex items-center justify-center z-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-badge-dark/90 text-on-badge-dark text-[11px] font-bold shadow-lg border border-white/15">
             <Lock className="w-3.5 h-3.5 text-accent-tangerine" aria-hidden="true" />
             <span>Pratinjau Member</span>
@@ -274,7 +272,7 @@ const WebinarPosterBanner: React.FC<{
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${
             isRecording
-              ? 'bg-white/15 text-white backdrop-blur-md border border-white/15'
+              ? 'bg-[#161B2E]/90 text-white border border-white/15'
               : 'bg-accent-mint text-on-accent-mint'
           }`}
         >
@@ -299,7 +297,7 @@ const WebinarPosterBanner: React.FC<{
 
       {isRecording ? (
         <div className="relative h-full w-full flex flex-col items-center justify-center gap-2 z-10">
-          <div className="w-14 h-14 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-xl transition-transform duration-300 group-hover:scale-110">
+          <div className="w-14 h-14 rounded-full bg-[#161B2E]/85 border border-white/25 flex items-center justify-center shadow-xl transition-transform duration-300 group-hover:scale-110">
             {isLockedRecording ? (
               <Lock className="w-6 h-6 text-amber-300" aria-hidden="true" />
             ) : (
@@ -551,7 +549,7 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => (isLockedRecording ? onOpenLogin() : onOpenWebinar(w.slug))}
-                          className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-full bg-bg-soft hover:bg-accent-tangerine hover:text-on-accent-tangerine text-text-primary text-xs font-bold transition-colors shrink-0"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-bg-soft hover:bg-accent-tangerine hover:text-on-accent-tangerine text-text-primary text-xs font-bold transition-colors shrink-0"
                         >
                           {isLockedRecording ? (
                             <>
@@ -687,7 +685,7 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
             <div className="h-full rounded-3xl bg-badge-dark text-on-badge-dark border border-border-subtle/40 p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 saas-card relative overflow-hidden">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 font-mono text-[9.5px] font-bold text-accent-tangerine">
-                  <Zap className="w-3 h-3" aria-hidden="true" />
+                  <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                   200 OK
                 </span>
                 <Database className="w-4 h-4 opacity-70" aria-hidden="true" />
@@ -732,7 +730,7 @@ export const HomeHighlightsSection: React.FC<HomeHighlightsSectionProps> = ({
                 {user ? (
                   <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
                 <span>{user ? 'Ruang Member Anda' : 'Keanggotaan Gaslyskills'}</span>
               </span>

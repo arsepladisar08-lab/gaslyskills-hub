@@ -236,16 +236,7 @@ values
     false,
     true
   )
-on conflict (slug) do update set
-  title = excluded.title,
-  summary = excluded.summary,
-  description_md = excluded.description_md,
-  category = excluded.category,
-  badge_type = excluded.badge_type,
-  app_url = excluded.app_url,
-  thumbnail_url = excluded.thumbnail_url,
-  is_featured = excluded.is_featured,
-  is_published = excluded.is_published;
+on conflict (slug) do nothing;
 
 insert into public.guides (slug, title, excerpt, content_md, guide_type, category, access_level, reading_time_min, is_published)
 values
@@ -403,15 +394,7 @@ values
     6,
     true
   )
-on conflict (slug) do update set
-  title = excluded.title,
-  excerpt = excluded.excerpt,
-  content_md = excluded.content_md,
-  guide_type = excluded.guide_type,
-  category = excluded.category,
-  access_level = excluded.access_level,
-  reading_time_min = excluded.reading_time_min,
-  is_published = excluded.is_published;
+on conflict (slug) do nothing;
 
 insert into public.webinars (slug, title, summary, speaker_name, scheduled_at, duration_min, status, recording_url)
 values
@@ -474,10 +457,7 @@ values
     }'::jsonb,
     'Edit judul strip Trust Marquee 2 baris dari CMS_SITE_CONFIG.'
   )
-on conflict (key) do update set
-  section = excluded.section,
-  value = excluded.value,
-  notes = excluded.notes;
+on conflict (key) do nothing;
 
 insert into public.media_assets (slot_key, label, drive_file_id, public_url, folder_name, mime_type)
 values
@@ -489,10 +469,7 @@ values
     'Gaslyskills-Media',
     'image/jpeg'
   )
-on conflict (slot_key) do update set
-  label = excluded.label,
-  public_url = excluded.public_url,
-  folder_name = excluded.folder_name;
+on conflict (slot_key) do nothing;
 
 -- Interactive Web Mascot UI Kit (5 Variasi Eksklusif Member)
 insert into public.guides (slug, title, excerpt, guide_type, category, access_level, reading_time_min, content_md, is_published)
@@ -937,12 +914,4 @@ Komponen **State-Machine Character Vector Rig** (`.wm-*`) memisahkan logika stat
 ```',
     true
   )
-on conflict (slug) do update set
-  title = excluded.title,
-  excerpt = excluded.excerpt,
-  guide_type = excluded.guide_type,
-  category = excluded.category,
-  access_level = excluded.access_level,
-  reading_time_min = excluded.reading_time_min,
-  content_md = excluded.content_md,
-  is_published = excluded.is_published;
+on conflict (slug) do nothing;

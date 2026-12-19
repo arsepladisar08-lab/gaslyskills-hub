@@ -38,7 +38,8 @@ import {
   readImageFileAsBase64,
   slugifyMediaSlot
 } from '../lib/driveMedia';
-import { DEFAULT_CATALOG_COVER, SEED_MEDIA_ASSETS } from '../data/seedData';
+import { DEFAULT_CATALOG_COVER } from '../lib/defaultSiteConfig';
+import { safeHttpUrl } from '../lib/safeUrl';
 import { AppShowcaseDetail, AppShowcaseListItem, GuideListItem, MediaAsset, WebinarListItem } from '../types/hub';
 
 interface AdminSectionProps {
@@ -85,7 +86,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   // GDrive Media Manager state
-  const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>(SEED_MEDIA_ASSETS);
+  const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
   const [loadingMedia, setLoadingMedia] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [syncingFolder, setSyncingFolder] = useState(false);
@@ -338,7 +339,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             <button
               type="button"
               onClick={() => setAdminTab('apps')}
-              className={`inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-full transition-colors ${
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl transition-colors ${
                 adminTab === 'apps'
                   ? 'bg-surface text-text-primary shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'
@@ -350,7 +351,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             <button
               type="button"
               onClick={() => setAdminTab('media')}
-              className={`inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-full transition-colors ${
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl transition-colors ${
                 adminTab === 'media'
                   ? 'bg-surface text-text-primary shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'
@@ -523,10 +524,12 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                       <img
                         src={asset.public_url}
                         alt={asset.label}
+                        width={640}
+                        height={360}
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
-                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-badge-dark/85 text-on-badge-dark font-mono text-[10px] font-bold backdrop-blur-sm">
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-badge-dark text-on-badge-dark font-mono text-[10px] font-bold">
                         slot:{asset.slot_key}
                       </span>
                     </div>
@@ -543,7 +546,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => void handleCopyMediaUrl(asset)}
-                          className="inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full bg-bg-soft hover:bg-accent-cream text-xs font-bold text-text-primary transition-colors"
+                          className="inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-xl bg-bg-soft hover:bg-accent-cream text-xs font-bold text-text-primary transition-colors"
                         >
                           {isCopied ? (
                             <>
@@ -665,7 +668,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari WebApp, kategori, atau ringkasan..."
                 aria-label="Cari WebApp di katalog admin"
-                className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-full bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper shadow-sm focus:outline-none focus:border-accent-tangerine"
+                className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-xl bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper shadow-sm focus:outline-none focus:border-accent-tangerine focus-visible:ring-2 focus-visible:ring-accent-tangerine/40"
               />
               {search && (
                 <button
@@ -747,13 +750,13 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => openEditDrawer(app)}
-                          className="inline-flex items-center gap-1 min-h-[38px] px-3.5 rounded-full border border-border-subtle text-xs font-bold text-text-primary hover:bg-bg-soft transition-colors"
+                          className="inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-xl border border-border-subtle text-xs font-bold text-text-primary hover:bg-bg-soft transition-colors"
                         >
                           <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                           Ubah
                         </button>
                         <a
-                          href={app.app_url}
+                          href={safeHttpUrl(app.app_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 min-h-[38px] px-3.5 rounded-full bg-bg-soft text-xs font-bold text-text-primary hover:bg-accent-tangerine hover:text-on-accent-tangerine transition-colors"
@@ -802,7 +805,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                     Ubah
                   </button>
                   <a
-                    href={app.app_url}
+                    href={safeHttpUrl(app.app_url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-xs font-bold text-accent-stroke"
@@ -827,7 +830,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.14 } }}
-            className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/55 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/60"
             onClick={(e) => {
               if (e.target === e.currentTarget) setDrawerOpen(false);
             }}
@@ -870,6 +873,8 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   <img
                     src={normalizeGDriveImageUrl(thumbnailUrl) || DEFAULT_CATALOG_COVER}
                     alt="Pratinjau kartu WebApp"
+                    width={160}
+                    height={90}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -907,8 +912,8 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                       setTitle(e.target.value);
                       if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: undefined }));
                     }}
-                    placeholder="Contoh: Sakuruma — Keuangan Keluarga"
-                    className={`min-h-[44px] px-3.5 rounded-xl border bg-surface text-sm font-medium text-text-primary focus:outline-none ${
+                    placeholder="Contoh: Sakuruma: Keuangan Keluarga"
+                    className={`min-h-[44px] px-3.5 rounded-xl border bg-surface text-sm font-medium text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine/50 ${
                       fieldErrors.title
                         ? 'border-status-danger-text'
                         : 'border-border-subtle focus:border-accent-tangerine'
@@ -974,7 +979,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                       if (fieldErrors.appUrl) setFieldErrors((p) => ({ ...p, appUrl: undefined }));
                     }}
                     placeholder="https://app.levelupmedia.workers.dev"
-                    className={`min-h-[44px] px-3.5 rounded-xl border bg-surface text-sm font-medium text-text-primary focus:outline-none ${
+                    className={`min-h-[44px] px-3.5 rounded-xl border bg-surface text-sm font-medium text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine/50 ${
                       fieldErrors.appUrl
                         ? 'border-status-danger-text'
                         : 'border-border-subtle focus:border-accent-tangerine'
@@ -1052,7 +1057,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                               : 'border-border-subtle opacity-80 hover:opacity-100'
                           }`}
                         >
-                          <img src={m.public_url} alt={m.label} className="w-full h-full object-cover" />
+                          <img src={m.public_url} alt={m.label} width={160} height={90} className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>

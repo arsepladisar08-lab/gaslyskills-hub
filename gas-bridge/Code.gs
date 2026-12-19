@@ -121,19 +121,8 @@ function doGet(e) {
   return jsonEnvelope_(
     'success',
     {
-      service: 'Gaslyskills Hub Full CMS & GDrive Media Bridge',
-      schemaVersion: '2.0.0',
-      actions: [
-        'sync.webinarRegistration',
-        'sync.memberSnapshot',
-        'media.list',
-        'media.upload',
-        'media.replace',
-        'media.delete',
-        'media.syncFolder',
-        'cms.pushAll',
-        'cms.pullAll'
-      ],
+      service: 'Gaslyskills Hub Bridge',
+      schemaVersion: '2.1.0',
       status: 'ready'
     },
     'Bridge aktif.',
@@ -172,20 +161,17 @@ function doPost(e) {
       let resultData = null;
 
       if (action === 'sync.webinarRegistration') {
-        resultData = appendSheetRow_('REKAP_WEBINAR', [
-          new Date().toISOString(),
-          String(payload.webinar_id || ''),
-          String(payload.attendee_email || ''),
-          String(payload.attendee_name || ''),
-          String(payload.status || 'REGISTERED')
-        ]);
-      } else if (action === 'sync.memberSnapshot') {
-        resultData = appendSheetRow_('REKAP_MEMBER', [
-          new Date().toISOString(),
-          String(payload.email || ''),
-          String(payload.full_name || ''),
-          String(payload.membership_status || 'PENDING')
-        ]);
+        resultData = appendWebinarRegistrationUnique_(payload);
+      } else if (action === 'sync.webinarRegistrationBatch') {
+        const rows = Array.isArray(payload.rows) ? payload.rows : [];
+        let appended = 0;
+        let skipped = 0;
+        rows.forEach(function (r) {
+          const res = appendWebinarRegistrationUnique_(r);
+          if (res.appended) appended++;
+          else skipped++;
+        });
+        resultData = { appended: appended, skipped: skipped, total: rows.length };
       } else if (action === 'media.list') {
         resultData = listDriveMediaFiles_();
       } else if (action === 'media.upload') {
@@ -314,13 +300,20 @@ function uploadDriveMedia_(payload) {
   const base64 = String(payload.base64Data || '').replace(/^data:[^;]+;base64,/, '');
   if (!base64) throw new Error('base64Data gambar wajib diisi.');
 
-  const mimeType = String(payload.mimeType || 'image/jpeg').trim();
+  const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  const mimeType = String(payload.mimeType || 'image/jpeg').trim().toLowerCase();
+  if (ALLOWED_MIMES.indexOf(mimeType) < 0) {
+    throw new Error('Tipe file tidak diizinkan: hanya JPEG, PNG, WebP, atau GIF.');
+  }
   const fileName = String(payload.fileName || ('gasly-' + Date.now() + '.jpg')).trim();
   const slotKey = slugifySlotKey_(payload.slotKey || fileName);
   const label = String(payload.label || fileName).trim();
 
   const folder = getOrCreateMediaFolder_();
   const bytes = Utilities.base64Decode(base64);
+  if (bytes.length > 5 * 1024 * 1024) {
+    throw new Error('Ukuran file melebihi batas maksimal 5 MB.');
+  }
   const blob = Utilities.newBlob(bytes, mimeType, fileName);
   const file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -344,7 +337,9 @@ function replaceDriveMedia_(payload) {
 
   if (oldFileId && oldFileId !== uploaded.drive_file_id) {
     try {
-      DriveApp.getFileById(oldFileId).setTrashed(true);
+      const oldFile = DriveApp.getFileById(oldFileId);
+      assertInMediaFolder_(oldFile);
+      oldFile.setTrashed(true);
     } catch (err) {
       console.warn('File lama tidak dapat dipindah ke Trash:', err);
     }
@@ -357,7 +352,9 @@ function deleteDriveMedia_(payload) {
   const slotKey = String(payload.slotKey || '').trim();
   if (driveFileId) {
     try {
-      DriveApp.getFileById(driveFileId).setTrashed(true);
+      const targetFile = DriveApp.getFileById(driveFileId);
+      assertInMediaFolder_(targetFile);
+      targetFile.setTrashed(true);
     } catch (err) {
       console.warn('Gagal memindahkan file GDrive ke Trash:', err);
     }
@@ -749,13 +746,64 @@ function readSheetObjects_(sheetName) {
   return list;
 }
 
+function safeCell_(v) {
+  const s = String(v == null ? '' : v);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+}
+
+function safeHttpUrl_(raw) {
+  const s = String(raw || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+
+function assertInMediaFolder_(file) {
+  const folder = getOrCreateMediaFolder_();
+  let ok = false;
+  const parents = file.getParents();
+  while (parents.hasNext()) {
+    if (parents.next().getId() === folder.getId()) {
+      ok = true;
+      break;
+    }
+  }
+  if (!ok) {
+    throw new Error('Operasi ditolak: file berada di luar folder media Gaslyskills.');
+  }
+}
+
+function appendWebinarRegistrationUnique_(payload) {
+  const headers = ['timestamp', 'registration_id', 'webinar_id', 'attendee_email', 'attendee_name', 'status'];
+  const sheet = ensureSheetWithHeaders_('REKAP_WEBINAR', headers);
+  const regId = String(payload.registration_id || '').trim();
+  if (regId && sheet.getLastRow() > 1) {
+    const existingIds = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues();
+    for (let i = 0; i < existingIds.length; i++) {
+      if (String(existingIds[i][0]).trim() === regId) {
+        return { sheet: 'REKAP_WEBINAR', appended: false, duplicate: true, registration_id: regId };
+      }
+    }
+  }
+  sheet.appendRow([
+    safeCell_(new Date().toISOString()),
+    safeCell_(regId),
+    safeCell_(payload.webinar_id || ''),
+    safeCell_(payload.attendee_email || ''),
+    safeCell_(payload.attendee_name || ''),
+    safeCell_(payload.status || 'REGISTERED')
+  ]);
+  return { sheet: 'REKAP_WEBINAR', appended: true, registration_id: regId };
+}
+
 function overwriteSheetRows_(sheetName, headers, dataRows) {
   const sheet = ensureSheetWithHeaders_(sheetName, headers);
   sheet.clearContents();
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   sheet.setFrozenRows(1);
   if (dataRows.length > 0) {
-    sheet.getRange(2, 1, dataRows.length, headers.length).setValues(dataRows);
+    const sanitized = dataRows.map(function (row) {
+      return row.map(safeCell_);
+    });
+    sheet.getRange(2, 1, sanitized.length, headers.length).setValues(sanitized);
   }
 }
 
@@ -787,7 +835,7 @@ function appendSheetRow_(sheetName, rowValues) {
   if (!sheet) {
     sheet = ss.insertSheet(sheetName);
   }
-  sheet.appendRow(rowValues);
+  sheet.appendRow(rowValues.map(safeCell_));
   return { sheet: sheetName, appended: true };
 }
 

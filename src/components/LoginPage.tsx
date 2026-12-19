@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Loader2,
   ShieldCheck,
-  Sparkles
+  Info
 } from 'lucide-react';
 import { ActiveTab, MemberProfile } from '../types/hub';
 import { BrandLogo } from './BrandLogo';
@@ -108,15 +107,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab('member')}
-                className="w-full min-h-[48px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[48px] px-6 rounded-xl bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Buka Ruang Member</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateTab('beranda')}
-                className="w-full min-h-[46px] px-6 rounded-full text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-bg-soft/70 transition-colors"
+                className="w-full min-h-[46px] px-6 rounded-xl text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-bg-soft/70 transition-colors"
               >
                 Kembali ke Beranda
               </button>
@@ -129,7 +127,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 whileTap={{ scale: 0.985 }}
                 disabled={submitting}
                 onClick={() => void handleSubmitLogin()}
-                className="w-full min-h-[50px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover disabled:opacity-70 text-sm font-bold inline-flex items-center justify-center gap-2.5 transition-colors"
+                className="w-full min-h-[50px] px-6 rounded-xl bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover disabled:opacity-70 text-sm font-bold inline-flex items-center justify-center gap-2.5 transition-colors"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -164,9 +162,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
               {!isLiveSupabase && (
                 <p className="text-xs text-text-helper flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-accent-stroke shrink-0" aria-hidden="true" />
+                  <Info className="w-3.5 h-3.5 text-accent-stroke shrink-0" aria-hidden="true" />
                   <span>
-                    Mode pratinjau lokal aktif — masuk instan sebagai akun demo Member Aktif.
+                    Mode pratinjau lokal aktif: masuk instan sebagai akun demo Member Aktif.
                   </span>
                 </p>
               )}
@@ -213,6 +211,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         <img
           src={heroSrc}
           alt="Ilustrasi ruang kerja digital Gaslyskills.hub"
+          width={1200}
+          height={900}
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div

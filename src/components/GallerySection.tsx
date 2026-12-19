@@ -1,3 +1,4 @@
+import { safeHttpUrl } from '../lib/safeUrl';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
@@ -163,14 +164,14 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
               onChange={(e) => setRawSearch(e.target.value)}
               placeholder="Cari WebApp atau kegunaan..."
               aria-label="Cari WebApp di galeri"
-              className="w-full min-h-[44px] pl-10 pr-9 py-2 rounded-full bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper shadow-sm focus:outline-none focus:border-accent-tangerine transition-colors"
+              className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-xl bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper shadow-sm focus:outline-none focus:border-accent-tangerine focus-visible:ring-2 focus-visible:ring-accent-tangerine/40 transition-colors"
             />
             {rawSearch && (
               <button
                 type="button"
                 aria-label="Hapus kata kunci"
                 onClick={() => setRawSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-bg-soft text-text-secondary hover:text-text-primary inline-flex items-center justify-center"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl text-text-secondary hover:text-text-primary hover:bg-bg-soft inline-flex items-center justify-center"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -314,7 +315,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setSelectedSlug(null);
             }}
@@ -375,6 +376,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                       <img
                         src={detailQuery.data.thumbnail_url}
                         alt={detailQuery.data.title}
+                        width={800}
+                        height={500}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -461,6 +464,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     <img
                       src={detailQuery.data.thumbnail_url}
                       alt={detailQuery.data.title}
+                      width={800}
+                      height={500}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -537,7 +542,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     <motion.a
                       whileHover={{ y: -1 }}
                       whileTap={{ scale: 0.96 }}
-                      href={detailQuery.data.app_url}
+                      href={safeHttpUrl(detailQuery.data.app_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"

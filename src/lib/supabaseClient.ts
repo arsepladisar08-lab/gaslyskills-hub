@@ -3,45 +3,142 @@ import {
   AppShowcaseListItem,
   GuideDetail,
   GuideListItem,
-  MemberProfile,
   HeroSiteConfig,
   MediaAsset,
+  MemberProfile,
   SiteSettingRow,
   TrustMarqueeConfig,
   WebinarListItem
 } from '../types/hub';
-import { DEFAULT_HERO_CONFIG, DEFAULT_TRUST_MARQUEE_CONFIG, SEED_APPS, SEED_GUIDES, SEED_MEDIA_ASSETS, SEED_WEBINARS } from '../data/seedData';
+import { DEFAULT_HERO_CONFIG, DEFAULT_TRUST_MARQUEE_CONFIG } from './defaultSiteConfig';
 
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
 
 export const isLiveSupabase = Boolean(supabaseUrl && supabaseAnonKey);
+export const isMisconfiguredProd = Boolean(import.meta.env.PROD && !isLiveSupabase);
 
 const TOKEN_STORAGE_KEY = 'gaslyskills_hub_access_token';
+const REFRESH_STORAGE_KEY = 'gaslyskills_hub_refresh_token';
+const EXPIRES_STORAGE_KEY = 'gaslyskills_hub_expires_at';
 const PAGE_SIZE = 24;
 
-function getAccessToken(): string | null {
+// Dynamic import seedData hanya saat pratinjau non-live agar chunk terpisah & tidak masuk bundle utama (T-02)
+async function loadPreviewSeed() {
+  return import('../data/seedData');
+}
+
+function storageGet(key: string): string | null {
   try {
-    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+    return window.sessionStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function setAccessToken(token: string | null): void {
+function storageSet(key: string, value: string | null): void {
   try {
-    if (token) {
-      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    if (value) {
+      window.sessionStorage.setItem(key, value);
     } else {
-      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      window.sessionStorage.removeItem(key);
     }
   } catch {
     // Abaikan jika sessionStorage dibatasi sandbox
   }
 }
 
-function buildHeaders(extra?: Record<string, string>): HeadersInit {
+function getAccessToken(): string | null {
+  return storageGet(TOKEN_STORAGE_KEY);
+}
+
+function getRefreshToken(): string | null {
+  return storageGet(REFRESH_STORAGE_KEY);
+}
+
+function getExpiresAt(): number {
+  const raw = storageGet(EXPIRES_STORAGE_KEY);
+  const parsed = raw ? Number(raw) : 0;
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function saveSessionTokens(params: {
+  accessToken: string | null;
+  refreshToken?: string | null;
+  expiresInSec?: number | null;
+}): void {
+  storageSet(TOKEN_STORAGE_KEY, params.accessToken);
+  if (params.accessToken === null) {
+    storageSet(REFRESH_STORAGE_KEY, null);
+    storageSet(EXPIRES_STORAGE_KEY, null);
+    return;
+  }
+  if (params.refreshToken !== undefined) {
+    storageSet(REFRESH_STORAGE_KEY, params.refreshToken);
+  }
+  if (params.expiresInSec && params.expiresInSec > 0) {
+    const expiresAt = Date.now() + params.expiresInSec * 1000;
+    storageSet(EXPIRES_STORAGE_KEY, String(expiresAt));
+  }
+}
+
+let refreshInFlight: Promise<boolean> | null = null;
+
+async function refreshSessionToken(): Promise<boolean> {
+  if (!isLiveSupabase) return false;
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return false;
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    try {
+      const res = await globalThis.fetch(`${supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: {
+          apikey: supabaseAnonKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ refresh_token: refreshToken })
+      });
+      if (!res.ok) {
+        saveSessionTokens({ accessToken: null });
+        return false;
+      }
+      const data = (await res.json()) as {
+        access_token?: string;
+        refresh_token?: string;
+        expires_in?: number;
+      };
+      if (!data.access_token) {
+        saveSessionTokens({ accessToken: null });
+        return false;
+      }
+      saveSessionTokens({
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || refreshToken,
+        expiresInSec: data.expires_in || 3600
+      });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+}
+
+async function ensureFreshToken(): Promise<void> {
   const token = getAccessToken();
+  const expiresAt = getExpiresAt();
+  if (token && expiresAt > 0 && Date.now() >= expiresAt - 60_000) {
+    await refreshSessionToken();
+  }
+}
+
+function buildHeaders(extra?: Record<string, string>, forceAnon = false): Record<string, string> {
+  const token = forceAnon ? null : getAccessToken();
   return {
     apikey: supabaseAnonKey,
     Authorization: `Bearer ${token || supabaseAnonKey}`,
@@ -51,11 +148,52 @@ function buildHeaders(extra?: Record<string, string>): HeadersInit {
 }
 
 /**
- * Menggunakan globalThis.fetch bawaan browser secara langsung (0% polyfill).
- * Aman 100% di Google AI Studio Preview (fetch bawaan getter-only) & Cloudflare Pages.
+ * Sanitasi istilah pencarian PostgREST agar karakter ,()"\\*% tidak mematahkan filter or=() (S-01).
  */
-async function restFetch(pathWithQuery: string, init?: RequestInit): Promise<Response> {
-  return globalThis.fetch(`${supabaseUrl}${pathWithQuery}`, init);
+function sanitizePostgrestSearch(raw: string): string {
+  return raw.replace(/[,()"\\*%]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Menggunakan globalThis.fetch bawaan browser secara langsung (0% polyfill).
+ * Jika sesi kedaluwarsa (HTTP 401), coba refresh token sekali; untuk request GET publik
+ * yang tetap 401, bersihkan token lalu ulangi sebagai anon agar halaman publik tidak rusak (T-03).
+ */
+async function restFetch(
+  pathWithQuery: string,
+  init?: RequestInit,
+  options?: { allowAnonRetry?: boolean }
+): Promise<Response> {
+  await ensureFreshToken();
+  const hadUserToken = Boolean(getAccessToken());
+  const firstRes = await globalThis.fetch(`${supabaseUrl}${pathWithQuery}`, init);
+
+  if (firstRes.status !== 401 || !hadUserToken) {
+    return firstRes;
+  }
+
+  const refreshed = await refreshSessionToken();
+  if (refreshed) {
+    const retryHeaders = new Headers(init?.headers);
+    const fresh = getAccessToken();
+    if (fresh) retryHeaders.set('Authorization', `Bearer ${fresh}`);
+    return globalThis.fetch(`${supabaseUrl}${pathWithQuery}`, {
+      ...init,
+      headers: retryHeaders
+    });
+  }
+
+  saveSessionTokens({ accessToken: null });
+  if (options?.allowAnonRetry) {
+    const anonHeaders = new Headers(init?.headers);
+    anonHeaders.set('Authorization', `Bearer ${supabaseAnonKey}`);
+    return globalThis.fetch(`${supabaseUrl}${pathWithQuery}`, {
+      ...init,
+      headers: anonHeaders
+    });
+  }
+
+  return firstRes;
 }
 
 export interface AuthSessionUser {
@@ -67,16 +205,23 @@ export interface AuthSessionUser {
 export async function getAuthSessionUser(): Promise<AuthSessionUser | null> {
   if (!isLiveSupabase) return null;
 
-  // Tangkap #access_token=... dari callback Google OAuth Supabase
+  // Tangkap #access_token=... & refresh_token=... & expires_in=... dari callback Google OAuth Supabase
   if (typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const tokenFromHash = hashParams.get('access_token');
+    const refreshFromHash = hashParams.get('refresh_token');
+    const expiresInRaw = hashParams.get('expires_in');
     if (tokenFromHash) {
-      setAccessToken(tokenFromHash);
+      saveSessionTokens({
+        accessToken: tokenFromHash,
+        refreshToken: refreshFromHash,
+        expiresInSec: expiresInRaw ? Number(expiresInRaw) : 3600
+      });
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }
 
+  await ensureFreshToken();
   const token = getAccessToken();
   if (!token) return null;
 
@@ -88,7 +233,7 @@ export async function getAuthSessionUser(): Promise<AuthSessionUser | null> {
     }
   });
   if (!res.ok) {
-    setAccessToken(null);
+    saveSessionTokens({ accessToken: null });
     return null;
   }
   const userJson = (await res.json()) as {
@@ -114,7 +259,7 @@ export async function signOutUser(): Promise<void> {
   const token = getAccessToken();
   if (isLiveSupabase && token) {
     try {
-      await restFetch('/auth/v1/logout', {
+      await globalThis.fetch(`${supabaseUrl}/auth/v1/logout`, {
         method: 'POST',
         headers: {
           apikey: supabaseAnonKey,
@@ -125,7 +270,7 @@ export async function signOutUser(): Promise<void> {
       // Tetap lanjut hapus sesi lokal
     }
   }
-  setAccessToken(null);
+  saveSessionTokens({ accessToken: null });
 }
 
 export async function fetchAppsPage(params: {
@@ -145,31 +290,33 @@ export async function fetchAppsPage(params: {
     if (params.category && params.category !== 'Semua') {
       qs.set('category', `eq.${params.category}`);
     }
-    if (params.search.trim()) {
-      const term = params.search.trim();
-      qs.set('or', `(title.ilike.*${term}*,summary.ilike.*${term}*)`);
+    const safeTerm = sanitizePostgrestSearch(params.search);
+    if (safeTerm) {
+      qs.set('or', `(title.ilike."*${safeTerm}*",summary.ilike."*${safeTerm}*")`);
     }
 
     const from = params.page * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
-    const res = await restFetch(`/rest/v1/apps_showcase?${qs.toString()}`, {
-      method: 'GET',
-      headers: buildHeaders({
-        Range: `${from}-${to}`,
-        Prefer: 'count=exact'
-      })
-    });
+    const res = await restFetch(
+      `/rest/v1/apps_showcase?${qs.toString()}`,
+      {
+        method: 'GET',
+        headers: buildHeaders({
+          Range: `${from}-${to}`,
+          Prefer: 'count=exact'
+        })
+      },
+      { allowAnonRetry: true }
+    );
     if (!res.ok) throw new Error(`Gagal memuat galeri (${res.status})`);
     const items = (await res.json()) as AppShowcaseListItem[];
     const contentRange = res.headers.get('content-range') || '';
     const totalMatch = contentRange.split('/')[1];
     const total = totalMatch && totalMatch !== '*' ? Number(totalMatch) : items.length;
-    if (items.length > 0 || params.page > 0 || (params.category && params.category !== 'Semua') || params.search.trim()) {
-      return { items, total };
-    }
-    // Tabel apps_showcase di Supabase masih kosong -> tampilkan starter data SEED_APPS
+    return { items, total };
   }
 
+  const { SEED_APPS } = await loadPreviewSeed();
   const q = params.search.trim().toLowerCase();
   const filtered = SEED_APPS.filter((item) => {
     const matchCat = params.category === 'Semua' || item.category === params.category;
@@ -187,12 +334,20 @@ export async function fetchAppsPage(params: {
 export async function fetchAppDetail(slug: string): Promise<AppShowcaseDetail | null> {
   if (isLiveSupabase) {
     const qs = new URLSearchParams({ select: '*', slug: `eq.${slug}` });
-    const res = await restFetch(`/rest/v1/apps_showcase?${qs.toString()}`, {
-      method: 'GET',
-      headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
-    });
-    if (res.ok) return (await res.json()) as AppShowcaseDetail;
+    const res = await restFetch(
+      `/rest/v1/apps_showcase?${qs.toString()}`,
+      {
+        method: 'GET',
+        headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
+      },
+      { allowAnonRetry: true }
+    );
+    if (res.status === 406 || res.status === 404) return null;
+    if (!res.ok) throw new Error(`Gagal memuat detail WebApp (${res.status})`);
+    return (await res.json()) as AppShowcaseDetail;
   }
+
+  const { SEED_APPS } = await loadPreviewSeed();
   return SEED_APPS.find((item) => item.slug === slug) || null;
 }
 
@@ -203,32 +358,50 @@ export async function fetchGuidesList(params: {
   if (isLiveSupabase) {
     const qs = new URLSearchParams({
       select: 'id,slug,title,excerpt,guide_type,category,access_level,reading_time_min',
-      is_published: 'eq.true',
       order: 'created_at.desc'
     });
     if (params.guideType !== 'all') {
       qs.set('guide_type', `eq.${params.guideType}`);
     }
-    if (params.search.trim()) {
-      const term = params.search.trim();
-      qs.set('or', `(title.ilike.*${term}*,excerpt.ilike.*${term}*)`);
+    const safeTerm = sanitizePostgrestSearch(params.search);
+    if (safeTerm) {
+      qs.set('or', `(title.ilike."*${safeTerm}*",excerpt.ilike."*${safeTerm}*")`);
     }
-    const res = await restFetch(`/rest/v1/guides?${qs.toString()}`, {
-      method: 'GET',
-      headers: buildHeaders()
-    });
+
+    // Baca dari view guides_teaser (S-04) agar non-member tetap melihat judul & excerpt panduan member
+    let res = await restFetch(
+      `/rest/v1/guides_teaser?${qs.toString()}`,
+      {
+        method: 'GET',
+        headers: buildHeaders()
+      },
+      { allowAnonRetry: true }
+    );
+    // Fallback aman ke tabel guides jika view guides_teaser belum dimigrasi di DB lama
+    if (res.status === 404) {
+      qs.set('is_published', 'eq.true');
+      res = await restFetch(
+        `/rest/v1/guides?${qs.toString()}`,
+        {
+          method: 'GET',
+          headers: buildHeaders()
+        },
+        { allowAnonRetry: true }
+      );
+    }
     if (!res.ok) throw new Error(`Gagal memuat panduan (${res.status})`);
-    const liveGuides = (await res.json()) as GuideListItem[];
-    if (liveGuides.length > 0 || params.guideType !== 'all' || params.search.trim()) {
-      return liveGuides;
-    }
+    return (await res.json()) as GuideListItem[];
   }
 
+  const { SEED_GUIDES } = await loadPreviewSeed();
   const q = params.search.trim().toLowerCase();
   return SEED_GUIDES.filter((g) => {
     const matchType = params.guideType === 'all' || g.guide_type === params.guideType;
     const matchQuery =
-      !q || g.title.toLowerCase().includes(q) || g.excerpt.toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
+      !q ||
+      g.title.toLowerCase().includes(q) ||
+      g.excerpt.toLowerCase().includes(q) ||
+      g.category.toLowerCase().includes(q);
     return matchType && matchQuery;
   }).map(({ content_md: _omit, updated_at: _omit2, ...rest }) => rest);
 }
@@ -239,13 +412,41 @@ export async function fetchGuideDetail(
 ): Promise<GuideDetail | null> {
   if (isLiveSupabase) {
     const qs = new URLSearchParams({ select: '*', slug: `eq.${slug}` });
-    const res = await restFetch(`/rest/v1/guides?${qs.toString()}`, {
-      method: 'GET',
-      headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
-    });
+    const res = await restFetch(
+      `/rest/v1/guides?${qs.toString()}`,
+      {
+        method: 'GET',
+        headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
+      },
+      { allowAnonRetry: true }
+    );
     if (res.ok) return (await res.json()) as GuideDetail;
+
+    // Jika diblokir RLS (406), ambil teaser dari view guides_teaser agar UI menampilkan kartu terkunci (S-04 & T-05)
+    if (res.status === 406 || res.status === 404) {
+      const teaserQs = new URLSearchParams({
+        select: 'id,slug,title,excerpt,guide_type,category,access_level,reading_time_min',
+        slug: `eq.${slug}`
+      });
+      const teaserRes = await restFetch(
+        `/rest/v1/guides_teaser?${teaserQs.toString()}`,
+        {
+          method: 'GET',
+          headers: buildHeaders({ Accept: 'application/vnd.pgrst.object+json' })
+        },
+        { allowAnonRetry: true }
+      );
+      if (teaserRes.ok) {
+        const teaser = (await teaserRes.json()) as GuideListItem;
+        return { ...teaser, content_md: null, updated_at: new Date().toISOString() };
+      }
+      return null;
+    }
+
+    throw new Error(`Gagal memuat detail panduan (${res.status})`);
   }
 
+  const { SEED_GUIDES } = await loadPreviewSeed();
   const found = SEED_GUIDES.find((g) => g.slug === slug);
   if (!found) return null;
   if (found.access_level === 'member' && !hasActiveMembership) {
@@ -260,14 +461,19 @@ export async function fetchWebinarsList(): Promise<WebinarListItem[]> {
       select: 'id,slug,title,summary,speaker_name,scheduled_at,duration_min,status,recording_url',
       order: 'scheduled_at.asc'
     });
-    const res = await restFetch(`/rest/v1/webinars?${qs.toString()}`, {
-      method: 'GET',
-      headers: buildHeaders()
-    });
+    const res = await restFetch(
+      `/rest/v1/webinars?${qs.toString()}`,
+      {
+        method: 'GET',
+        headers: buildHeaders()
+      },
+      { allowAnonRetry: true }
+    );
     if (!res.ok) throw new Error(`Gagal memuat webinar (${res.status})`);
-    const liveWebinars = (await res.json()) as WebinarListItem[];
-    if (liveWebinars.length > 0) return liveWebinars;
+    return (await res.json()) as WebinarListItem[];
   }
+
+  const { SEED_WEBINARS } = await loadPreviewSeed();
   return SEED_WEBINARS;
 }
 
@@ -378,21 +584,20 @@ export async function registerWebinarOneClick(params: {
   if (!res.ok) throw new Error(`Gagal mendaftar webinar (${res.status})`);
   const saved = (await res.json()) as { id?: string };
 
-  // Fire-and-forget outbox relay ke Google Sheets Bridge via Supabase Edge Function
-  void restFetch('/functions/v1/sync-sheets-outbox', {
-    method: 'POST',
-    headers: buildHeaders(),
-    body: JSON.stringify({
-      action: 'sync.webinarRegistration',
-      record_id: saved?.id,
-      payload: {
-        webinar_id: params.webinarId,
-        attendee_email: params.user.email,
-        attendee_name: params.user.full_name,
-        status: 'REGISTERED'
-      }
-    })
-  });
+  // Opsi B Real Outbox: picu relay dengan record_id saja (server membaca DB via RLS).
+  // Jika gagal sementara, baris tetap synced_to_sheets_at = null dan akan disapu oleh outbox.flush.
+  if (saved?.id) {
+    void restFetch('/functions/v1/sync-sheets-outbox', {
+      method: 'POST',
+      headers: buildHeaders(),
+      body: JSON.stringify({
+        action: 'sync.webinarRegistration',
+        record_id: saved.id
+      })
+    }).catch(() => {
+      // Aman: akan dicoba ulang oleh jadwal outbox.flush
+    });
+  }
 }
 
 export async function upsertAppShowcase(item: {
@@ -458,10 +663,14 @@ export async function fetchSiteSettings(): Promise<ResolvedSiteSettings> {
   };
   if (!isLiveSupabase) return defaults;
   try {
-    const res = await restFetch('/rest/v1/site_settings?select=key,section,value,notes', {
-      method: 'GET',
-      headers: buildHeaders()
-    });
+    const res = await restFetch(
+      '/rest/v1/site_settings?select=key,section,value,notes',
+      {
+        method: 'GET',
+        headers: buildHeaders()
+      },
+      { allowAnonRetry: true }
+    );
     if (!res.ok) return defaults;
     const rows = (await res.json()) as SiteSettingRow[];
     const heroRow = rows.find((r) => r.key === 'hero_config');
@@ -492,19 +701,15 @@ export async function fetchSiteSettings(): Promise<ResolvedSiteSettings> {
 
 export async function fetchMediaAssets(): Promise<MediaAsset[]> {
   if (isLiveSupabase) {
-    try {
-      const res = await restFetch(
-        '/rest/v1/media_assets?select=id,slot_key,label,drive_file_id,public_url,folder_name,mime_type,updated_at&order=updated_at.desc',
-        { method: 'GET', headers: buildHeaders() }
-      );
-      if (res.ok) {
-        const rows = (await res.json()) as MediaAsset[];
-        if (rows.length > 0) return rows;
-      }
-    } catch {
-      // fallback ke seed lokal
-    }
+    const res = await restFetch(
+      '/rest/v1/media_assets?select=id,slot_key,label,drive_file_id,public_url,folder_name,mime_type,updated_at&order=updated_at.desc',
+      { method: 'GET', headers: buildHeaders() },
+      { allowAnonRetry: true }
+    );
+    if (!res.ok) throw new Error(`Gagal memuat daftar media (${res.status})`);
+    return (await res.json()) as MediaAsset[];
   }
+  const { SEED_MEDIA_ASSETS } = await loadPreviewSeed();
   return SEED_MEDIA_ASSETS;
 }
 
@@ -608,6 +813,7 @@ export async function deleteGDriveMedia(asset: MediaAsset): Promise<void> {
 
 export async function syncGDriveMediaFolder(): Promise<{ count: number; folder: string }> {
   if (!isLiveSupabase) {
+    const { SEED_MEDIA_ASSETS } = await loadPreviewSeed();
     return { count: SEED_MEDIA_ASSETS.length, folder: 'Gaslyskills-Media (Pratinjau Lokal)' };
   }
   return callGDriveProxy<{ count: number; folder: string }>('media.syncFolder');
@@ -615,6 +821,7 @@ export async function syncGDriveMediaFolder(): Promise<{ count: number; folder: 
 
 export async function triggerSheetsCmsPush(): Promise<Record<string, number>> {
   if (!isLiveSupabase) {
+    const { SEED_APPS, SEED_GUIDES, SEED_WEBINARS } = await loadPreviewSeed();
     return { showcase: SEED_APPS.length, guides: SEED_GUIDES.length, webinars: SEED_WEBINARS.length };
   }
   return callGDriveProxy<Record<string, number>>('cms.pushAll');

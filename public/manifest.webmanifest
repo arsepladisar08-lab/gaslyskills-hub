@@ -1,5 +1,6 @@
 {
-  "name": "Gaslyskills.hub — Portal Komunitas & Galeri WebApps",
+  "id": "/",
+  "name": "Gaslyskills.hub: Portal Komunitas & Galeri WebApps",
   "short_name": "Gaslyskills",
   "description": "Portal komunitas, galeri WebApps siap pakai, panduan praktis, dan jadwal webinar ekosistem Gaslyskills.",
   "start_url": "/",
@@ -7,7 +8,7 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#FFFFFF",
-  "theme_color": "#FF9E2C",
+  "theme_color": "#FFFFFF",
   "lang": "id",
   "categories": ["productivity", "education", "business"],
   "icons": [

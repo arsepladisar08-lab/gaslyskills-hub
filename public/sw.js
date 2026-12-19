@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gaslyskills-hub-v1';
+const CACHE_NAME = 'gaslyskills-hub-shell-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -23,11 +23,12 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Jangan pernah cache endpoint Auth/API Supabase atau GAS
+  // Jangan pernah cache endpoint Auth/API Supabase, GAS, atau aset ber-hash Vite (/assets/)
   if (
     url.pathname.startsWith('/rest/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.startsWith('/functions/') ||
+    url.pathname.startsWith('/assets/') ||
     url.hostname.includes('supabase.co') ||
     url.hostname.includes('script.google.com')
   ) {
@@ -42,8 +43,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aset statis origin sama: stale-while-revalidate
-  if (url.origin === self.location.origin) {
+  // Hanya app shell origin sama (ikon, manifest) yang di-cache
+  if (url.origin === self.location.origin && APP_SHELL.includes(url.pathname)) {
     event.respondWith(
       caches.match(req).then((cached) => {
         const networkPromise = fetch(req)

@@ -12,8 +12,8 @@ import {
   Lock,
   Moon,
   Search,
+  LayoutGrid,
   ShieldCheck,
-  Sparkles,
   Sun,
   User,
   X
@@ -157,7 +157,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         icon: locked ? (
           <Lock className="w-4 h-4 text-text-helper" />
         ) : (
-          <Sparkles className="w-4 h-4 text-accent-stroke" />
+          <LayoutGrid className="w-4 h-4 text-accent-stroke" />
         ),
         run: () => (locked ? onOpenLogin() : onOpenAppUrl(app.app_url))
       };
@@ -316,7 +316,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm px-3 pt-16 sm:pt-24"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-3 pt-16 sm:pt-24"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -342,14 +342,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ketik perintah, cari WebApp, panduan, atau webinar..."
-                className="flex-1 bg-transparent text-sm font-medium text-text-primary placeholder:text-text-helper focus:outline-none"
+                className="flex-1 bg-transparent text-sm font-medium text-text-primary placeholder:text-text-helper focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine/60 rounded-lg px-1"
               />
               {query && (
                 <button
                   type="button"
                   aria-label="Bersihkan pencarian"
                   onClick={() => setQuery('')}
-                  className="p-1 rounded-full text-text-helper hover:text-text-primary hover:bg-bg-soft"
+                  className="min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded-xl text-text-helper hover:text-text-primary hover:bg-bg-soft"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>

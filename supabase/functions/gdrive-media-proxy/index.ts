@@ -1,18 +1,20 @@
-// GASLYSKILLS HUB — SUPABASE EDGE FUNCTION: gdrive-media-proxy
+// GASLYSKILLS HUB: SUPABASE EDGE FUNCTION gdrive-media-proxy
 // Proxy aman ber-autentikasi JWT Admin untuk mengelola gambar Google Drive
 // (upload, replace, delete, sync folder) dan memicu push CMS Sheets -> Supabase
 // tanpa pernah mengekspos GAS_BRIDGE_URL atau WEBHOOK_SHARED_SECRET ke browser.
 //
 // Deploy:
 //   supabase functions deploy gdrive-media-proxy
-// Secrets wajib (sama dengan sync-sheets-outbox):
+// Secrets wajib:
 //   supabase secrets set GAS_BRIDGE_URL="https://script.google.com/macros/s/.../exec"
 //   supabase secrets set WEBHOOK_SHARED_SECRET="<random-secret>"
+//   supabase secrets set ALLOWED_ORIGIN="https://gaslyskills-hub.pages.dev"
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+const ALLOWED_ORIGIN = Deno.env.get('ALLOWED_ORIGIN') || '*';
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
@@ -26,6 +28,21 @@ const ALLOWED_ACTIONS = new Set([
   'cms.pushAll',
   'cms.pullAll'
 ]);
+
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif'
+]);
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
+function estimateBase64Bytes(raw: string): number {
+  const cleaned = raw.replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
+  const padding = cleaned.endsWith('==') ? 2 : cleaned.endsWith('=') ? 1 : 0;
+  return Math.floor((cleaned.length * 3) / 4) - padding;
+}
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -88,11 +105,28 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 2. Validasi action
+    // 2. Validasi action & pembatasan upload media (S-07)
     const body = (await req.json()) as { action?: string; payload?: Record<string, unknown> };
     const action = String(body?.action || '');
     if (!ALLOWED_ACTIONS.has(action)) {
       return jsonResponse({ status: 'error', code: 'INVALID_ACTION', message: 'Action tidak diizinkan.' }, 400);
+    }
+
+    if (action === 'media.upload' || action === 'media.replace') {
+      const mimeType = String(body.payload?.mimeType || '').trim().toLowerCase();
+      const base64Data = String(body.payload?.base64Data || '');
+      if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+        return jsonResponse(
+          { status: 'error', code: 'INVALID_MIME', message: 'Hanya gambar JPEG, PNG, WebP, atau GIF yang diizinkan.' },
+          400
+        );
+      }
+      if (!base64Data || estimateBase64Bytes(base64Data) > MAX_UPLOAD_BYTES) {
+        return jsonResponse(
+          { status: 'error', code: 'PAYLOAD_TOO_LARGE', message: 'Ukuran gambar maksimal 5 MB.' },
+          413
+        );
+      }
     }
 
     // 3. Teruskan ke GAS Bridge (/exec) dengan secret server-side

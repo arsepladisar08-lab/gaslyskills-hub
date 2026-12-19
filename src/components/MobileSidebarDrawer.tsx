@@ -124,7 +124,7 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 lg:hidden flex bg-black/45 backdrop-blur-[3px]"
+          className="fixed inset-0 z-50 lg:hidden flex bg-black/55"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -158,7 +158,7 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelect('beranda')}
-                  className="inline-flex items-center gap-2.5 min-h-[40px]"
+                  className="inline-flex items-center gap-2.5 min-h-[44px]"
                 >
                   <BrandLogo size={32} className="rounded-[9px]" />
                   <span className="font-display font-extrabold text-base text-text-primary tracking-tight">
@@ -169,7 +169,7 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
                   type="button"
                   aria-label="Tutup sidebar"
                   onClick={onClose}
-                  className="w-9 h-9 rounded-full inline-flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-bg-soft transition-colors"
+                  className="w-11 h-11 rounded-xl inline-flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-bg-soft transition-colors"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>

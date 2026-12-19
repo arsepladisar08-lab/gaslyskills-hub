@@ -17,7 +17,6 @@ import {
   Lock,
   Search,
   Share2,
-  Sparkles,
   Type,
   X
 } from 'lucide-react';
@@ -407,7 +406,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                       <div className="rounded-2xl border border-border-subtle overflow-hidden bg-bg-soft/60">
                         <div className="px-4 py-2.5 border-b border-border-subtle bg-surface flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-text-primary">
-                            <Sparkles className="w-3.5 h-3.5 text-accent-stroke" aria-hidden="true" />
+                            <Eye className="w-3.5 h-3.5 text-accent-stroke" aria-hidden="true" />
                             Pratinjau Langsung Komponen UI Kit
                           </span>
                           <span className="font-mono text-[10px] font-semibold text-text-helper">
@@ -591,7 +590,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
             data-guide-mood="thinking"
             data-guide-tip="Cari panduan teknis atau tips cepat di sini."
             aria-label="Cari panduan atau tips"
-            className="w-full min-h-[44px] pl-10 pr-9 py-2 rounded-full bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper shadow-sm focus:outline-none focus:border-accent-tangerine transition-colors"
+            className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-xl bg-surface border border-border-subtle text-sm font-medium text-text-primary placeholder:text-text-helper shadow-sm focus:outline-none focus:border-accent-tangerine focus-visible:ring-2 focus-visible:ring-accent-tangerine/40 transition-colors"
           />
           {search && (
             <button
@@ -850,7 +849,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.14 } }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 p-0 sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setPreviewSlug(null);
             }}
@@ -924,7 +923,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                   <div className="rounded-2xl bg-accent-cream/55 border border-border-subtle p-6 space-y-4">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold">
                       <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                      Pratinjau Terbatas — Khusus Member Aktif
+                      Pratinjau Terbatas: Khusus Member Aktif
                     </div>
                     <p className="text-sm text-text-primary leading-relaxed">
                       {previewDetail.excerpt}

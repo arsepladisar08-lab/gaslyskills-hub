@@ -567,7 +567,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
         {bubbleOpen && (
           <div
             id="genie-bubble"
-            className="pointer-events-auto max-w-[190px] bg-surface/95 backdrop-blur-md border border-border-subtle rounded-full pl-3 pr-2 py-1.5 shadow-lg flex items-center gap-1.5"
+            className="pointer-events-auto max-w-[196px] bg-surface border border-border-subtle rounded-full pl-3 pr-2 py-1.5 shadow-lg flex items-center gap-1.5"
           >
             <p className="text-[11px] leading-tight font-bold text-text-primary whitespace-nowrap truncate">
               {message}
@@ -579,7 +579,7 @@ export const FoxMascot: React.FC<FoxMascotProps> = ({ activeTab }) => {
                 e.stopPropagation();
                 setBubbleOpen(false);
               }}
-              className="inline-flex items-center justify-center w-4 h-4 rounded-full text-text-helper hover:text-text-primary shrink-0"
+              className="relative inline-flex items-center justify-center w-5 h-5 rounded-full text-text-helper hover:text-text-primary shrink-0 after:content-[''] after:absolute after:-inset-3"
             >
               <X className="w-3 h-3" aria-hidden="true" />
             </button>

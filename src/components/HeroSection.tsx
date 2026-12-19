@@ -8,7 +8,6 @@ import {
   FileSpreadsheet,
   Layers,
   Search,
-  Sparkles,
   Store
 } from 'lucide-react';
 import {
@@ -152,7 +151,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
           className="hidden lg:flex absolute right-5 xl:right-12 top-[360px] p-3 rounded-2xl bg-surface border border-border-subtle shadow-[0_16px_32px_-12px_rgba(15,23,42,0.16)] items-center justify-center"
         >
-          <Sparkles className="w-5 h-5 text-accent-rose" />
+          <Layers className="w-5 h-5 text-accent-rose" />
         </motion.div>
       </div>
 
@@ -168,7 +167,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Interactive Floating Search Bar dengan Typewriter + Blinking Cursor */}
         <form
           onSubmit={handleQuickSearch}
-          className="w-full max-w-2xl mt-7 sm:mt-10 p-1.5 sm:p-2 pl-3.5 sm:pl-5 rounded-2xl bg-surface border border-border-subtle shadow-[0_20px_48px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.45)] flex items-center gap-2 focus-within:border-accent-tangerine transition-colors"
+          className="w-full max-w-2xl mt-7 sm:mt-10 p-1.5 sm:p-2 pl-3.5 sm:pl-5 rounded-2xl bg-surface border border-border-subtle shadow-[0_20px_48px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.45)] flex items-center gap-2 focus-within:border-accent-tangerine focus-within:ring-2 focus-within:ring-accent-tangerine/40 transition-colors"
         >
           <Search className="w-4 h-4 text-text-helper shrink-0" aria-hidden="true" />
           <div className="relative flex-1 min-w-0">
@@ -191,9 +190,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             type="submit"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 rounded-xl bg-badge-dark text-on-badge-dark text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 sm:px-5 rounded-xl bg-badge-dark text-on-badge-dark text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity"
           >
-            <span>Jelajahi</span>
+            <span>Cari WebApp</span>
           </motion.button>
         </form>
 

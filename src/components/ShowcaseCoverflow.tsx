@@ -9,7 +9,7 @@ import {
   X
 } from 'lucide-react';
 import '../styles/showcase-coverflow.css';
-import { SEED_APPS } from '../data/seedData';
+import { safeHttpUrl } from '../lib/safeUrl';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
 
 export interface ShowcaseCoverflowItem {
@@ -45,7 +45,7 @@ interface ShowcaseCoverflowProps {
 // ============================================================================
 // [DATA KATALOG] Tersambung langsung ke SEED_APPS (13 aplikasi katalog)
 // ============================================================================
-export const DUMMY_SHOWCASE_ITEMS: ShowcaseCoverflowItem[] = SEED_APPS;
+export const DUMMY_SHOWCASE_ITEMS: ShowcaseCoverflowItem[] = [];
 
 const FULL_SLOTS = [-3, -2, -1, 0, 1, 2, 3] as const;
 
@@ -448,6 +448,8 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                 <img
                   src={item.thumbnail_url}
                   alt={item.title}
+                  width={640}
+                  height={400}
                   loading="lazy"
                   draggable={false}
                 />
@@ -518,7 +520,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="coverflow-modal-title"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setPreviewItem(null);
           }}
@@ -555,6 +557,8 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
               <img
                 src={previewItem.thumbnail_url}
                 alt={previewItem.title}
+                width={800}
+                height={500}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -603,7 +607,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
               </button>
 
               <a
-                href={previewItem.app_url}
+                href={safeHttpUrl(previewItem.app_url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"

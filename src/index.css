@@ -152,6 +152,30 @@ h1, h2, h3 {
   text-wrap: balance;
 }
 
+/* Base Interaction Affordances (R-39) */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
 /* Skip Link — First Tab Stop (WCAG 2.1 AA + tasteskill keyboard gate) */
 .skip-link {
   position: fixed;

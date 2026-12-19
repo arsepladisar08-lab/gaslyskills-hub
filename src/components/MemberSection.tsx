@@ -1,3 +1,4 @@
+import { safeHttpUrl } from '../lib/safeUrl';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -12,8 +13,7 @@ import {
   ExternalLink,
   LogIn,
   PlayCircle,
-  ShieldCheck,
-  Sparkles
+  ShieldCheck
 } from 'lucide-react';
 import { buildGoogleCalendarUrl, downloadWebinarIcs } from '../lib/calendarLinks';
 import {
@@ -245,7 +245,7 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
         {tab === 'favorites' ? (
           totalFavorites === 0 ? (
             <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-3 saas-card">
-              <Sparkles className="w-6 h-6 text-accent-stroke mx-auto" aria-hidden="true" />
+              <Bookmark className="w-6 h-6 text-accent-stroke mx-auto" aria-hidden="true" />
               <p className="font-display font-bold text-base text-text-primary">
                 Belum ada favorit tersimpan
               </p>
@@ -312,7 +312,7 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
                     </span>
                   ) : (
                     <a
-                      href={app.app_url}
+                      href={safeHttpUrl(app.app_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-sm font-bold text-accent-stroke hover:underline"
@@ -402,7 +402,7 @@ export const MemberSection: React.FC<MemberSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenWebinar(w.slug)}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shadow-sm"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shadow-sm"
                   >
                     <PlayCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{w.status === 'completed' ? 'Tonton Rekaman' : 'Detail Sesi'}</span>

@@ -421,7 +421,7 @@ export const WorkflowTimelineSection: React.FC = () => {
                   key={phase.step}
                   type="button"
                   onClick={() => scrollToPhase(idx)}
-                  className={`flex-1 min-h-[46px] rounded-2xl px-3 sm:px-4 py-2 border text-left transition-all duration-300 flex flex-col justify-center gap-1.5 focus:outline-none ${
+                  className={`flex-1 min-h-[46px] rounded-2xl px-3 sm:px-4 py-2 border text-left transition-all duration-300 flex flex-col justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine ${
                     isCurrent
                       ? 'bg-surface border-accent-tangerine/80 shadow-md'
                       : isRevealed

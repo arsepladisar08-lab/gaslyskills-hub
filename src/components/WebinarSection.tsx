@@ -1,3 +1,4 @@
+import { safeHttpUrl } from '../lib/safeUrl';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
@@ -14,8 +15,8 @@ import {
   Info,
   Lock,
   PlayCircle,
+  Radio,
   Share2,
-  Sparkles,
   UserCheck,
   Video,
   X
@@ -231,7 +232,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
             </button>
             {canWatch && watchingWebinar.recording_url && !(player.kind === 'external' && player.isPlaceholder) && (
               <a
-                href={watchingWebinar.recording_url}
+                href={safeHttpUrl(watchingWebinar.recording_url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-bg-soft border border-border-subtle text-xs font-bold text-text-primary hover:bg-accent-cream transition-colors"
@@ -546,7 +547,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                   <div className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-accent-cream text-on-accent-cream text-xs font-bold">
-                        <Sparkles className="w-3 h-3" aria-hidden="true" />
+                        <Radio className="w-3 h-3" aria-hidden="true" />
                         {w.status === 'upcoming' ? 'Live Workshop' : 'Rekaman Sesi'}
                       </span>
                       {w.status === 'upcoming' && countdownBadge && (
@@ -668,7 +669,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setSelectedWebinar(null);
             }}

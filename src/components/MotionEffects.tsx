@@ -8,19 +8,26 @@ export const MaskedSlideUpText: React.FC<{
   children: React.ReactNode;
   className?: string;
   delay?: number;
-}> = ({ children, className = '', delay = 0 }) => (
-  <span className={`inline-block overflow-hidden align-bottom ${className}`}>
-    <motion.span
-      className="inline-block will-change-transform"
-      initial={{ y: '105%', opacity: 0 }}
-      whileInView={{ y: '0%', opacity: 1 }}
-      viewport={{ once: false, amount: 0.25 }}
-      transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
+}> = ({ children, className = '', delay = 0 }) => {
+  const wrapperRef = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(wrapperRef, { once: false, amount: 'some' });
+
+  return (
+    <span
+      ref={wrapperRef}
+      className={`inline-block max-w-full overflow-hidden align-top pt-[0.08em] -mt-[0.08em] pb-[0.2em] -mb-[0.2em] px-[0.04em] -mx-[0.04em] ${className}`}
     >
-      {children}
-    </motion.span>
-  </span>
-);
+      <motion.span
+        className="inline-block will-change-transform"
+        initial={{ y: '125%', opacity: 0 }}
+        animate={isInView ? { y: '0%', opacity: 1 } : { y: '125%', opacity: 0 }}
+        transition={{ duration: 0.48, delay: isInView ? delay : 0, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+};
 
 /**
  * 2. Marker Highlight Behind Text (Animated pastel brush sweep)

@@ -1,5 +1,5 @@
--- GASLYSKILLS HUB — SUPABASE POSTGRESQL SCHEMA, INDEXES, TRIGGERS & RLS
--- Architecture Tier: TIER_3_HYBRID_SAAS (GASLY v3.5.0)
+-- GASLYSKILLS HUB: SUPABASE POSTGRESQL SCHEMA, INDEXES, TRIGGERS, VIEWS & RLS
+-- Architecture Tier: TIER_3_HYBRID_SAAS (GASLY v3.6.0)
 -- Region disarankan: ap-southeast-1 (Singapura)
 
 create extension if not exists "pgcrypto";
@@ -75,7 +75,7 @@ create table if not exists public.member_favorites (
   unique (user_id, target_type, target_id)
 );
 
--- 6. Tabel Pendaftaran Webinar (dengan jejak sinkronisasi Google Sheets)
+-- 6. Tabel Pendaftaran Webinar (dengan jejak sinkronisasi Google Sheets Outbox)
 create table if not exists public.webinar_registrations (
   id uuid primary key default gen_random_uuid(),
   webinar_id uuid not null references public.webinars(id) on delete cascade,
@@ -95,9 +95,9 @@ create index if not exists idx_webinars_schedule on public.webinars (status, sch
 create index if not exists idx_favorites_user on public.member_favorites (user_id);
 create index if not exists idx_webinar_reg_sync on public.webinar_registrations (synced_to_sheets_at) where synced_to_sheets_at is null;
 
--- Trigger otomatis updated_at
+-- Trigger otomatis updated_at (hardened search_path)
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin
   new.updated_at = now();
   return new;
@@ -143,6 +143,38 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- Trigger server-side untuk mengisi email/nama peserta dari member_profiles (mencegah spoofing klien)
+create or replace function public.populate_webinar_registration_attendee()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_email text;
+  v_name text;
+begin
+  select email, full_name into v_email, v_name
+  from public.member_profiles
+  where id = new.user_id;
+
+  if v_email is not null and v_email <> '' then
+    new.attendee_email := v_email;
+  end if;
+  if v_name is not null and v_name <> '' then
+    new.attendee_name := v_name;
+  end if;
+
+  if tg_op = 'INSERT' then
+    new.status := 'REGISTERED';
+    new.synced_to_sheets_at := null;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_webinar_reg_attendee on public.webinar_registrations;
+create trigger trg_webinar_reg_attendee
+  before insert or update on public.webinar_registrations
+  for each row execute procedure public.populate_webinar_registration_attendee();
+
 -- Aktifkan RLS pada semua tabel
 alter table public.member_profiles enable row level security;
 alter table public.apps_showcase enable row level security;
@@ -151,9 +183,9 @@ alter table public.webinars enable row level security;
 alter table public.member_favorites enable row level security;
 alter table public.webinar_registrations enable row level security;
 
--- Fungsi helper cek status member aktif & admin
+-- Fungsi helper cek status member aktif & admin (hardened set search_path = public, S-04)
 create or replace function public.is_active_member()
-returns boolean language sql stable security definer as $$
+returns boolean language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from public.member_profiles
     where id = auth.uid() and membership_status = 'ACTIVE'
@@ -161,12 +193,30 @@ returns boolean language sql stable security definer as $$
 $$;
 
 create or replace function public.is_admin()
-returns boolean language sql stable security definer as $$
+returns boolean language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from public.member_profiles
     where id = auth.uid() and role = 'ADMIN'
   );
 $$;
+
+-- View teaser panduan tanpa content_md agar non-member tetap dapat melihat judul & excerpt (S-04)
+create or replace view public.guides_teaser
+with (security_invoker = false) as
+  select
+    id,
+    slug,
+    title,
+    excerpt,
+    guide_type,
+    category,
+    access_level,
+    reading_time_min,
+    created_at
+  from public.guides
+  where is_published = true;
+
+grant select on public.guides_teaser to anon, authenticated;
 
 -- Kebijakan RLS (idempotent drop + create)
 drop policy if exists "Publik baca apps terbit" on public.apps_showcase;

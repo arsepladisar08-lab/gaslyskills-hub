@@ -6,18 +6,15 @@ import {
   ArrowLeft,
   CheckCircle2,
   Keyboard,
+  Info,
   Lock,
-  Sparkles,
   X
 } from 'lucide-react';
 import { ActiveTab, AppShowcaseListItem, MemberProfile } from './types/hub';
 import {
   DEFAULT_HERO_CONFIG,
-  DEFAULT_TRUST_MARQUEE_CONFIG,
-  SEED_APPS,
-  SEED_GUIDES,
-  SEED_WEBINARS
-} from './data/seedData';
+  DEFAULT_TRUST_MARQUEE_CONFIG
+} from './lib/defaultSiteConfig';
 import {
   fetchAppsPage,
   fetchCurrentMemberProfile,
@@ -28,6 +25,7 @@ import {
   fetchWebinarsList,
   getAuthSessionUser,
   isLiveSupabase,
+  isMisconfiguredProd,
   registerWebinarOneClick,
   ResolvedSiteSettings,
   signInWithGoogle,
@@ -179,7 +177,7 @@ function HubContent() {
   });
 
   const allApps = useMemo<AppShowcaseListItem[]>(() => {
-    const base = liveAppsQuery.data?.items?.length ? liveAppsQuery.data.items : SEED_APPS;
+    const base = liveAppsQuery.data?.items ?? [];
     if (localAddedApps.length === 0) return base;
     const merged = [...localAddedApps];
     base.forEach((item) => {
@@ -189,12 +187,12 @@ function HubContent() {
   }, [liveAppsQuery.data?.items, localAddedApps]);
 
   const allGuides = useMemo(
-    () => (liveGuidesQuery.data?.length ? liveGuidesQuery.data : SEED_GUIDES),
+    () => liveGuidesQuery.data ?? [],
     [liveGuidesQuery.data]
   );
 
   const allWebinars = useMemo(
-    () => (liveWebinarsQuery.data?.length ? liveWebinarsQuery.data : SEED_WEBINARS),
+    () => liveWebinarsQuery.data ?? [],
     [liveWebinarsQuery.data]
   );
 
@@ -518,6 +516,10 @@ function HubContent() {
       await signInWithGoogle();
       return;
     }
+    if (!import.meta.env.DEV) {
+      pushToast('Autentikasi belum dikonfigurasi pada build produksi ini.', 'error');
+      return;
+    }
     setUser({
       id: 'preview-member-01',
       email: 'member@gaslyskills.id',
@@ -526,7 +528,7 @@ function HubContent() {
       membership_status: 'ACTIVE'
     });
     navigateToTab('member');
-    pushToast('Masuk sebagai Member Pratinjau (Akses Admin aktif).', 'success');
+    pushToast('Masuk sebagai Member Pratinjau lokal (mode DEV).', 'success');
   }
 
   async function handleLogout() {
@@ -544,6 +546,23 @@ function HubContent() {
   }
 
   const hasActiveMembership = Boolean(user && user.membership_status === 'ACTIVE');
+
+  if (isMisconfiguredProd) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-bg-base text-text-primary p-6">
+        <div className="max-w-md w-full rounded-2xl border border-border-subtle bg-surface p-8 text-center space-y-4">
+          <h1 className="font-display font-extrabold text-xl">Konfigurasi Produksi Belum Lengkap</h1>
+          <p className="text-sm text-text-secondary leading-relaxed">
+            Variabel lingkungan Supabase (<code>VITE_SUPABASE_URL</code> dan{' '}
+            <code>VITE_SUPABASE_ANON_KEY</code>) belum diatur saat build produksi ini dibuat.
+          </p>
+          <p className="text-xs text-text-helper">
+            Hubungi administrator untuk melengkapi environment variables di Cloudflare Pages lalu deploy ulang.
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col text-text-primary">
@@ -564,7 +583,7 @@ function HubContent() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="pointer-events-auto relative overflow-hidden rounded-xl bg-surface/95 backdrop-blur-md border border-border-subtle saas-modal p-3.5 text-xs font-medium"
+              className="pointer-events-auto relative overflow-hidden rounded-xl bg-surface border border-border-subtle saas-modal p-3.5 text-xs font-medium"
             >
               <div className="flex items-start gap-2.5">
                 {t.variant === 'error' ? (
@@ -578,7 +597,7 @@ function HubContent() {
                     aria-hidden="true"
                   />
                 ) : (
-                  <Sparkles
+                  <Info
                     className="w-4 h-4 shrink-0 text-accent-stroke mt-0.5"
                     aria-hidden="true"
                   />
@@ -628,13 +647,13 @@ function HubContent() {
       <main id="main-content" tabIndex={-1} className={activeTab === 'masuk' ? 'relative flex-1 focus:outline-none' : 'relative flex-1 pb-12 lg:pb-14 focus:outline-none'}>
         {/* Contextual Back + Breadcrumb Bar on Sub-Pages */}
         {activeTab !== 'beranda' && activeTab !== 'masuk' && (
-          <div className="border-b border-border-subtle/70 bg-surface/65 backdrop-blur-sm">
+          <div className="border-b border-border-subtle/70 bg-surface/95">
             <div className="max-w-6xl mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-text-helper">
                 <button
                   type="button"
                   onClick={() => navigateToTab('beranda')}
-                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full bg-bg-soft border border-border-subtle/80 text-text-secondary hover:text-text-primary font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-bg-soft border border-border-subtle/80 text-text-secondary hover:text-text-primary font-bold transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Beranda</span>
@@ -780,7 +799,7 @@ function HubContent() {
                       <button
                         type="button"
                         onClick={() => navigateToTab('masuk')}
-                        className="min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-sm font-bold shadow-sm"
+                        className="min-h-[44px] px-5 rounded-xl bg-accent-tangerine text-on-accent-tangerine text-sm font-bold shadow-sm"
                       >
                         Masuk Akun Admin
                       </button>
@@ -788,7 +807,7 @@ function HubContent() {
                     <button
                       type="button"
                       onClick={() => navigateToTab('beranda')}
-                      className="min-h-[44px] px-5 rounded-full border border-border-subtle bg-bg-soft text-sm font-bold text-text-primary"
+                      className="min-h-[44px] px-5 rounded-xl border border-border-subtle bg-bg-soft text-sm font-bold text-text-primary"
                     >
                       Kembali ke Beranda
                     </button>
@@ -930,7 +949,7 @@ function HubContent() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setShortcutsOpen(false);
             }}
