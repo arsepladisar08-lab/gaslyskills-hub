@@ -12,9 +12,10 @@ const MASKED_SLIDE_VARIANTS = {
 export const MaskedSlideUpText: React.FC<{
   children: React.ReactNode;
   className?: string;
+  innerClassName?: string;
   delay?: number;
   immediate?: boolean;
-}> = ({ children, className = '', delay = 0, immediate = false }) => (
+}> = ({ children, className = '', innerClassName = '', delay = 0, immediate = false }) => (
   <motion.span
     className={`inline-block overflow-hidden align-bottom ${className}`}
     initial="hidden"
@@ -23,7 +24,7 @@ export const MaskedSlideUpText: React.FC<{
     viewport={immediate ? undefined : { once: true, amount: 0.05 }}
   >
     <motion.span
-      className="inline-block will-change-transform"
+      className={`inline-block will-change-transform ${innerClassName}`}
       variants={MASKED_SLIDE_VARIANTS}
       transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
     >

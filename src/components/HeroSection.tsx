@@ -158,7 +158,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Centered Hero Core (Qatalog × Assemble) */}
       <ScrollRevealBlock className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center pt-4 sm:pt-0">
         <h1 className="font-display font-extrabold text-[34px] leading-[1.08] sm:text-[52px] lg:text-[64px] tracking-[-0.035em] text-text-primary">
-          <MaskedSlideUpText immediate>Bangun WebApp nyata,</MaskedSlideUpText>
+          <MaskedSlideUpText immediate innerClassName="pt-0 pb-2 mt-0 mb-0">
+            Bangun WebApp nyata,
+          </MaskedSlideUpText>
           <span className="block mt-1.5">
             <MarkerHighlightText>lebih cepat.</MarkerHighlightText>
           </span>

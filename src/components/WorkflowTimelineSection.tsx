@@ -890,7 +890,7 @@ export const WorkflowTimelineSection: React.FC = () => {
           <div className="flex items-end justify-between gap-3">
             <div className="space-y-0.5">
               <RiseSquiggleText className="font-eyebrow italic text-xs sm:text-sm lg:text-[15px] font-medium text-accent-stroke">
-                Bagaimana Gaslyskills bekerja · Gulir untuk menelusuri tahap
+                Bagaimana Gaslyskills bekerja
               </RiseSquiggleText>
               <h2
                 id="timeline-heading"
