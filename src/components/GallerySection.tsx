@@ -1,5 +1,5 @@
 import { safeHttpUrl } from '../lib/safeUrl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -16,6 +16,7 @@ import {
 import { fetchAppDetail, fetchAppsPage } from '../lib/supabaseClient';
 import { ShowcaseCoverflow } from './ShowcaseCoverflow';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
+import { useModalA11y } from '../lib/useModalA11y';
 import { MaskedSlideUpText, RiseSquiggleText, ScrollRevealBlock } from './MotionEffects';
 
 interface GallerySectionProps {
@@ -24,6 +25,7 @@ interface GallerySectionProps {
   searchInputRef?: React.RefObject<HTMLInputElement>;
   hasActiveMembership: boolean;
   onOpenLogin: () => void;
+  headingAs?: 'h1' | 'h2';
 }
 
 const CATEGORIES = [
@@ -40,15 +42,19 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   onToggleFavorite,
   searchInputRef,
   hasActiveMembership,
-  onOpenLogin
+  onOpenLogin,
+  headingAs = 'h2'
 }) => {
+  const HeadingTag = headingAs;
   const [category, setCategory] = useState('Semua');
   const [accessFilter, setAccessFilter] = useState<'ALL' | 'PUBLIC' | 'MEMBER'>('ALL');
   const [rawSearch, setRawSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const detailModalRef = useRef<HTMLDivElement | null>(null);
   const modalSwipe = useSwipeToClose({ onClose: () => setSelectedSlug(null) });
+  useModalA11y(Boolean(selectedSlug), detailModalRef, () => setSelectedSlug(null));
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -125,9 +131,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
               Pilihan kurasi komunitas
             </RiseSquiggleText>
             <div className="flex items-center gap-3">
-              <h2 className="font-display font-extrabold text-2xl lg:text-[32px] lg:leading-[38px] tracking-[-0.02em] text-text-primary">
-                <MaskedSlideUpText>Galeri WebApps</MaskedSlideUpText>
-              </h2>
+              <HeadingTag className="font-display font-extrabold text-2xl lg:text-[32px] lg:leading-[38px] tracking-[-0.02em] text-text-primary">
+                <MaskedSlideUpText immediate={headingAs === 'h1'}>Galeri WebApps</MaskedSlideUpText>
+              </HeadingTag>
               <svg
                 width="48"
                 height="24"
@@ -195,7 +201,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                   type="button"
                   aria-selected={active}
                   onClick={() => setCategory(cat)}
-                  className={`relative inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors duration-150 ${
+                  className={`relative inline-flex items-center justify-center min-h-[44px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors duration-150 ${
                     active ? 'text-on-accent-tangerine' : 'text-text-secondary hover:text-text-primary'
                   }`}
                 >
@@ -225,7 +231,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setAccessFilter(opt.id)}
-                  className={`px-3 py-1.5 rounded-full transition-colors ${
+                  className={`inline-flex items-center justify-center min-h-[44px] px-3.5 py-1.5 rounded-full transition-colors ${
                     accessFilter === opt.id
                       ? 'bg-surface text-text-primary shadow-sm'
                       : 'text-text-secondary hover:text-text-primary'
@@ -308,6 +314,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       <AnimatePresence>
         {selectedSlug && (
           <motion.div
+            ref={detailModalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="app-detail-title"

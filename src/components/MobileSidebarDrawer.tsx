@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AppWindow,
@@ -19,6 +19,7 @@ import {
 import { ActiveTab, MemberProfile } from '../types/hub';
 import { ThemeMode } from '../lib/theme';
 import { BrandLogo } from './BrandLogo';
+import { useModalA11y } from '../lib/useModalA11y';
 
 interface MobileSidebarDrawerProps {
   open: boolean;
@@ -94,19 +95,8 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
   onInstallPwa
 }) => {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+  const drawerModalRef = useRef<HTMLDivElement | null>(null);
+  useModalA11y(open, drawerModalRef, onClose);
 
   const handleSelect = (tab: ActiveTab) => {
     onSelectTab(tab);
@@ -117,6 +107,7 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={drawerModalRef}
           role="dialog"
           aria-modal="true"
           aria-label="Menu navigasi sidebar"

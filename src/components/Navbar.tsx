@@ -145,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenCommandPalette}
             aria-label="Cari cepat (Ctrl+K)"
             title="Cari cepat (⌘K)"
-            className="inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft/80 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft/80 transition-colors"
           >
             <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
             <kbd className="hidden lg:inline-flex items-center font-mono text-[11px] font-semibold text-text-helper">
@@ -169,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 : 'Aktifkan mode gelap pastel (Pintasan D)'
             }
             title={theme === 'dark' ? 'Mode Terang (D)' : 'Mode Gelap Pastel (D)'}
-            className="relative inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft/80 transition-colors overflow-hidden"
+            className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-soft/80 transition-colors overflow-hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               {theme === 'dark' ? (

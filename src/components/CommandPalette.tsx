@@ -21,6 +21,7 @@ import {
 import { ActiveTab, AppShowcaseListItem, GuideListItem, WebinarListItem } from '../types/hub';
 import { ThemeMode } from '../lib/theme';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
+import { useModalA11y } from '../lib/useModalA11y';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -75,7 +76,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const paletteModalRef = useRef<HTMLDivElement | null>(null);
   const paletteSwipe = useSwipeToClose({ onClose });
+  useModalA11y(open, paletteModalRef, onClose);
 
   useEffect(() => {
     if (open) {
@@ -309,6 +312,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={paletteModalRef}
           role="dialog"
           aria-modal="true"
           aria-label="Command Palette Pencarian Cepat"

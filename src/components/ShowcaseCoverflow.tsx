@@ -11,6 +11,7 @@ import {
 import '../styles/showcase-coverflow.css';
 import { safeHttpUrl } from '../lib/safeUrl';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
+import { useModalA11y } from '../lib/useModalA11y';
 
 export interface ShowcaseCoverflowItem {
   id: string;
@@ -112,7 +113,9 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   const [isHovering, setIsHovering] = useState(false);
   const [previewItem, setPreviewItem] = useState<ShowcaseCoverflowItem | null>(null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const previewModalRef = useRef<HTMLDivElement | null>(null);
   const previewSwipe = useSwipeToClose({ onClose: () => setPreviewItem(null) });
+  useModalA11y(Boolean(previewItem), previewModalRef, () => setPreviewItem(null));
 
   const stageRef = useRef<HTMLDivElement>(null);
   const dragMetaRef = useRef<{
@@ -377,17 +380,10 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
           const shade = Math.min(absOffset * 0.19, 0.38);
 
           return (
-            <div
+            <article
               key={slotVirtualIndex}
-              role="button"
-              tabIndex={isActive ? 0 : -1}
               aria-current={isActive ? 'true' : undefined}
               aria-hidden={isStaging ? true : undefined}
-              aria-label={
-                isActive
-                  ? `${item.title}. Tekan Enter untuk melihat detail.`
-                  : `Pindah ke ${item.title}`
-              }
               data-active={isActive ? 'true' : 'false'}
               className="gc-card"
               onClick={() => {
@@ -396,13 +392,6 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                   openDetail(item);
                 } else {
                   stepBy(slot);
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  if (isActive) openDetail(item);
-                  else stepBy(slot);
                 }
               }}
               style={
@@ -464,6 +453,11 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                 <button
                   type="button"
                   tabIndex={isActive ? 0 : -1}
+                  aria-label={
+                    isMemberLocked
+                      ? `Terkunci, khusus member: ${item.title}`
+                      : `Lihat detail ${item.title}`
+                  }
                   className="gc-cta"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -485,7 +479,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                   )}
                 </button>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
@@ -517,6 +511,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
       {/* Modal Detail Bawaan (aktif otomatis bila prop onSelectItem tidak diisi) */}
       {previewItem && (
         <div
+          ref={previewModalRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="coverflow-modal-title"

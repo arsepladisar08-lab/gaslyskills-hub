@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
+import { useModalA11y } from '../lib/useModalA11y';
 import {
   AlertCircle,
   AppWindow,
@@ -74,7 +75,9 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
   const [search, setSearch] = useState('');
   const [accessFilter, setAccessFilter] = useState<'ALL' | 'PUBLIC' | 'MEMBER'>('ALL');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerModalRef = useRef<HTMLDivElement | null>(null);
   const drawerSwipe = useSwipeToClose({ onClose: () => setDrawerOpen(false) });
+  useModalA11y(drawerOpen, drawerModalRef, () => setDrawerOpen(false));
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [title, setTitle] = useState('');
@@ -824,6 +827,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
       <AnimatePresence>
         {drawerOpen && (
           <motion.div
+            ref={drawerModalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-drawer-title"

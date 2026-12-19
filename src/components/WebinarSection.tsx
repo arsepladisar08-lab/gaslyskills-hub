@@ -1,5 +1,5 @@
 import { safeHttpUrl } from '../lib/safeUrl';
-import React, { useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -25,6 +25,7 @@ import { fetchWebinarsList } from '../lib/supabaseClient';
 import { buildGoogleCalendarUrl, downloadWebinarIcs } from '../lib/calendarLinks';
 import { WebinarListItem } from '../types/hub';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
+import { useModalA11y } from '../lib/useModalA11y';
 
 interface WebinarSectionProps {
   registeredWebinarIds: string[];
@@ -136,7 +137,9 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
   const [selectedWebinar, setSelectedWebinar] = useState<WebinarListItem | null>(null);
   const [watchingWebinar, setWatchingWebinar] = useState<WebinarListItem | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
+  const detailModalRef = useRef<HTMLDivElement | null>(null);
   const detailSwipe = useSwipeToClose({ onClose: () => setSelectedWebinar(null) });
+  useModalA11y(Boolean(selectedWebinar), detailModalRef, () => setSelectedWebinar(null));
 
   const { data, isLoading } = useQuery({
     queryKey: ['webinars-list'],
@@ -615,6 +618,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                         href={buildGoogleCalendarUrl(w)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`Tambah ke Google Calendar: ${w.title}`}
                         className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-semibold transition-colors"
                       >
                         <CalendarPlus className="w-4 h-4" aria-hidden="true" />
@@ -663,6 +667,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
       <AnimatePresence>
         {selectedWebinar && (
           <motion.div
+            ref={detailModalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="webinar-detail-title"
@@ -738,6 +743,7 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       href={buildGoogleCalendarUrl(selectedWebinar)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`Tambah ke Google Calendar: ${selectedWebinar.title}`}
                       className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-border-subtle text-xs font-bold hover:bg-bg-soft"
                     >
                       <CalendarPlus className="w-3.5 h-3.5" />

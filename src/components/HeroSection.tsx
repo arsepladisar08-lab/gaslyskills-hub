@@ -158,7 +158,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Centered Hero Core (Qatalog × Assemble) */}
       <ScrollRevealBlock className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center pt-4 sm:pt-0">
         <h1 className="font-display font-extrabold text-[34px] leading-[1.08] sm:text-[52px] lg:text-[64px] tracking-[-0.035em] text-text-primary">
-          <MaskedSlideUpText>Bangun WebApp nyata,</MaskedSlideUpText>
+          <MaskedSlideUpText immediate>Bangun WebApp nyata,</MaskedSlideUpText>
           <span className="block mt-1.5">
             <MarkerHighlightText>lebih cepat.</MarkerHighlightText>
           </span>
@@ -178,7 +178,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onBlur={() => setInputFocused(false)}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Cari WebApp, panduan UI Kit, atau webinar Gaslyskills Hub"
-              className="w-full bg-transparent text-xs sm:text-[15px] font-medium text-text-primary focus:outline-none py-2 relative z-10"
+              className="w-full min-h-[44px] bg-transparent text-xs sm:text-[15px] font-medium text-text-primary focus:outline-none py-2 relative z-10"
             />
             {!query && !inputFocused && (
               <div className="pointer-events-none absolute inset-0 flex items-center text-left text-xs sm:text-[15px] font-medium text-text-helper truncate">

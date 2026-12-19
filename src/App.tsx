@@ -53,6 +53,7 @@ import { AdminSection } from './components/AdminSection';
 import { PrivacySection } from './components/PrivacySection';
 import { LoginPage } from './components/LoginPage';
 import { useSwipeToClose } from './lib/useSwipeToClose';
+import { useModalA11y } from './lib/useModalA11y';
 import { FoxMascot } from './components/FoxMascot';
 import { BrandLogo } from './components/BrandLogo';
 import { CommandPalette } from './components/CommandPalette';
@@ -124,20 +125,46 @@ function writeLocalIds(key: string, ids: string[]) {
   }
 }
 
-function readTabFromHash(): ActiveTab {
+const SINGLE_KEY_SHORTCUTS_STORAGE_KEY = 'gaslyskills_single_key_shortcuts';
+
+function readSingleKeyShortcutsEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(SINGLE_KEY_SHORTCUTS_STORAGE_KEY);
+    return raw === null ? true : raw === 'true';
+  } catch {
+    return true;
+  }
+}
+
+function parseTabFromHash(): ActiveTab | null {
   if (typeof window === 'undefined') return 'beranda';
-  const raw = window.location.hash.replace(/^#\/?/, '').trim() as ActiveTab;
-  return VALID_TABS.includes(raw) ? raw : 'beranda';
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  if (raw === '') return 'beranda';
+  return VALID_TABS.includes(raw as ActiveTab) ? (raw as ActiveTab) : null;
+}
+
+function readTabFromHash(): ActiveTab {
+  return parseTabFromHash() ?? 'beranda';
 }
 
 function HubContent() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(readTabFromHash);
+  const activeTabRef = useRef<ActiveTab>(activeTab);
+  activeTabRef.current = activeTab;
+  const didMountTabRef = useRef(false);
+  const mainContentRef = useRef<HTMLElement | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [user, setUser] = useState<MemberProfile | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [singleKeyShortcutsEnabled, setSingleKeyShortcutsEnabled] = useState<boolean>(
+    readSingleKeyShortcutsEnabled
+  );
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const shortcutsModalRef = useRef<HTMLDivElement | null>(null);
   const shortcutsSwipe = useSwipeToClose({ onClose: () => setShortcutsOpen(false) });
+  useModalA11y(shortcutsOpen, shortcutsModalRef, () => setShortcutsOpen(false));
   const [deferredInstall, setDeferredInstall] = useState<BeforeInstallPromptEvent | null>(null);
   const [localAddedApps, setLocalAddedApps] = useState<AppShowcaseListItem[]>([]);
   const [targetGuideSlug, setTargetGuideSlug] = useState<string | null>(null);
@@ -227,20 +254,41 @@ function HubContent() {
     [theme]
   );
 
-  // Navigasi terintegrasi History API (mendukung tombol Back & Forward browser / PWA)
+  // Navigasi terintegrasi History API (mendukung tombol Back & Forward browser / PWA; bebas duplikasi StrictMode)
   const navigateToTab = useCallback((nextTab: ActiveTab) => {
-    setActiveTab((prev) => {
-      if (prev === nextTab) return prev;
-      try {
-        const nextHash = nextTab === 'beranda' ? '#' : `#${nextTab}`;
-        window.history.pushState({ tab: nextTab }, '', nextHash);
-      } catch {
-        // Abaikan pada sandbox terbatas
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return nextTab;
-    });
+    if (activeTabRef.current === nextTab) return;
+    activeTabRef.current = nextTab;
+    setActiveTab(nextTab);
+    try {
+      const nextHash = nextTab === 'beranda' ? '#' : `#${nextTab}`;
+      window.history.pushState({ tab: nextTab }, '', nextHash);
+    } catch {
+      // Abaikan pada sandbox terbatas
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  // Sinkronisasi document.title & fokus landmark utama saat tab berubah (WCAG SPA routing)
+  useEffect(() => {
+    document.title = `${TAB_LABELS[activeTab]} | Gaslyskills.hub`;
+    if (!didMountTabRef.current) {
+      didMountTabRef.current = true;
+      return;
+    }
+    mainContentRef.current?.focus({ preventScroll: true });
+  }, [activeTab]);
+
+  // Persistensi preferensi pintasan 1-huruf (WCAG 2.1.4)
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        SINGLE_KEY_SHORTCUTS_STORAGE_KEY,
+        String(singleKeyShortcutsEnabled)
+      );
+    } catch {
+      // Abaikan jika storage penuh
+    }
+  }, [singleKeyShortcutsEnabled]);
 
   const handleOpenSpecificGuide = useCallback(
     (slug: string) => {
@@ -263,8 +311,11 @@ function HubContent() {
       const stateTab = (e.state as { tab?: ActiveTab } | null)?.tab;
       if (stateTab && VALID_TABS.includes(stateTab)) {
         setActiveTab(stateTab);
-      } else {
-        setActiveTab(readTabFromHash());
+        return;
+      }
+      const parsedTab = parseTabFromHash();
+      if (parsedTab) {
+        setActiveTab(parsedTab);
       }
     };
     window.addEventListener('popstate', onPopState);
@@ -367,7 +418,8 @@ function HubContent() {
         return;
       }
 
-      if (isTyping || commandOpen) return;
+      const hasOpenDialog = Boolean(document.querySelector('[role="dialog"], dialog[open]'));
+      if (isTyping || commandOpen || hasOpenDialog) return;
 
       if (e.altKey && e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -376,6 +428,7 @@ function HubContent() {
       }
 
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!singleKeyShortcutsEnabled) return;
 
       if (e.key === '/') {
         e.preventDefault();
@@ -403,7 +456,7 @@ function HubContent() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [commandOpen, handleToggleTheme, navigateToTab, shortcutsOpen]);
+  }, [commandOpen, handleToggleTheme, navigateToTab, shortcutsOpen, singleKeyShortcutsEnabled]);
 
   // Sesi Supabase Auth
   useEffect(() => {
@@ -644,7 +697,11 @@ function HubContent() {
         onInstallPwa={() => void handleInstallPwa()}
       />
 
-      <main id="main-content" tabIndex={-1} className={activeTab === 'masuk' ? 'relative flex-1 focus:outline-none' : 'relative flex-1 pb-12 lg:pb-14 focus:outline-none'}>
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        Halaman aktif: {TAB_LABELS[activeTab]}
+      </div>
+
+      <main ref={mainContentRef} id="main-content" tabIndex={-1} className={activeTab === 'masuk' ? 'relative flex-1 focus:outline-none' : 'relative flex-1 pb-12 lg:pb-14 focus:outline-none'}>
         {/* Contextual Back + Breadcrumb Bar on Sub-Pages */}
         {activeTab !== 'beranda' && activeTab !== 'masuk' && (
           <div className="border-b border-border-subtle/70 bg-surface/95">
@@ -723,6 +780,7 @@ function HubContent() {
               searchInputRef={gallerySearchRef}
               hasActiveMembership={hasActiveMembership}
               onOpenLogin={() => navigateToTab('masuk')}
+              headingAs="h1"
             />
           )}
 
@@ -943,6 +1001,7 @@ function HubContent() {
       <AnimatePresence>
         {shortcutsOpen && (
           <motion.div
+            ref={shortcutsModalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="shortcuts-modal-title"
@@ -985,6 +1044,37 @@ function HubContent() {
                   className="min-w-[44px] min-h-[44px] rounded-full border border-border-subtle flex items-center justify-center hover:bg-bg-soft"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-bg-soft/70 px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-text-primary">
+                    Aktifkan pintasan 1-huruf (1–5, D, /, ?)
+                  </p>
+                  <p className="text-[11px] text-text-helper">
+                    Matikan bila mengganggu pembaca layar atau dikte suara.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={singleKeyShortcutsEnabled}
+                  aria-label="Aktifkan pintasan 1-huruf"
+                  onClick={() => setSingleKeyShortcutsEnabled((prev) => !prev)}
+                  className={`relative shrink-0 inline-flex items-center min-w-[48px] min-h-[44px] px-1 rounded-full transition-colors ${
+                    singleKeyShortcutsEnabled ? 'justify-end' : 'justify-start'
+                  }`}
+                >
+                  <span
+                    className={`w-11 h-6 rounded-full p-0.5 flex items-center transition-colors ${
+                      singleKeyShortcutsEnabled
+                        ? 'bg-accent-tangerine justify-end'
+                        : 'bg-border-subtle justify-start'
+                    }`}
+                  >
+                    <span className="w-5 h-5 rounded-full bg-surface shadow-sm" />
+                  </span>
                 </button>
               </div>
 

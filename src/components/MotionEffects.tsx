@@ -4,30 +4,33 @@ import { motion, useInView } from 'framer-motion';
 /**
  * 1. Masked Slide-Up Text Reveal (Bidirectional scroll down & up)
  */
+const MASKED_SLIDE_VARIANTS = {
+  hidden: { y: '105%', opacity: 0 },
+  visible: { y: '0%', opacity: 1 }
+};
+
 export const MaskedSlideUpText: React.FC<{
   children: React.ReactNode;
   className?: string;
   delay?: number;
-}> = ({ children, className = '', delay = 0 }) => {
-  const wrapperRef = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(wrapperRef, { once: false, amount: 'some' });
-
-  return (
-    <span
-      ref={wrapperRef}
-      className={`inline-block max-w-full overflow-hidden align-top pt-[0.08em] -mt-[0.08em] pb-[0.2em] -mb-[0.2em] px-[0.04em] -mx-[0.04em] ${className}`}
+  immediate?: boolean;
+}> = ({ children, className = '', delay = 0, immediate = false }) => (
+  <motion.span
+    className={`inline-block overflow-hidden align-bottom ${className}`}
+    initial="hidden"
+    animate={immediate ? 'visible' : undefined}
+    whileInView={immediate ? undefined : 'visible'}
+    viewport={immediate ? undefined : { once: true, amount: 0.05 }}
+  >
+    <motion.span
+      className="inline-block will-change-transform"
+      variants={MASKED_SLIDE_VARIANTS}
+      transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
     >
-      <motion.span
-        className="inline-block will-change-transform"
-        initial={{ y: '125%', opacity: 0 }}
-        animate={isInView ? { y: '0%', opacity: 1 } : { y: '125%', opacity: 0 }}
-        transition={{ duration: 0.48, delay: isInView ? delay : 0, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-};
+      {children}
+    </motion.span>
+  </motion.span>
+);
 
 /**
  * 2. Marker Highlight Behind Text (Animated pastel brush sweep)
@@ -201,10 +204,11 @@ export const LetterWaveText: React.FC<{
   const chars = Array.from(text);
   return (
     <motion.span
+      role="img"
       className={`inline-flex flex-wrap justify-center ${className}`}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: false, amount: 0.35 }}
+      viewport={{ once: true, amount: 0.1 }}
       variants={{
         hidden: {},
         visible: {

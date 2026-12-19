@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -23,6 +23,7 @@ import {
 import { fetchGuideDetail, fetchGuidesList } from '../lib/supabaseClient';
 import { GuideListItem } from '../types/hub';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
+import { useModalA11y } from '../lib/useModalA11y';
 
 interface GuidesSectionProps {
   hasActiveMembership: boolean;
@@ -143,7 +144,9 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [previewSlug, setPreviewSlug] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<'live' | 'code'>('live');
+  const previewModalRef = useRef<HTMLDivElement | null>(null);
   const previewSwipe = useSwipeToClose({ onClose: () => setPreviewSlug(null) });
+  useModalA11y(Boolean(previewSlug), previewModalRef, () => setPreviewSlug(null));
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copiedArticle, setCopiedArticle] = useState(false);
   const [fontSize, setFontSize] = useState<'base' | 'lg'>('base');
@@ -507,6 +510,14 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                       <a
                         key={h.id}
                         href={`#${h.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (!h.id) return;
+                          const target = document.getElementById(h.id);
+                          if (target) {
+                            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }
+                        }}
                         className="text-sm text-text-secondary hover:text-text-primary hover:bg-bg-soft px-2.5 py-1.5 rounded-lg transition-colors"
                       >
                         {h.content}
@@ -655,7 +666,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setAccessFilter(opt.id)}
-                className={`px-3 py-1.5 rounded-full transition-colors ${
+                className={`inline-flex items-center justify-center min-h-[44px] px-3.5 py-1.5 rounded-full transition-colors ${
                   accessFilter === opt.id
                     ? 'bg-surface text-text-primary shadow-sm'
                     : 'text-text-secondary hover:text-text-primary'
@@ -810,7 +821,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                         setPreviewMode('live');
                         setPreviewSlug(g.slug);
                       }}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-bold transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full border border-border-subtle bg-surface hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-bold transition-colors"
                     >
                       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Pratinjau</span>
@@ -823,7 +834,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                         setActiveSlug(g.slug);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-bg-soft group-hover:bg-accent-tangerine group-hover:text-on-accent-tangerine text-text-primary text-xs sm:text-sm font-bold transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-bg-soft group-hover:bg-accent-tangerine group-hover:text-on-accent-tangerine text-text-primary text-xs sm:text-sm font-bold transition-colors"
                     >
                       <span>Baca Penuh</span>
                       <ArrowRight
@@ -843,6 +854,7 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
       <AnimatePresence>
         {previewSlug && (
           <motion.div
+            ref={previewModalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="guide-preview-title"

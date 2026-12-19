@@ -1,29 +1,44 @@
-# VERIFY.md: Gaslyskills Hub v23 (Security Hardened)
+# Laporan Verifikasi Build & Hardening Gaslyskills.hub (v24)
 
-Tanggal verifikasi: 19 Desember 2026
-Arsitektur aktual: React 18 + Vite 6 + Tailwind CSS + Supabase REST (`globalThis.fetch`, 0 `supabase-js`) + 2 Supabase Edge Functions (`sync-sheets-outbox`, `gdrive-media-proxy`) + Google Apps Script Bridge (`gas-bridge/Code.gs`, v2.1.0) + 8 tabel Supabase + 1 view `public.guides_teaser`.
+Dokumen ini merangkum pemeriksaan yang benar-benar dijalankan pada build v24 (Paket A + Paket B Frontend Hardening di atas v23 Security Hardening) serta area yang belum dijalankan di lingkungan sandbox.
 
-## 1. Pemeriksaan yang Dijalankan Secara Nyata
+## 1. Perintah yang Dijalankan (PASS)
 
-| Pemeriksaan | Perintah | Status | Bukti |
-|---|---|---|---|
-| TypeScript Strict | `npx tsc --noEmit` | **PASS** | Exit 0, 0 error (`strict` + `noUnusedLocals`) |
-| Production Build | `npm run build` | **PASS** | Exit 0, `dist/assets/index-*.js` 404.89 kB (103.74 kB gzip), `seedData` terpisah sebagai lazy chunk 37.65 kB |
-| Automated Guardrails | `npm run verify` | **PASS** | Exit 0, 8/8 cek lulus (`NO_MEMBER_CONTENT_IN_DIST`, `SEED_MEMBER_CONTENT_NULL`, `NO_SECRETS_IN_CLIENT`, `PROD_MISCONFIG_GUARD`, `GAS_HARDENING`, `SECURITY_HEADERS_EXISTS`, `LOCKFILE_EXISTS`, `NO_EM_DASH_CORE_FILES`) |
-| Security UI | Inspeksi `src/` | **PASS** | 0 `dangerouslySetInnerHTML`, 0 `innerHTML`, 0 `service_role`, semua tautan eksternal CMS dibungkus `safeHttpUrl()` |
-| Non-WebSocket | Inspeksi `package.json` & `src/` | **PASS** | 5 dependensi runtime, 0 koneksi WebSocket/Realtime |
+1. `npm install --no-audit --no-fund`
+   - Status: **PASS** (142 paket terpasang dari `package-lock.json`).
+2. `npx tsc --noEmit`
+   - Status: **PASS** (0 galat TypeScript).
+3. `npm run build` (`tsc && vite build`)
+   - Status: **PASS** (`✓ built in 4.47s`).
+   - Output utama:
+     - `dist/index.html`: 2.62 kB (gzip 1.04 kB)
+     - `dist/assets/index-*.css`: 68.84 kB (gzip 14.01 kB)
+     - `dist/assets/index-*.js`: 408.97 kB (gzip 105.10 kB)
+     - `dist/assets/seedData-*.js` (lazy chunk): 37.65 kB (gzip 11.97 kB)
+4. `npm run verify` (`node scripts/verify.mjs`)
+   - Status: **PASS (8/8 cek)**:
+     - `NO_MEMBER_CONTENT_IN_DIST`: 6 bundle JS diperiksa, 0 bocoran isi panduan member.
+     - `SEED_MEMBER_CONTENT_NULL`: seluruh item member di `seedData.ts` memiliki `content_md: null`.
+     - `NO_SECRETS_IN_CLIENT`: 0 secret/JWT server di `src/` & `dist/`.
+     - `PROD_MISCONFIG_GUARD`: guard `isMisconfiguredProd` & DEV-only demo login terpasang di `src/App.tsx`.
+     - `GAS_HARDENING`: `safeCell_` & `assertInMediaFolder_` terpasang di `gas-bridge/Code.gs`.
+     - `SECURITY_HEADERS_EXISTS`: `public/_headers` tersedia.
+     - `LOCKFILE_EXISTS`: `package-lock.json` tersedia untuk build reproducible.
+     - `NO_EM_DASH_CORE_FILES`: 0 em dash di `index.html`, `manifest.webmanifest`, & `seedData.ts`.
 
-## 2. Hardening Keamanan & Produksi yang Diterapkan (v23)
+## 2. Ringkasan Perbaikan Frontend v24 (Paket A + Paket B)
 
-- **T-01 & Opsi B Outbox:** `supabase/functions/sync-sheets-outbox/index.ts` mewajibkan JWT user, mengambil baris `webinar_registrations` dari DB lewat RLS (mengabaikan `body.payload`), menghapus `sync.memberSnapshot`, dan menambahkan `action: 'outbox.flush'` (dilindungi `X-Outbox-Secret` atau JWT Admin) untuk menyapu baris `synced_to_sheets_at IS NULL`. `gas-bridge/Code.gs` menerapkan `safeCell_` anti formula injection dan idempotency berbasis kolom `registration_id` di `REKAP_WEBINAR`.
-- **T-02:** Seluruh 13 item `access_level: 'member'` di `src/data/seedData.ts` dibersihkan (`content_md: null`) dan `seedData.ts` hanya dimuat via dynamic `import()` saat `!isLiveSupabase`.
-- **T-03:** `src/lib/supabaseClient.ts` menyimpan `refresh_token` & `expires_at`, melakukan refresh otomatis sebelum kedaluwarsa, dan retry-anon saat HTTP 401 pada request GET publik.
-- **T-04 & T-05:** `isMisconfiguredProd` menampilkan halaman konfigurasi jujur jika build produksi tanpa env `VITE_SUPABASE_*`; demo login Admin dibatasi hanya untuk `import.meta.env.DEV`; seluruh fallback diam-diam ke seed saat mode live dihapus.
-- **T-06 & R-02:** Ditambahkan `public/_headers` (`Content-Security-Policy-Report-Only`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`), `public/sw.js` hanya meng-cache app shell (bukan `/assets/` ber-hash), dan `public/manifest.webmanifest` bebas em dash.
-- **S-01, S-02, S-03, S-04, S-07, S-08:** Sanitasi filter PostgREST `sanitizePostgrestSearch`, helper `safeHttpUrl`, `supabase/seed.sql` murni `ON CONFLICT DO NOTHING`, `set search_path = public` + view `public.guides_teaser` + trigger anti-spoofing registrasi di `supabase/schema.sql`, `assertInMediaFolder_` + allowlist MIME/5 MB di GAS & `gdrive-media-proxy`, serta `.gitignore`, `package-lock.json`, dan `npm run verify`.
+- **F-01 (`src/components/MotionEffects.tsx`, `src/components/HeroSection.tsx`)**: Memindahkan `whileInView` dari `motion.span` dalam ke wrapper luar `MaskedSlideUpText` dengan `variants`, `viewport={{ once: true, amount: 0.05 }}`, dan prop `immediate` pada H1 hero & H1 Galeri standalone agar tidak pernah tertahan di `opacity: 0`.
+- **F-02 (`src/components/GuidesSection.tsx`, `src/App.tsx`)**: Menambahkan `e.preventDefault()` + `scrollIntoView({ behavior: 'smooth', block: 'start' })` pada tautan Daftar Isi artikel, serta mengubah `onPopState` agar hash non-tab (`#sec-*`, `#access_token=...`) tidak mereset tab aktif ke Beranda.
+- **F-03 (`src/lib/useModalA11y.ts` + 8 komponen modal + `src/App.tsx`)**: Menambahkan hook `useModalA11y` (focus trap `Tab`/`Shift+Tab`, restore fokus ke pemicu, body scroll lock dengan ref-counting, penanganan `Escape`) di seluruh modal/drawer serta memblokir pintasan 1-huruf global saat ada `[role="dialog"]` terbuka.
+- **F-04 (`src/App.tsx`, `src/components/GallerySection.tsx`)**: Sinkronisasi `document.title`, pemindahan fokus ke `#main-content` (`preventScroll: true`), pengumuman live region `aria-live="polite"`, dan `<h1>` pada tampilan standalone tab Galeri (`headingAs="h1"`).
+- **F-05 (`src/index.css`, `DESIGN.md`)**: Menggelapkan token `--accent-stroke` mode terang dari `#C9660C` menjadi `#A85200` (kontras >= 5.19:1 di permukaan terang, lolos WCAG AA).
+- **F-06 (`Navbar.tsx`, `HeroSection.tsx`, `GallerySection.tsx`, `GuidesSection.tsx`)**: Menaikkan target sentuh mobile menjadi minimal `44x44px` pada tombol cari & tema navbar, kolom input cari hero, chip filter kategori/akses, serta tombol `Pratinjau` & `Baca Penuh`.
+- **F-07 (`MotionEffects.tsx`, `WebinarSection.tsx`, `ShowcaseCoverflow.tsx`)**: Menambahkan `role="img"` pada `LetterWaveText`, `aria-label` deskriptif pada tautan Google Calendar webinar, serta mengubah `.gc-card` menjadi `<article>` tanpa `role="button"` guna menghilangkan `nested-interactive`.
+- **F-08 (`src/App.tsx`)**: Menambahkan sakelar `"Aktifkan pintasan 1-huruf (1–5, D, /, ?)"` yang tersimpan di `localStorage` di dalam modal Pintasan Keyboard (WCAG 2.1.4).
+- **F-09 (`src/App.tsx`)**: Memindahkan `window.history.pushState` dan `window.scrollTo` keluar dari updater `setActiveTab` menggunakan `activeTabRef` agar bebas duplikasi riwayat pada `React.StrictMode`.
 
-## 3. Belum Dijalankan (NOT RUN — Wajib Diuji Saat Deploy Live)
+## 3. Pemeriksaan yang Belum Dijalankan (NOT RUN)
 
-- **Uji RLS Supabase Live (`NOT RUN`):** Login dengan 4 peran nyata (`anon`, `USER PENDING`, `MEMBER ACTIVE`, `ADMIN`) untuk memverifikasi policy RLS dan trigger `populate_webinar_registration_attendee`.
-- **Uji Curl `sync-sheets-outbox` Live (`NOT RUN`):** Panggil endpoint dengan anon key saja (harus HTTP 401) dan uji jadwal `outbox.flush`.
-- **Uji Browser & Lighthouse (`NOT RUN`):** Uji visual desktop/mobile, kontras runtime, dan Core Web Vitals di Cloudflare Pages live (termasuk meninjau laporan `Content-Security-Policy-Report-Only` sebelum menggantinya menjadi `Content-Security-Policy` enforce).
+- **Playwright / axe-core live browser audit**: **NOT RUN** di lingkungan sandbox ini (tidak ada headless Chromium/Playwright terpasang). Disarankan menjalankan ulang audit Playwright + axe-core pada `npm run preview` di mesin lokal/CI untuk memverifikasi 0 violation runtime pada viewport desktop & mobile.
+- **Live Supabase + GAS Bridge end-to-end test**: **NOT RUN** (membutuhkan kredensial proyek Supabase & URL deployment GAS aktif).
