@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import '../styles/showcase-coverflow.css';
 import { safeHttpUrl } from '../lib/safeUrl';
+import { MEMBER_JOIN_URL } from '../lib/defaultSiteConfig';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
 import { useModalA11y } from '../lib/useModalA11y';
 
@@ -577,9 +578,18 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                     className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shrink-0"
                   >
                     <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Masuk Member Aktif</span>
+                    <span>Masuk Member</span>
                   </button>
                 )}
+                <a
+                  href={MEMBER_JOIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold shrink-0 hover:opacity-90 transition-opacity"
+                >
+                  <span>Gabung Member</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
               </div>
             ) : (
             <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">

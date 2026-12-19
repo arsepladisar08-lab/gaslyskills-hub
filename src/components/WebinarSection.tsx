@@ -1,4 +1,5 @@
 import { safeHttpUrl } from '../lib/safeUrl';
+import { MEMBER_JOIN_URL } from '../lib/defaultSiteConfig';
 import React, { useRef, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
@@ -266,13 +267,24 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                       ini beserta catatan praktik.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onOpenLogin}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
-                  >
-                    <span>Masuk dengan Google</span>
-                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <a
+                      href={MEMBER_JOIN_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                    >
+                      <span>Gabung Member</span>
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={onOpenLogin}
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-bold transition-colors"
+                    >
+                      <span>Masuk dengan Google</span>
+                    </button>
+                  </div>
                 </div>
               ) : player.kind === 'iframe' ? (
                 <div className="aspect-video w-full bg-black">

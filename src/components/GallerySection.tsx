@@ -14,6 +14,7 @@ import {
   X
 } from 'lucide-react';
 import { fetchAppDetail, fetchAppsPage } from '../lib/supabaseClient';
+import { MEMBER_JOIN_URL } from '../lib/defaultSiteConfig';
 import { ShowcaseCoverflow } from './ShowcaseCoverflow';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
 import { useModalA11y } from '../lib/useModalA11y';
@@ -408,16 +409,25 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                       >
                         Tutup
                       </button>
+                      <a
+                        href={MEMBER_JOIN_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-badge-dark text-on-badge-dark hover:opacity-90 text-xs sm:text-sm font-bold shadow-sm transition-opacity"
+                      >
+                        <span>Gabung Member</span>
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
                       <button
                         type="button"
                         onClick={() => {
                           setSelectedSlug(null);
                           onOpenLogin();
                         }}
-                        className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                        className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm transition-colors"
                       >
                         <Lock className="w-4 h-4" aria-hidden="true" />
-                        <span>Masuk Member Aktif</span>
+                        <span>Masuk Member</span>
                       </button>
                     </div>
                   </div>

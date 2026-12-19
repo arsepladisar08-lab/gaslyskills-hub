@@ -267,7 +267,7 @@ const StageOneAiChatMockup: React.FC = () => {
   const currentAi = AI_PLATFORMS.find((p) => p.id === selectedAi) ?? AI_PLATFORMS[0];
 
   return (
-    <div className="relative flex-1 min-h-[215px] sm:min-h-[250px] rounded-2xl bg-bg-soft/90 border border-border-subtle/80 p-2.5 sm:p-3 overflow-hidden flex flex-col gap-2 select-none">
+    <div className="relative flex-1 min-h-[210px] sm:min-h-[255px] lg:min-h-[295px] rounded-2xl bg-bg-soft/90 border border-border-subtle/80 p-2.5 sm:p-3.5 overflow-hidden flex flex-col gap-2 select-none">
       {/* Bar Pilih Platform AI Asli (Menunjukkan Fleksibilitas Gaslyskills di AI Mana Saja) */}
       <div className="flex items-center justify-between gap-1.5 overflow-x-auto pb-0.5">
         <div className="flex items-center gap-1" role="tablist" aria-label="Pilih contoh antarmuka AI">
@@ -280,7 +280,7 @@ const StageOneAiChatMockup: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedAi(ai.id)}
-                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all border ${
+                className={`inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap transition-all border ${
                   active
                     ? 'bg-surface text-text-primary border-border-subtle shadow-sm'
                     : 'bg-transparent text-text-helper border-transparent hover:bg-surface/60 hover:text-text-primary'
@@ -390,7 +390,7 @@ const PhaseVisualPreview: React.FC<{ step: string }> = ({ step }) => {
   // Tahap 2: Interface Asli Google Sheets + Dokumen PRD + Editor GASLY_CONTRACT.json
   if (step === '02') {
     return (
-      <div className="relative flex-1 min-h-[215px] sm:min-h-[250px] rounded-2xl bg-bg-soft/90 border border-border-subtle/80 p-2.5 sm:p-3 overflow-hidden flex flex-col justify-between gap-2 select-none">
+      <div className="relative flex-1 min-h-[210px] sm:min-h-[255px] lg:min-h-[295px] rounded-2xl bg-bg-soft/90 border border-border-subtle/80 p-2.5 sm:p-3.5 overflow-hidden flex flex-col justify-between gap-2.5 select-none">
         {/* Jendela Mini Google Sheets Asli */}
         <div className="rounded-xl bg-surface border border-border-subtle shadow-sm overflow-hidden">
           <div className="px-2.5 py-1.5 border-b border-border-subtle/80 flex items-center justify-between gap-2 bg-[#ECFDF5] dark:bg-emerald-950/40">
@@ -476,7 +476,7 @@ const PhaseVisualPreview: React.FC<{ step: string }> = ({ step }) => {
   // Tahap 3: Interface Asli Google Stitch / Design Studio Canvas (Toolbar + Artboard + Inspector)
   if (step === '03') {
     return (
-      <div className="relative flex-1 min-h-[215px] sm:min-h-[250px] rounded-2xl bg-surface border border-border-subtle shadow-sm overflow-hidden flex flex-col select-none">
+      <div className="relative flex-1 min-h-[210px] sm:min-h-[255px] lg:min-h-[295px] rounded-2xl bg-surface border border-border-subtle shadow-sm overflow-hidden flex flex-col select-none">
         {/* Top Toolbar Google Stitch Asli */}
         <div className="px-2.5 py-1.5 bg-bg-soft/80 border-b border-border-subtle flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
@@ -607,7 +607,7 @@ const PhaseVisualPreview: React.FC<{ step: string }> = ({ step }) => {
   // Tahap 4: Interface Asli Split IDE (Apps Script + Supabase) & Live Browser Preview WebApp
   if (step === '04') {
     return (
-      <div className="relative flex-1 min-h-[215px] sm:min-h-[250px] rounded-2xl bg-bg-soft/90 border border-border-subtle/80 p-2 sm:p-2.5 overflow-hidden grid grid-cols-12 gap-2 select-none">
+      <div className="relative flex-1 min-h-[210px] sm:min-h-[255px] lg:min-h-[295px] rounded-2xl bg-bg-soft/90 border border-border-subtle/80 p-2.5 sm:p-3 overflow-hidden grid grid-cols-12 gap-2.5 select-none">
         {/* Kiri: Jendela IDE Kode Asli (Code.gs & App.tsx) */}
         <div className="col-span-6 rounded-xl bg-[#0F172A] border border-slate-700/80 shadow-md overflow-hidden flex flex-col">
           {/* Tab Bar IDE */}
@@ -730,7 +730,7 @@ const PhaseVisualPreview: React.FC<{ step: string }> = ({ step }) => {
 
   // Tahap 5: Interface Asli Dashboard Deploy (Vercel + Cloudflare Pages + Kurva Scale Up)
   return (
-    <div className="relative flex-1 min-h-[215px] sm:min-h-[250px] rounded-2xl bg-[#111524] text-white border border-slate-700/80 shadow-md overflow-hidden flex flex-col select-none">
+    <div className="relative flex-1 min-h-[210px] sm:min-h-[255px] lg:min-h-[295px] rounded-2xl bg-[#111524] text-white border border-slate-700/80 shadow-md overflow-hidden flex flex-col select-none">
       {/* Top Bar Dashboard Deployment Asli */}
       <div className="px-3 py-2 bg-[#181D31] border-b border-white/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -882,9 +882,9 @@ export const WorkflowTimelineSection: React.FC = () => {
       data-guide-mood="thinking"
       aria-labelledby="timeline-heading"
       style={{ position: 'relative' }}
-      className="relative w-full h-[240vh] lg:h-[275vh] section-tint-warm"
+      className="relative w-full h-[230vh] lg:h-[270vh] section-tint-warm"
     >
-      <div className="sticky top-16 h-[calc(100vh-4rem)] w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-7 flex flex-col gap-3 sm:gap-4 overflow-hidden">
+      <div className="sticky top-16 min-h-[calc(100svh-4rem)] lg:h-[calc(100vh-4rem)] w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6 flex flex-col gap-3 sm:gap-4 lg:gap-5 lg:overflow-hidden">
         {/* Top Compact Editorial Header + Progress Track */}
         <div className="shrink-0 space-y-2.5 sm:space-y-3">
           <div className="flex items-end justify-between gap-3">
@@ -926,10 +926,10 @@ export const WorkflowTimelineSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Main Full-Fill Dense Cockpit Grid */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-5 items-stretch">
-          {/* Left / Top: 5 Baris Gantt Menyatu Langsung dengan Background (Tanpa Frame) */}
-          <div className="lg:col-span-7 flex flex-col justify-between gap-1 sm:gap-2 min-h-0">
+        {/* Main Balanced 50/50 Cockpit Grid */}
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-7 items-stretch">
+          {/* Left / Top: 5 Baris Gantt Proporsional dengan Highlight Baris Aktif */}
+          <div className="lg:col-span-6 flex flex-col justify-between gap-1.5 sm:gap-2 min-h-0">
             {TIMELINE_PHASES.map((phase, idx) => {
               const isRevealed = idx <= activeIndex;
               const isCurrent = idx === activeIndex;
@@ -938,12 +938,12 @@ export const WorkflowTimelineSection: React.FC = () => {
                   key={phase.step}
                   type="button"
                   onClick={() => scrollToPhase(idx)}
-                  className={`flex-1 min-h-[42px] px-1 py-1 bg-transparent border-0 shadow-none text-left transition-opacity duration-300 flex flex-col justify-center gap-1.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine ${
+                  className={`flex-1 min-h-[48px] px-3 py-2 text-left transition-all duration-300 flex flex-col justify-center gap-1.5 rounded-2xl border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine ${
                     isCurrent
-                      ? 'opacity-100'
+                      ? 'bg-surface/95 border-border-subtle/90 shadow-sm opacity-100'
                       : isRevealed
-                        ? 'opacity-85 hover:opacity-100'
-                        : 'opacity-45 hover:opacity-75'
+                        ? 'bg-transparent border-transparent hover:bg-surface/50 opacity-85 hover:opacity-100'
+                        : 'bg-transparent border-transparent hover:bg-surface/35 opacity-45 hover:opacity-75'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -977,7 +977,7 @@ export const WorkflowTimelineSection: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="relative h-5 sm:h-6 w-full rounded-full bg-black/[0.05] dark:bg-white/[0.06] px-0.5 flex items-center overflow-hidden">
+                  <div className="relative h-6 sm:h-7 w-full rounded-full bg-black/[0.05] dark:bg-white/[0.06] px-0.5 flex items-center overflow-hidden">
                     <motion.div
                       animate={{
                         scaleX: isRevealed ? 1 : 0.08,
@@ -985,11 +985,11 @@ export const WorkflowTimelineSection: React.FC = () => {
                       }}
                       transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                       style={{
-                        marginLeft: `${phase.startPct * 0.72}%`,
-                        width: `${Math.min(100 - phase.startPct * 0.72, phase.widthPct + 16)}%`,
+                        marginLeft: `${phase.startPct * 0.68}%`,
+                        width: `${Math.min(100 - phase.startPct * 0.68, phase.widthPct + 18)}%`,
                         transformOrigin: 'left center'
                       }}
-                      className={`h-4 sm:h-5 rounded-full pl-2.5 pr-1 flex items-center justify-between gap-1.5 shadow-sm ${phase.barClass}`}
+                      className={`h-5 sm:h-6 rounded-full pl-3 pr-1.5 flex items-center justify-between gap-1.5 shadow-sm ${phase.barClass}`}
                     >
                       <span className="text-[10px] sm:text-[11px] font-bold truncate">
                         {phase.inlineNote}
@@ -1006,7 +1006,7 @@ export const WorkflowTimelineSection: React.FC = () => {
           </div>
 
           {/* Right / Bottom: Kartu Visual Spotlight Dominan Grafis */}
-          <div className="lg:col-span-5 flex flex-col min-h-0">
+          <div className="lg:col-span-6 flex flex-col min-h-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activePhase.step}

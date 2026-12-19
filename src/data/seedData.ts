@@ -64,7 +64,7 @@ export const SEED_APPS: AppShowcaseDetail[] = [
 - Pemantauan kelengkapan layanan kesehatan, gizi, dan pengasuhan
 - Portal Masuk & Daftar Akun Baru yang dapat langsung dipasang sebagai aplikasi`,
     category: 'Edukasi & Komunitas',
-    badge_type: 'PUBLIC',
+    badge_type: 'MEMBER',
     app_url: 'https://mutupaud360.levelupmedia.workers.dev',
     thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: false,
@@ -84,7 +84,7 @@ export const SEED_APPS: AppShowcaseDetail[] = [
 - Lembar kerja praktik live yang tersimpan otomatis ke akun peserta
 - Dashboard Peserta, katalog Program Unggulan, dan portal Peserta & Admin`,
     category: 'Edukasi & Komunitas',
-    badge_type: 'PUBLIC',
+    badge_type: 'MEMBER',
     app_url: 'https://edumaster.levelupmedia.workers.dev',
     thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: true,
@@ -144,7 +144,7 @@ export const SEED_APPS: AppShowcaseDetail[] = [
 - Informasi layanan pasokan bahan grosir & paket acara
 - Tombol pemesanan langsung via WhatsApp, lokasi usaha, dan FAQ`,
     category: 'Landing Page',
-    badge_type: 'PUBLIC',
+    badge_type: 'MEMBER',
     app_url: 'https://landingpage-kebab.vercel.app',
     thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: false,
@@ -224,7 +224,7 @@ export const SEED_APPS: AppShowcaseDetail[] = [
 - Generator QR Code HD (PNG) siap cetak untuk kemasan atau kasir
 - Asisten Marketing AI berbasis Google Gemini serta riwayat tautan tersimpan`,
     category: 'AI & Marketing',
-    badge_type: 'PUBLIC',
+    badge_type: 'MEMBER',
     app_url: 'https://walig.vercel.app',
     thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: false,
@@ -242,7 +242,7 @@ export const SEED_APPS: AppShowcaseDetail[] = [
 ### Catatan Tautan
 - Saat pengecekan katalog, domain \`resep.pro.vercel.app\` mengembalikan status 404 (Deployment Not Found); pastikan URL deployment aktif terbaru di Vercel sudah disesuaikan.`,
     category: 'Keuangan & UMKM',
-    badge_type: 'PUBLIC',
+    badge_type: 'MEMBER',
     app_url: 'https://resep.pro.vercel.app',
     thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: false,
@@ -262,7 +262,7 @@ export const SEED_APPS: AppShowcaseDetail[] = [
 - Akses cepat produk dan template digital melalui integrasi Lynk.id
 - Informasi fitur, testimoni pengguna, serta FAQ terstruktur`,
     category: 'Landing Page',
-    badge_type: 'PUBLIC',
+    badge_type: 'MEMBER',
     app_url: 'https://home-levelupmedia.vercel.app',
     thumbnail_url: DEFAULT_CATALOG_COVER,
     is_featured: false,

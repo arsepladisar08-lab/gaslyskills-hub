@@ -12,6 +12,7 @@ import {
   Clock,
   Code2,
   Copy,
+  ExternalLink,
   Eye,
   Globe,
   Lock,
@@ -21,6 +22,7 @@ import {
   X
 } from 'lucide-react';
 import { fetchGuideDetail, fetchGuidesList } from '../lib/supabaseClient';
+import { MEMBER_JOIN_URL } from '../lib/defaultSiteConfig';
 import { GuideListItem } from '../types/hub';
 import { useSwipeToClose } from '../lib/useSwipeToClose';
 import { useModalA11y } from '../lib/useModalA11y';
@@ -391,16 +393,27 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                         </li>
                       ))}
                     </ul>
-                    <motion.button
-                      type="button"
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.96 }}
-                      onClick={onOpenLogin}
-                      className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
-                    >
-                      <span>Masuk dengan Google</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </motion.button>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <a
+                        href={MEMBER_JOIN_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                      >
+                        <span>Gabung Member</span>
+                        <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                      </a>
+                      <motion.button
+                        type="button"
+                        whileHover={{ y: -1 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={onOpenLogin}
+                        className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-sm font-bold transition-colors"
+                      >
+                        <span>Masuk dengan Google</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </motion.button>
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-5">
@@ -814,10 +827,6 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        if (g.access_level === 'member' && !hasActiveMembership) {
-                          onOpenLogin();
-                          return;
-                        }
                         setPreviewMode('live');
                         setPreviewSlug(g.slug);
                       }}
@@ -932,29 +941,180 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                 ) : !previewDetail ? (
                   <p className="text-sm text-text-secondary">Konten panduan tidak ditemukan.</p>
                 ) : previewLocked ? (
-                  <div className="rounded-2xl bg-accent-cream/55 border border-border-subtle p-6 space-y-4">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold">
-                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                      Pratinjau Terbatas: Khusus Member Aktif
-                    </div>
-                    <p className="text-sm text-text-primary leading-relaxed">
+                  <div className="space-y-4">
+                    <p className="text-sm text-text-secondary leading-relaxed">
                       {previewDetail.excerpt}
                     </p>
-                    <p className="text-xs text-text-secondary">
-                      Masuk dengan akun Member Aktif Gaslyskills untuk melihat pratinjau penuh,
-                      sandbox komponen, dan kode siap salin.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPreviewSlug(null);
-                        onOpenLogin();
-                      }}
-                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
-                    >
-                      <span>Masuk dengan Google</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+
+                    {previewDetail.category === 'UI Kit' ? (
+                      <div className="rounded-2xl border border-border-subtle overflow-hidden">
+                        <div className="px-4 py-2.5 bg-bg-soft border-b border-border-subtle flex flex-wrap items-center justify-between gap-2">
+                          <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-surface border border-border-subtle text-xs font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewMode('live')}
+                              className={`inline-flex items-center gap-1 min-h-[36px] px-3 py-1 rounded-full transition-colors ${
+                                previewMode === 'live'
+                                  ? 'bg-accent-tangerine text-on-accent-tangerine'
+                                  : 'text-text-secondary hover:text-text-primary'
+                              }`}
+                            >
+                              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                              Live Preview
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewMode('code')}
+                              className={`inline-flex items-center gap-1 min-h-[36px] px-3 py-1 rounded-full transition-colors ${
+                                previewMode === 'code'
+                                  ? 'bg-badge-dark text-on-badge-dark'
+                                  : 'text-text-secondary hover:text-text-primary'
+                              }`}
+                            >
+                              <Lock className="w-3 h-3" aria-hidden="true" />
+                              Kode HTML/CSS
+                            </button>
+                          </div>
+
+                          <a
+                            href={MEMBER_JOIN_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold hover:opacity-90"
+                          >
+                            <Lock className="w-3.5 h-3.5 text-accent-tangerine" aria-hidden="true" />
+                            <span>Buka Kode (Member)</span>
+                          </a>
+                        </div>
+
+                        {previewMode === 'live' ? (
+                          <div className="p-6 bg-bg-soft/60 space-y-4">
+                            <div className="rounded-2xl bg-surface border border-border-subtle p-5 shadow-sm space-y-4">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-mint text-on-accent-mint font-mono text-[11px] font-bold">
+                                  <Eye className="w-3 h-3" aria-hidden="true" />
+                                  Pratinjau Visual UI Kit
+                                </span>
+                                <span className="font-mono text-[11px] text-text-helper">
+                                  Kode sumber eksklusif Member
+                                </span>
+                              </div>
+                              <div className="rounded-xl bg-[#0F172A] border border-slate-700/80 p-5 text-white space-y-3">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-[#EA4335]" />
+                                    <span className="w-2.5 h-2.5 rounded-full bg-[#FBBC05]" />
+                                    <span className="w-2.5 h-2.5 rounded-full bg-[#34A853]" />
+                                  </div>
+                                  <span className="font-mono text-[10px] text-sky-300">
+                                    {previewDetail.slug}.html
+                                  </span>
+                                </div>
+                                <p className="font-display font-extrabold text-base sm:text-lg">
+                                  {previewDetail.title}
+                                </p>
+                                <p className="text-xs text-slate-300 leading-relaxed">
+                                  Komponen responsif siap salin lengkap dengan token warna light/dark,
+                                  animasi halus, dan struktur aksesibel WCAG AA.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-cream/55 border border-border-subtle p-4">
+                              <p className="text-xs font-semibold text-text-primary">
+                                Ingin menyalin kode HTML/CSS lengkap &amp; membuka sandbox interaktif?
+                              </p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <a
+                                  href={MEMBER_JOIN_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-bold shadow-sm"
+                                >
+                                  <span>Gabung Member</span>
+                                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPreviewSlug(null);
+                                    onOpenLogin();
+                                  }}
+                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-xs font-bold"
+                                >
+                                  <span>Masuk Member</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="p-6 bg-accent-cream/45 space-y-4">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold">
+                              <Lock className="w-3.5 h-3.5 text-accent-tangerine" aria-hidden="true" />
+                              Kode HTML/CSS Terkunci Khusus Member Aktif
+                            </div>
+                            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                              Kode sumber komponen ini dilindungi di sisi server dan hanya dibuka
+                              untuk akun Member Aktif Gaslyskills.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <a
+                                href={MEMBER_JOIN_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm"
+                              >
+                                <span>Gabung Member</span>
+                                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPreviewSlug(null);
+                                  onOpenLogin();
+                                }}
+                                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-bold"
+                              >
+                                <span>Masuk dengan Google</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl bg-accent-cream/55 border border-border-subtle p-6 space-y-4">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold">
+                          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                          Pratinjau Terbatas: Khusus Member Aktif
+                        </div>
+                        <p className="text-xs text-text-secondary">
+                          Daftar sebagai Member Aktif atau masuk dengan akun Google terdaftar untuk
+                          membuka panduan teknis ini secara penuh.
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <a
+                            href={MEMBER_JOIN_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
+                          >
+                            <span>Gabung Member</span>
+                            <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPreviewSlug(null);
+                              onOpenLogin();
+                            }}
+                            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-sm font-bold"
+                          >
+                            <span>Masuk dengan Google</span>
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <>

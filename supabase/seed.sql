@@ -52,7 +52,7 @@ values
 - Pemantauan layanan kesehatan, gizi, dan pengasuhan
 - Portal Masuk, Daftar Akun Baru, dan opsi Pasang Aplikasi',
     'Edukasi & Komunitas',
-    'PUBLIC',
+    'MEMBER',
     'https://mutupaud360.levelupmedia.workers.dev',
     '/covers/gaslyskills-catalog-default.jpg',
     false,
@@ -70,7 +70,7 @@ values
 - Lembar kerja praktik live tersimpan otomatis ke akun peserta
 - Dashboard Peserta & katalog Program Unggulan',
     'Edukasi & Komunitas',
-    'PUBLIC',
+    'MEMBER',
     'https://edumaster.levelupmedia.workers.dev',
     '/covers/gaslyskills-catalog-default.jpg',
     true,
@@ -124,7 +124,7 @@ values
 - Layanan pasokan bahan grosir & paket acara
 - Order langsung via WhatsApp, lokasi, dan FAQ',
     'Landing Page',
-    'PUBLIC',
+    'MEMBER',
     'https://landingpage-kebab.vercel.app',
     '/covers/gaslyskills-catalog-default.jpg',
     false,
@@ -196,7 +196,7 @@ values
 - Generator QR Code HD (PNG) siap cetak
 - Marketing AI berbasis Google Gemini & riwayat link',
     'AI & Marketing',
-    'PUBLIC',
+    'MEMBER',
     'https://walig.vercel.app',
     '/covers/gaslyskills-catalog-default.jpg',
     false,
@@ -230,7 +230,7 @@ values
 - Akses langsung produk & template melalui Lynk.id
 - Fitur, testimoni pengguna, dan FAQ lengkap',
     'Landing Page',
-    'PUBLIC',
+    'MEMBER',
     'https://home-levelupmedia.vercel.app',
     '/covers/gaslyskills-catalog-default.jpg',
     false,

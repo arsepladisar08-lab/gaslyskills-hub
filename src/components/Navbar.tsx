@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronRight,
   Download,
+  ExternalLink,
   LogIn,
   LogOut,
   Moon,
@@ -13,6 +14,7 @@ import {
 import { ActiveTab, MemberProfile } from '../types/hub';
 import { ThemeMode } from '../lib/theme';
 import { BrandLogo } from './BrandLogo';
+import { MEMBER_JOIN_URL } from '../lib/defaultSiteConfig';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -209,6 +211,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Admin</span>
             </button>
+          )}
+
+          {(!user || user.membership_status !== 'ACTIVE') && (
+            <a
+              href={MEMBER_JOIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-extrabold shadow-sm transition-colors whitespace-nowrap"
+            >
+              <span>Gabung Member</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
           )}
 
           {user ? (

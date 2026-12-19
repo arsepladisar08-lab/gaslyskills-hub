@@ -4,7 +4,7 @@ import {
   ArrowRight,
   Bookmark,
   CheckCircle2,
-  Layers,
+  ExternalLink,
   Lock,
   Play,
   ShieldCheck,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { ActiveTab, MemberProfile } from '../types/hub';
 import { BrandLogo } from './BrandLogo';
+import { MEMBER_JOIN_URL } from '../lib/defaultSiteConfig';
+import { CountUpNumber, MaskedSlideUpText, ScrollRevealBlock } from './MotionEffects';
 
 interface MemberCtaSectionProps {
   activeTab: ActiveTab;
@@ -21,6 +23,7 @@ interface MemberCtaSectionProps {
   guidesCount: number;
   webinarsCount: number;
   favoriteCount: number;
+  registeredCount?: number;
   onNavigateTab: (tab: ActiveTab) => void;
   onOpenLogin: () => void;
 }
@@ -33,6 +36,7 @@ export const MemberCtaSection: React.FC<MemberCtaSectionProps> = ({
   guidesCount,
   webinarsCount,
   favoriteCount,
+  registeredCount = 0,
   onNavigateTab,
   onOpenLogin
 }) => {
@@ -57,170 +61,192 @@ export const MemberCtaSection: React.FC<MemberCtaSectionProps> = ({
   const firstName = (user?.full_name || user?.email || 'Member').trim().split(' ')[0];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8 lg:pb-12">
-      <section
-        data-mascot-anchor="home-member"
-        data-mascot-side="right"
-        data-guide-mood="perched"
-        aria-labelledby="member-cta-heading"
-        className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] px-5 py-11 sm:px-10 sm:py-14 lg:px-14 lg:py-16 text-center text-white ring-1 ring-white/25 shadow-[0_26px_58px_-18px_rgba(37,104,255,0.44)] dark:shadow-[0_28px_64px_-16px_rgba(0,0,0,0.65)]"
-        style={{
-          background:
-            'radial-gradient(118% 112% at 50% -14%, #31CEFF 0%, #1E88FF 42%, #3B5BFF 76%, #5A4EF5 100%)'
-        }}
-      >
-        {/* Subtle Oversized Geometric Arcs Texture inside Card */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1000 420"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.09]"
+    <div className="max-w-6xl mx-auto px-4 lg:px-6 pt-4 pb-12 lg:pb-16">
+      <ScrollRevealBlock>
+        <section
+          data-mascot-anchor="home-member"
+          data-mascot-side="right"
+          data-guide-mood="perched"
+          aria-labelledby="member-cta-heading"
+          className="rounded-3xl section-tint-sage border border-border-subtle/80 p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center overflow-hidden relative"
         >
-          <circle cx="170" cy="230" r="195" stroke="#FFFFFF" strokeWidth="56" />
-          <circle cx="835" cy="195" r="205" stroke="#FFFFFF" strokeWidth="56" />
-          <path
-            d="M365 230C425 130 575 130 635 230"
-            stroke="#FFFFFF"
-            strokeWidth="44"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        {/* 4 Floating White Tilted Member-Pass Tiles */}
-        <div className="pointer-events-none" aria-hidden="true">
-          {/* Top-Left: Favorit Sinkron */}
-          <motion.div
-            animate={{ y: [0, -6, 0], rotate: [-10, -7, -10] }}
-            transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-3.5 left-3.5 sm:top-7 sm:left-7 lg:top-8 lg:left-7 w-9 h-9 sm:w-12 sm:h-12 lg:w-auto lg:h-auto lg:px-3 lg:py-2.5 rounded-[11px] sm:rounded-[15px] lg:rounded-[16px] bg-white shadow-[0_14px_28px_-6px_rgba(15,23,42,0.28)] flex items-center justify-center lg:gap-2.5 text-left"
+          {/* Tekstur Lengkung Geometris Sangat Halus (Senada Palet Editorial) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1000 420"
+            fill="none"
+            preserveAspectRatio="xMidYMid slice"
+            className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.045] dark:opacity-[0.06]"
           >
-            <span className="lg:w-8 lg:h-8 lg:rounded-xl lg:bg-[#EFF6FF] inline-flex items-center justify-center shrink-0 text-[#2563EB]">
-              <Bookmark className="w-4 h-4 sm:w-5 sm:h-5 lg:w-4 lg:h-4 fill-current" />
-            </span>
-            <span className="hidden lg:block leading-tight pr-0.5">
-              <span className="block text-[11px] font-extrabold text-[#18181B] whitespace-nowrap">
-                Favorit Sinkron
-              </span>
-              <span className="block text-[10px] font-semibold text-[#52525B] whitespace-nowrap tabular-nums">
-                {user ? `${favoriteCount} tersimpan` : 'Lintas perangkat'}
-              </span>
-            </span>
-          </motion.div>
+            <circle cx="140" cy="240" r="190" stroke="var(--text-primary)" strokeWidth="42" />
+            <circle cx="870" cy="180" r="205" stroke="var(--text-primary)" strokeWidth="42" />
+          </svg>
 
-          {/* Top-Right: Arsip Video HD */}
-          <motion.div
-            animate={{ y: [0, 6, 0], rotate: [10, 7, 10] }}
-            transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
-            className="absolute top-3.5 right-3.5 sm:top-7 sm:right-7 lg:top-8 lg:right-7 w-9 h-9 sm:w-12 sm:h-12 lg:w-auto lg:h-auto lg:px-3 lg:py-2.5 rounded-[11px] sm:rounded-[15px] lg:rounded-[16px] bg-white shadow-[0_14px_28px_-6px_rgba(15,23,42,0.28)] flex items-center justify-center lg:gap-2.5 text-left"
-          >
-            <span className="lg:w-8 lg:h-8 lg:rounded-xl lg:bg-[#161B2E] inline-flex items-center justify-center shrink-0 text-[#2563EB] lg:text-[#38BDF8]">
-              <Play className="w-4 h-4 sm:w-5 sm:h-5 lg:w-4 lg:h-4 fill-current" />
-            </span>
-            <span className="hidden lg:block leading-tight pr-0.5">
-              <span className="block text-[11px] font-extrabold text-[#18181B] whitespace-nowrap">
-                Arsip Video HD
-              </span>
-              <span className="block text-[10px] font-semibold text-[#52525B] whitespace-nowrap tabular-nums">
-                {webinarsCount}+ sesi · 24/7
-              </span>
-            </span>
-          </motion.div>
-
-          {/* Bottom-Left: Katalog WebApps & UI Kit */}
-          <motion.div
-            animate={{ y: [0, 6, 0], rotate: [-8, -5, -8] }}
-            transition={{ duration: 6.1, repeat: Infinity, ease: 'easeInOut', delay: 0.45 }}
-            className="absolute bottom-3.5 left-3.5 sm:bottom-7 sm:left-7 lg:bottom-8 lg:left-8 w-9 h-9 sm:w-12 sm:h-12 lg:w-auto lg:h-auto lg:px-3 lg:py-2.5 rounded-[11px] sm:rounded-[15px] lg:rounded-[16px] bg-white shadow-[0_14px_28px_-6px_rgba(15,23,42,0.28)] flex items-center justify-center lg:gap-2.5 text-left"
-          >
-            <span className="lg:w-8 lg:h-8 lg:rounded-xl lg:bg-[#EFF6FF] inline-flex items-center justify-center shrink-0 text-[#1D4ED8]">
-              <Layers className="w-4 h-4 sm:w-5 sm:h-5 lg:w-4 lg:h-4" />
-            </span>
-            <span className="hidden lg:block leading-tight pr-0.5">
-              <span className="block text-[11px] font-extrabold text-[#18181B] whitespace-nowrap tabular-nums">
-                {appsCount}+ WebApps
-              </span>
-              <span className="block text-[10px] font-semibold text-[#52525B] whitespace-nowrap tabular-nums">
-                {guidesCount}+ UI Kit &amp; Panduan
-              </span>
-            </span>
-          </motion.div>
-
-          {/* Bottom-Right: Gaslyskills Hub Pass */}
-          <motion.div
-            animate={{ y: [0, -6, 0], rotate: [8, 5, 8] }}
-            transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-            className="absolute bottom-3.5 right-3.5 sm:bottom-7 sm:right-7 lg:bottom-8 lg:right-8 w-9 h-9 sm:w-12 sm:h-12 lg:w-auto lg:h-auto lg:px-3 lg:py-2.5 rounded-[11px] sm:rounded-[15px] lg:rounded-[16px] bg-white shadow-[0_14px_28px_-6px_rgba(15,23,42,0.28)] flex items-center justify-center lg:gap-2.5 text-left"
-          >
-            <span className="lg:w-8 lg:h-8 lg:rounded-xl lg:bg-[#ECFDF5] inline-flex items-center justify-center shrink-0 text-[#16A34A]">
-              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 lg:w-4 lg:h-4" />
-            </span>
-            <span className="hidden lg:block leading-tight pr-0.5">
-              <span className="block text-[11px] font-extrabold text-[#18181B] whitespace-nowrap">
-                Hub Pass
-              </span>
-              <span className="block text-[10px] font-semibold text-[#52525B] whitespace-nowrap">
-                {hasActiveMembership ? 'Akses Penuh' : 'Daftar 1-Klik'}
-              </span>
-            </span>
-          </motion.div>
-        </div>
-
-        {/* Center Unified Member & Ecosystem Content */}
-        <div className="relative z-10 max-w-xl mx-auto px-3 sm:px-6">
-          {/* Top Glass Status Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] sm:text-xs font-semibold text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
-            <span className="w-4 h-4 rounded-full bg-[#22C55E]/25 text-[#DCFCE7] inline-flex items-center justify-center shrink-0">
+          {/* Kolom Kiri: Copy Editorial + Status Keanggotaan + CTA Utama */}
+          <div className="lg:col-span-6 space-y-5 relative z-10">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-cream text-on-accent-cream text-xs font-bold">
               {user ? (
-                <UserCheck className="w-2.5 h-2.5" aria-hidden="true" />
+                <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
               ) : (
-                <ShieldCheck className="w-2.5 h-2.5" aria-hidden="true" />
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               )}
-            </span>
-            <span className="whitespace-nowrap">
-              {user
-                ? `Ruang Member Anda · ${hasActiveMembership ? 'Akses Aktif' : 'Menunggu Aktivasi'}`
-                : 'Keanggotaan Gaslyskills'}
-            </span>
-          </div>
-
-          {/* Headline with Inline Brand Squircle Tile */}
-          <h2
-            id="member-cta-heading"
-            className="mt-4 sm:mt-5 font-display font-extrabold tracking-[-0.035em] leading-[1.12] text-[clamp(1.5rem,4.3vw,2.95rem)] text-white"
-          >
-            <span className="block">
-              {user ? `Selamat Datang Kembali, ${firstName}` : 'Buka Seluruh Katalog'}
-            </span>
-            <span className="mt-1 inline-flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-1.5">
-              <span>{user ? 'di Ruang' : 'Bersama'}</span>
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center w-8 h-8 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-xl sm:rounded-[14px] bg-white/20 border border-white/35 shadow-[0_10px_22px_-6px_rgba(15,23,42,0.34),inset_0_1px_0_rgba(255,255,255,0.42)] align-middle"
-              >
-                <BrandLogo size={28} className="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-lg" />
+              <span>
+                {user
+                  ? `Ruang Member Anda · ${hasActiveMembership ? 'Akses Aktif' : 'Menunggu Aktivasi'}`
+                  : 'Keanggotaan Gaslyskills'}
               </span>
-              <span>Gaslyskills</span>
             </span>
-          </h2>
 
-          {/* Glossy Dark Pill CTA Button */}
-          <div className="mt-6 sm:mt-7 flex justify-center">
-            <button
-              type="button"
-              onClick={handlePrimaryCta}
-              className="group inline-flex items-center gap-2.5 px-6 py-2.5 min-h-[46px] rounded-full bg-[#151722] hover:bg-[#1E2131] text-white text-xs sm:text-sm font-semibold border border-white/20 shadow-[0_14px_30px_-6px_rgba(10,14,32,0.58),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 whitespace-nowrap"
+            <h2
+              id="member-cta-heading"
+              className="font-display font-extrabold text-2xl sm:text-3xl text-text-primary tracking-[-0.025em] leading-tight"
             >
-              {!user && <Lock className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />}
-              <span>{primaryCtaLabel}</span>
-              <ArrowRight
-                className="w-3.5 h-3.5 text-white/75 transition-transform duration-200 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </button>
+              <MaskedSlideUpText>
+                {user ? (
+                  <>Selamat datang kembali, {firstName}</>
+                ) : (
+                  <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>Buka Seluruh Katalog WebApps, UI Kit &amp; Arsip</span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface border border-border-subtle shadow-sm align-middle"
+                    >
+                      <BrandLogo size={20} className="w-5 h-5 rounded" />
+                    </span>
+                    <span>Gaslyskills</span>
+                  </span>
+                )}
+              </MaskedSlideUpText>
+            </h2>
+
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed max-w-lg">
+              {user
+                ? `Anda memiliki ${favoriteCount} favorit tersimpan dan ${registeredCount} webinar terdaftar yang tersinkron rapi di ruang Member.`
+                : 'Masuk dengan satu akun Google untuk menyimpan favorit lintas perangkat, mendaftar webinar 1-klik, dan membuka seluruh konten eksklusif Member.'}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handlePrimaryCta}
+                className="group inline-flex items-center gap-2 min-h-[46px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+              >
+                {!user && <Lock className="w-4 h-4" aria-hidden="true" />}
+                <span>{primaryCtaLabel}</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+
+              {!hasActiveMembership && (
+                <a
+                  href={MEMBER_JOIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-full bg-surface/90 hover:bg-surface border border-border-subtle text-text-primary text-xs sm:text-sm font-bold transition-colors"
+                >
+                  <span>Gabung Member</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+
+          {/* Kolom Kanan: Bento Kartu Bertumpuk Hibrida (Visual v24 + Data Real Dinamis) */}
+          <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[264px] flex items-center justify-center">
+            <div className="relative w-full max-w-[420px] h-[240px] sm:h-[260px]">
+              {/* Kartu Kiri Atas: Favorit Sinkron */}
+              <motion.div
+                animate={{ y: [0, -4, 0] }}
+                transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute left-0 top-0 w-[56%] rounded-2xl bg-surface border border-border-subtle p-3.5 shadow-md -rotate-3 transition-transform duration-300 hover:rotate-0 hover:z-30"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="w-7 h-7 rounded-lg bg-accent-tangerine/20 text-accent-stroke flex items-center justify-center shrink-0">
+                    <Bookmark className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-text-primary leading-tight truncate">
+                      Favorit Sinkron
+                    </p>
+                    <p className="text-[10px] font-mono font-semibold text-text-helper tabular-nums truncate">
+                      {user ? `${favoriteCount} tersimpan` : 'Lintas perangkat'}
+                    </p>
+                  </div>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-bg-soft overflow-hidden">
+                  <div className="w-3/4 h-full rounded-full bg-accent-tangerine/75" />
+                </div>
+              </motion.div>
+
+              {/* Kartu Kanan Bawah: Arsip Video HD */}
+              <motion.div
+                animate={{ y: [0, 4, 0] }}
+                transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
+                className="absolute right-0 bottom-0 w-[58%] rounded-2xl bg-[#161B2E] text-white border border-slate-700/80 p-3.5 shadow-lg rotate-3 transition-transform duration-300 hover:rotate-0 hover:z-30"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-sky-300">
+                    <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                    Arsip Video HD
+                  </span>
+                  <span className="font-mono text-[9.5px] text-slate-300 tabular-nums">
+                    {webinarsCount}+ sesi · 24/7
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+                  <div className="w-2/3 h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" />
+                </div>
+              </motion.div>
+
+              {/* Kartu Tengah Utama: Gaslyskills Hub Pass */}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] rounded-2xl bg-surface border border-border-subtle p-4 shadow-xl z-20 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-bg-soft border border-border-subtle flex items-center justify-center shrink-0">
+                      <BrandLogo size={24} className="w-6 h-6 rounded-md" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-text-primary leading-tight truncate">
+                        Akses Penuh Member
+                      </p>
+                      <p className="text-[10px] font-mono text-text-helper truncate">
+                        Gaslyskills Hub Pass
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent-mint text-on-accent-mint text-[10px] font-bold shrink-0">
+                    <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                    <span>{hasActiveMembership ? 'Aktif' : '1-Klik'}</span>
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 pt-1 text-center">
+                  <div className="rounded-xl bg-bg-soft py-2 px-1">
+                    <p className="font-display font-extrabold text-sm text-text-primary tabular-nums">
+                      <CountUpNumber value={appsCount} suffix="+" />
+                    </p>
+                    <p className="text-[9.5px] font-semibold text-text-helper">WebApps</p>
+                  </div>
+                  <div className="rounded-xl bg-bg-soft py-2 px-1">
+                    <p className="font-display font-extrabold text-sm text-text-primary tabular-nums">
+                      <CountUpNumber value={guidesCount} suffix="+" />
+                    </p>
+                    <p className="text-[9.5px] font-semibold text-text-helper">UI Kit</p>
+                  </div>
+                  <div className="rounded-xl bg-bg-soft py-2 px-1">
+                    <p className="font-display font-extrabold text-sm text-text-primary tabular-nums">
+                      <CountUpNumber value={webinarsCount} suffix="+" />
+                    </p>
+                    <p className="text-[9.5px] font-semibold text-text-helper">Webinar</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </ScrollRevealBlock>
     </div>
   );
 };

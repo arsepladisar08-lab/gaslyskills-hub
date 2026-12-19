@@ -55,6 +55,7 @@ import { LoginPage } from './components/LoginPage';
 import { useSwipeToClose } from './lib/useSwipeToClose';
 import { useModalA11y } from './lib/useModalA11y';
 import { FoxMascot } from './components/FoxMascot';
+import { EcosystemInfoSection } from './components/EcosystemInfoSection';
 import { MemberCtaSection } from './components/MemberCtaSection';
 import { FooterSection } from './components/FooterSection';
 import { CommandPalette } from './components/CommandPalette';
@@ -767,6 +768,15 @@ function HubContent() {
                 onOpenWebinar={handleOpenSpecificWebinar}
                 onOpenLogin={() => navigateToTab('masuk')}
               />
+              <EcosystemInfoSection
+                user={user}
+                hasActiveMembership={hasActiveMembership}
+                appsCount={allApps.length}
+                guidesCount={allGuides.length}
+                webinarsCount={allWebinars.length}
+                onNavigateTab={navigateToTab}
+                onOpenLogin={() => navigateToTab('masuk')}
+              />
               <MemberCtaSection
                 activeTab={activeTab}
                 user={user}
@@ -775,6 +785,7 @@ function HubContent() {
                 guidesCount={allGuides.length}
                 webinarsCount={allWebinars.length}
                 favoriteCount={favoriteAppIds.length + favoriteGuideIds.length}
+                registeredCount={registeredWebinarIds.length}
                 onNavigateTab={navigateToTab}
                 onOpenLogin={() => navigateToTab('masuk')}
               />

@@ -1,3 +1,5 @@
+export const MEMBER_JOIN_URL = 'https://lynk.id/levelupmedia';
+
 import { HeroSiteConfig, TrustMarqueeConfig } from '../types/hub';
 
 export const DEFAULT_CATALOG_COVER = '/covers/gaslyskills-catalog-default.jpg';

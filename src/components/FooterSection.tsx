@@ -271,9 +271,9 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
         {/* Row 3: Oversized Soft-Faded Brand Wordmark */}
         <div
           aria-hidden="true"
-          className="pt-2 pb-1 sm:pt-4 sm:pb-2 select-none pointer-events-none overflow-hidden text-center"
+          className="pt-3 pb-2 sm:pt-5 sm:pb-3 select-none pointer-events-none overflow-hidden text-center"
         >
-          <p className="font-display font-extrabold tracking-[-0.055em] leading-[0.84] text-[clamp(3.1rem,15.5vw,11.2rem)] bg-gradient-to-b from-text-primary/[0.085] via-text-primary/[0.04] to-transparent dark:from-white/[0.09] dark:via-white/[0.035] dark:to-transparent bg-clip-text text-transparent whitespace-nowrap">
+          <p className="font-display font-extrabold tracking-[-0.05em] leading-[0.92] text-[clamp(3.1rem,15.2vw,11rem)] bg-gradient-to-b from-[#18181B]/[0.20] via-[#18181B]/[0.10] to-[#18181B]/[0.015] dark:from-white/[0.16] dark:via-white/[0.07] dark:to-white/[0.01] bg-clip-text text-transparent whitespace-nowrap">
             gaslyskills
           </p>
         </div>
