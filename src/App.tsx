@@ -55,9 +55,8 @@ import { LoginPage } from './components/LoginPage';
 import { useSwipeToClose } from './lib/useSwipeToClose';
 import { useModalA11y } from './lib/useModalA11y';
 import { FoxMascot } from './components/FoxMascot';
-import { BrandLogo } from './components/BrandLogo';
+import { FooterSection } from './components/FooterSection';
 import { CommandPalette } from './components/CommandPalette';
-import { LetterWaveText } from './components/MotionEffects';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -761,10 +760,7 @@ function HubContent() {
                 appsCount={allApps.length}
                 guides={allGuides}
                 webinars={allWebinars}
-                user={user}
                 hasActiveMembership={hasActiveMembership}
-                favoriteCount={favoriteAppIds.length + favoriteGuideIds.length}
-                registeredCount={registeredWebinarIds.length}
                 onNavigateTab={navigateToTab}
                 onOpenGuide={handleOpenSpecificGuide}
                 onOpenWebinar={handleOpenSpecificWebinar}
@@ -887,77 +883,22 @@ function HubContent() {
         </motion.div>
       </main>
 
-      {/* Super Minimalist Magazine-Style Editorial Footer */}
+      {/* Floating CTA & Structured Footer */}
       {activeTab !== 'masuk' && (
-        <footer
-          data-mascot-anchor="footer"
-          data-mascot-side="left"
-          className="bg-transparent border-t border-border-subtle/80 pt-12 pb-8 lg:pt-16 lg:pb-10 transition-colors duration-200"
-        >
-          <div className="max-w-6xl mx-auto px-4 lg:px-6 space-y-8 lg:space-y-10">
-            {/* Top Editorial Meta & Minimalist Navigation */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-text-helper">
-              <div className="flex items-center gap-2.5">
-                <BrandLogo size={18} className="rounded" />
-                <span>Edisi Digital · Gaslyskills</span>
-              </div>
-
-              <nav aria-label="Tautan footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <button
-                  type="button"
-                  onClick={() => navigateToTab('galeri')}
-                  className="hover:text-text-primary transition-colors"
-                >
-                  Katalog
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateToTab('panduan')}
-                  className="hover:text-text-primary transition-colors"
-                >
-                  Panduan
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateToTab('webinar')}
-                  className="hover:text-text-primary transition-colors"
-                >
-                  Webinar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShortcutsOpen(true)}
-                  className="hover:text-text-primary transition-colors"
-                >
-                  Pintasan
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateToTab('privacy')}
-                  className="hover:text-text-primary transition-colors"
-                >
-                  Privasi
-                </button>
-              </nav>
-            </div>
-
-            {/* Center Magazine Masthead Wordmark */}
-            <div className="py-2 text-center select-none">
-              <p className="font-display font-extrabold tracking-[-0.045em] text-[clamp(2.1rem,8.4vw,5.8rem)] leading-[0.95] text-text-primary">
-                <LetterWaveText text="GASLYSKILLS HUB" staggerSec={0.018} />
-              </p>
-              <p className="mt-3 font-eyebrow italic text-sm sm:text-base text-text-secondary">
-                Katalog WebApps, UI Kit &amp; arsip pembelajaran komunitas pembangun mandiri.
-              </p>
-            </div>
-
-            {/* Bottom Colophon Hairline */}
-            <div className="pt-5 border-t border-border-subtle/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-text-helper">
-              <span>© {new Date().getFullYear()} Gaslyskills Hub</span>
-              <span className="tracking-[0.14em] uppercase">Think · Design · Develop · Launch · Scale</span>
-            </div>
-          </div>
-        </footer>
+        <FooterSection
+          activeTab={activeTab}
+          user={user}
+          hasActiveMembership={hasActiveMembership}
+          appsCount={allApps.length}
+          guidesCount={allGuides.length}
+          webinarsCount={allWebinars.length}
+          favoriteCount={favoriteAppIds.length + favoriteGuideIds.length}
+          registeredCount={registeredWebinarIds.length}
+          onNavigateTab={navigateToTab}
+          onOpenLogin={() => navigateToTab('masuk')}
+          onOpenCommandPalette={() => setCommandOpen(true)}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+        />
       )}
 
       <MobileSidebarDrawer
