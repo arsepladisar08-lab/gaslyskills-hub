@@ -38,6 +38,8 @@ interface ShowcaseCoverflowProps {
   autoplayMs?: number;
   /** Mulai autoplay otomatis saat mount (tetap dimatikan jika prefers-reduced-motion aktif) */
   defaultAutoplay?: boolean;
+  /** Status sudah login dengan akun Google */
+  isLoggedIn?: boolean;
   /** Status akses Member Aktif untuk membuka katalog MEMBER */
   hasActiveMembership?: boolean;
   /** Callback menuju halaman Login saat pengunjung publik klik item MEMBER */
@@ -98,6 +100,7 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
   onSelectItem,
   autoplayMs = 5500,
   defaultAutoplay = true,
+  isLoggedIn = false,
   hasActiveMembership = false,
   onOpenLogin
 }) => {
@@ -568,28 +571,31 @@ export const ShowcaseCoverflow: React.FC<ShowcaseCoverflowProps> = ({
                 <p className="text-xs text-text-secondary">
                   Tautan &amp; detail identitas aplikasi ini terkunci khusus Member Aktif.
                 </p>
-                {onOpenLogin && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPreviewItem(null);
-                      onOpenLogin();
-                    }}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine text-xs font-bold shrink-0"
+                {isLoggedIn ? (
+                  <a
+                    href={MEMBER_JOIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-bold shrink-0 transition-colors"
                   >
-                    <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Masuk Member</span>
-                  </button>
+                    <span>Aktifkan Member</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                ) : (
+                  onOpenLogin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewItem(null);
+                        onOpenLogin();
+                      }}
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-bold shrink-0 transition-colors"
+                    >
+                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Masuk dengan Google</span>
+                    </button>
+                  )
                 )}
-                <a
-                  href={MEMBER_JOIN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold shrink-0 hover:opacity-90 transition-opacity"
-                >
-                  <span>Gabung Member</span>
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
               </div>
             ) : (
             <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">

@@ -213,14 +213,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {(!user || user.membership_status !== 'ACTIVE') && (
+          {user && user.membership_status !== 'ACTIVE' && (
             <a
               href={MEMBER_JOIN_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-extrabold shadow-sm transition-colors whitespace-nowrap"
             >
-              <span>Gabung Member</span>
+              <span>Aktifkan Member</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           )}

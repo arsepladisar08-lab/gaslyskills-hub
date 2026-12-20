@@ -3,14 +3,12 @@ import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   CheckCircle2,
-  ExternalLink,
   Loader2,
   ShieldCheck,
   Info
 } from 'lucide-react';
 import { ActiveTab, MemberProfile } from '../types/hub';
 import { BrandLogo } from './BrandLogo';
-import { MEMBER_JOIN_URL } from '../lib/defaultSiteConfig';
 
 interface LoginPageProps {
   user: MemberProfile | null;
@@ -171,21 +169,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </p>
               )}
 
-              <div className="rounded-xl bg-bg-soft/80 border border-border-subtle/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="text-xs text-text-secondary leading-snug">
-                  <span className="font-bold text-text-primary block">Belum berstatus Member Aktif?</span>
-                  <span>Daftar keanggotaan resmi di lynk.id/levelupmedia untuk membuka seluruh akses.</span>
-                </div>
-                <a
-                  href={MEMBER_JOIN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-surface border border-border-subtle hover:border-accent-tangerine text-xs font-bold text-text-primary shrink-0 transition-colors"
-                >
-                  <span>Gabung Member</span>
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              </div>
+              <p className="text-xs text-text-helper leading-relaxed">
+                Belum berstatus Member Aktif? Masuk gratis terlebih dahulu dengan akun Google Anda,
+                lalu aktifkan akses Member langsung dari halaman akun.
+              </p>
             </div>
           )}
 

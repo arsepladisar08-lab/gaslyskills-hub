@@ -882,9 +882,9 @@ export const WorkflowTimelineSection: React.FC = () => {
       data-guide-mood="thinking"
       aria-labelledby="timeline-heading"
       style={{ position: 'relative' }}
-      className="relative w-full h-[230vh] lg:h-[270vh] section-tint-warm"
+      className="relative w-full h-[215vh] lg:h-[235vh] section-tint-warm"
     >
-      <div className="sticky top-16 min-h-[calc(100svh-4rem)] lg:h-[calc(100vh-4rem)] w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6 flex flex-col gap-3 sm:gap-4 lg:gap-5 lg:overflow-hidden">
+      <div className="sticky top-20 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-16 flex flex-col gap-5 sm:gap-6">
         {/* Top Compact Editorial Header + Progress Track */}
         <div className="shrink-0 space-y-2.5 sm:space-y-3">
           <div className="flex items-end justify-between gap-3">
@@ -926,10 +926,10 @@ export const WorkflowTimelineSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Main Balanced 50/50 Cockpit Grid */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-7 items-stretch">
+        {/* Main Balanced 50/50 Grid Proporsional (Tinggi Natural + Whitespace Nyaman) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
           {/* Left / Top: 5 Baris Gantt Proporsional dengan Highlight Baris Aktif */}
-          <div className="lg:col-span-6 flex flex-col justify-between gap-1.5 sm:gap-2 min-h-0">
+          <div className="lg:col-span-6 flex flex-col gap-2">
             {TIMELINE_PHASES.map((phase, idx) => {
               const isRevealed = idx <= activeIndex;
               const isCurrent = idx === activeIndex;
@@ -938,7 +938,7 @@ export const WorkflowTimelineSection: React.FC = () => {
                   key={phase.step}
                   type="button"
                   onClick={() => scrollToPhase(idx)}
-                  className={`flex-1 min-h-[48px] px-3 py-2 text-left transition-all duration-300 flex flex-col justify-center gap-1.5 rounded-2xl border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine ${
+                  className={`min-h-[64px] px-3.5 py-2.5 text-left transition-all duration-300 flex flex-col justify-center gap-1.5 rounded-2xl border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine ${
                     isCurrent
                       ? 'bg-surface/95 border-border-subtle/90 shadow-sm opacity-100'
                       : isRevealed
@@ -1005,8 +1005,8 @@ export const WorkflowTimelineSection: React.FC = () => {
             })}
           </div>
 
-          {/* Right / Bottom: Kartu Visual Spotlight Dominan Grafis */}
-          <div className="lg:col-span-6 flex flex-col min-h-0">
+          {/* Right / Bottom: Kartu Visual Spotlight Proporsional */}
+          <div className="lg:col-span-6 flex flex-col">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activePhase.step}
@@ -1014,7 +1014,7 @@ export const WorkflowTimelineSection: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="flex-1 min-h-0 rounded-2xl sm:rounded-3xl bg-surface border border-border-subtle p-3.5 sm:p-5 shadow-md flex flex-col gap-3"
+                className="rounded-2xl sm:rounded-3xl bg-surface border border-border-subtle p-4 sm:p-5 shadow-md flex flex-col gap-3.5"
               >
                 {/* Header Ringkas 1 Baris (Tanpa Tumpukan Pill) */}
                 <div className="flex items-center justify-between gap-2 shrink-0">

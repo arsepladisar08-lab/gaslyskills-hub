@@ -28,6 +28,7 @@ import { useSwipeToClose } from '../lib/useSwipeToClose';
 import { useModalA11y } from '../lib/useModalA11y';
 
 interface GuidesSectionProps {
+  isLoggedIn?: boolean;
   hasActiveMembership: boolean;
   favoriteGuideIds: string[];
   onToggleFavorite: (guideId: string) => void;
@@ -132,6 +133,7 @@ ${enhancedSnippet}
 }
 
 export const GuidesSection: React.FC<GuidesSectionProps> = ({
+  isLoggedIn = false,
   hasActiveMembership,
   favoriteGuideIds,
   onToggleFavorite,
@@ -394,25 +396,28 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                       ))}
                     </ul>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <a
-                        href={MEMBER_JOIN_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
-                      >
-                        <span>Gabung Member</span>
-                        <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                      </a>
-                      <motion.button
-                        type="button"
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.96 }}
-                        onClick={onOpenLogin}
-                        className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-sm font-bold transition-colors"
-                      >
-                        <span>Masuk dengan Google</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </motion.button>
+                      {isLoggedIn ? (
+                        <a
+                          href={MEMBER_JOIN_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                        >
+                          <span>Aktifkan Member</span>
+                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <motion.button
+                          type="button"
+                          whileHover={{ y: -1 }}
+                          whileTap={{ scale: 0.96 }}
+                          onClick={onOpenLogin}
+                          className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                        >
+                          <span>Masuk dengan Google</span>
+                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        </motion.button>
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -976,15 +981,29 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                             </button>
                           </div>
 
-                          <a
-                            href={MEMBER_JOIN_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold hover:opacity-90"
-                          >
-                            <Lock className="w-3.5 h-3.5 text-accent-tangerine" aria-hidden="true" />
-                            <span>Buka Kode (Member)</span>
-                          </a>
+                          {isLoggedIn ? (
+                            <a
+                              href={MEMBER_JOIN_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold hover:opacity-90"
+                            >
+                              <Lock className="w-3.5 h-3.5 text-accent-tangerine" aria-hidden="true" />
+                              <span>Aktifkan Member</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPreviewSlug(null);
+                                onOpenLogin();
+                              }}
+                              className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-badge-dark text-on-badge-dark text-xs font-bold hover:opacity-90"
+                            >
+                              <Lock className="w-3.5 h-3.5 text-accent-tangerine" aria-hidden="true" />
+                              <span>Masuk dengan Google</span>
+                            </button>
+                          )}
                         </div>
 
                         {previewMode === 'live' ? (
@@ -1025,25 +1044,28 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                                 Ingin menyalin kode HTML/CSS lengkap &amp; membuka sandbox interaktif?
                               </p>
                               <div className="flex flex-wrap items-center gap-2">
-                                <a
-                                  href={MEMBER_JOIN_URL}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-bold shadow-sm"
-                                >
-                                  <span>Gabung Member</span>
-                                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setPreviewSlug(null);
-                                    onOpenLogin();
-                                  }}
-                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-xs font-bold"
-                                >
-                                  <span>Masuk Member</span>
-                                </button>
+                                {isLoggedIn ? (
+                                  <a
+                                    href={MEMBER_JOIN_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-bold shadow-sm"
+                                  >
+                                    <span>Aktifkan Member</span>
+                                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                  </a>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPreviewSlug(null);
+                                      onOpenLogin();
+                                    }}
+                                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs font-bold shadow-sm"
+                                  >
+                                    <span>Masuk dengan Google</span>
+                                  </button>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -1058,25 +1080,28 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                               untuk akun Member Aktif Gaslyskills.
                             </p>
                             <div className="flex flex-wrap items-center gap-2.5">
-                              <a
-                                href={MEMBER_JOIN_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm"
-                              >
-                                <span>Gabung Member</span>
-                                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPreviewSlug(null);
-                                  onOpenLogin();
-                                }}
-                                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-xs sm:text-sm font-bold"
-                              >
-                                <span>Masuk dengan Google</span>
-                              </button>
+                              {isLoggedIn ? (
+                                <a
+                                  href={MEMBER_JOIN_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm"
+                                >
+                                  <span>Aktifkan Member</span>
+                                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPreviewSlug(null);
+                                    onOpenLogin();
+                                  }}
+                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm"
+                                >
+                                  <span>Masuk dengan Google</span>
+                                </button>
+                              )}
                             </div>
                           </div>
                         )}
@@ -1092,26 +1117,29 @@ export const GuidesSection: React.FC<GuidesSectionProps> = ({
                           membuka panduan teknis ini secara penuh.
                         </p>
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <a
-                            href={MEMBER_JOIN_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
-                          >
-                            <span>Gabung Member</span>
-                            <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPreviewSlug(null);
-                              onOpenLogin();
-                            }}
-                            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-surface border border-border-subtle hover:bg-bg-soft text-text-primary text-sm font-bold"
-                          >
-                            <span>Masuk dengan Google</span>
-                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                          </button>
+                          {isLoggedIn ? (
+                            <a
+                              href={MEMBER_JOIN_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
+                            >
+                              <span>Aktifkan Member</span>
+                              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPreviewSlug(null);
+                                onOpenLogin();
+                              }}
+                              className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm"
+                            >
+                              <span>Masuk dengan Google</span>
+                              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}

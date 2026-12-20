@@ -214,15 +214,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </p>
       </ScrollRevealBlock>
 
-      {/* 3 Preview Cards: Kartu Menumpuk Premium (Kartu Tengah Layer Terdepan z-30 — Desktop & Mobile) */}
-      <ScrollRevealBlock delay={0.08} className="relative max-w-5xl mx-auto mt-10 sm:mt-14 pt-3 pb-6 sm:pb-10">
-        <div className="relative flex flex-col items-center md:flex-row md:items-center md:justify-center">
-          {/* Card 1 (Left Tilted Back Layer on Desktop / Top-Back on Mobile) — Katalog WebApp UMKM */}
-          <div className="relative z-10 w-[88%] sm:w-[82%] md:w-[34%] lg:w-[35%] md:-mr-10 lg:-mr-14 md:translate-y-4 md:-rotate-[6deg] transition-all duration-300 ease-out hover:z-40 md:hover:-translate-y-2 md:hover:-rotate-[2deg]">
+      {/* 3 Preview Cards: Vertikal Rapi di Mobile, Kartu Menumpuk Premium di Desktop */}
+      <ScrollRevealBlock delay={0.08} className="relative max-w-5xl mx-auto mt-10 sm:mt-14 pt-2 pb-6 sm:pb-10">
+        <div className="relative flex flex-col gap-4 md:gap-0 items-stretch md:flex-row md:items-center md:justify-center">
+          {/* Card 1 (Top on Mobile / Left Tilted Back Layer on Desktop) — Katalog WebApp UMKM */}
+          <div className="relative z-10 w-full md:w-[34%] lg:w-[35%] md:-mr-10 lg:-mr-14 md:translate-y-4 md:-rotate-[6deg] transition-all duration-300 ease-out hover:z-40 md:hover:-translate-y-2 md:hover:-rotate-[2deg]">
             <button
               type="button"
               onClick={onExploreGallery}
-              className="group w-full text-left rounded-[22px] bg-surface border border-border-subtle p-4 pb-9 md:p-4 lg:p-5 shadow-[0_18px_42px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.52)] hover:border-accent-tangerine/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+              className="group w-full text-left rounded-[22px] bg-surface border border-border-subtle p-4 lg:p-5 shadow-[0_18px_42px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.52)] hover:border-accent-tangerine/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
             >
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="inline-flex items-center gap-2 min-w-0">
@@ -309,8 +309,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </button>
           </div>
 
-          {/* Card 2 (CENTER FRONTMOST LAYER z-30 — Desktop & Mobile) — UI Kit & Panduan Interaktif */}
-          <div className="relative z-30 -mt-7 md:mt-0 w-[96%] sm:w-[90%] md:w-[41%] lg:w-[42%] md:-translate-y-3 transition-all duration-300 ease-out hover:-translate-y-5 hover:scale-[1.015]">
+          {/* Card 2 (Middle on Mobile / Center Frontmost Layer z-30 on Desktop) — UI Kit & Panduan Interaktif */}
+          <div className="relative z-30 w-full md:w-[41%] lg:w-[42%] md:-translate-y-3 transition-all duration-300 ease-out md:hover:-translate-y-5 md:hover:scale-[1.015]">
             <button
               type="button"
               onClick={onOpenGuides}
@@ -434,12 +434,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </button>
           </div>
 
-          {/* Card 3 (Right Tilted Back Layer on Desktop / Bottom-Back on Mobile) — Webinar & Bedah Kode */}
-          <div className="relative z-10 -mt-7 md:mt-0 w-[88%] sm:w-[82%] md:w-[34%] lg:w-[35%] md:-ml-10 lg:-ml-14 md:translate-y-4 md:rotate-[6deg] transition-all duration-300 ease-out hover:z-40 md:hover:-translate-y-2 md:hover:rotate-[2deg]">
+          {/* Card 3 (Bottom on Mobile / Right Tilted Back Layer on Desktop) — Webinar & Bedah Kode */}
+          <div className="relative z-10 w-full md:w-[34%] lg:w-[35%] md:-ml-10 lg:-ml-14 md:translate-y-4 md:rotate-[6deg] transition-all duration-300 ease-out hover:z-40 md:hover:-translate-y-2 md:hover:rotate-[2deg]">
             <button
               type="button"
               onClick={onOpenWebinars}
-              className="group w-full text-left rounded-[22px] bg-surface border border-border-subtle p-4 pt-9 md:p-4 lg:p-5 shadow-[0_18px_42px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.52)] hover:border-accent-sky-stroke/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
+              className="group w-full text-left rounded-[22px] bg-surface border border-border-subtle p-4 lg:p-5 shadow-[0_18px_42px_-16px_rgba(15,23,42,0.16)] dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.52)] hover:border-accent-sky-stroke/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-tangerine"
             >
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="inline-flex items-center gap-2 min-w-0">

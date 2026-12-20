@@ -755,6 +755,7 @@ function HubContent() {
                 favoriteAppIds={favoriteAppIds}
                 onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
                 searchInputRef={gallerySearchRef}
+                isLoggedIn={Boolean(user)}
                 hasActiveMembership={hasActiveMembership}
                 onOpenLogin={() => navigateToTab('masuk')}
               />
@@ -797,6 +798,7 @@ function HubContent() {
               favoriteAppIds={favoriteAppIds}
               onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
               searchInputRef={gallerySearchRef}
+              isLoggedIn={Boolean(user)}
               hasActiveMembership={hasActiveMembership}
               onOpenLogin={() => navigateToTab('masuk')}
               headingAs="h1"
@@ -805,6 +807,7 @@ function HubContent() {
 
           {activeTab === 'panduan' && (
             <GuidesSection
+              isLoggedIn={Boolean(user)}
               hasActiveMembership={hasActiveMembership}
               favoriteGuideIds={favoriteGuideIds}
               onToggleFavorite={(id) => void handleToggleGuideFavorite(id)}
@@ -817,6 +820,7 @@ function HubContent() {
           {activeTab === 'webinar' && (
             <WebinarSection
               registeredWebinarIds={registeredWebinarIds}
+              isLoggedIn={Boolean(user)}
               hasActiveMembership={hasActiveMembership}
               onRegisterWebinar={(id) => void handleRegisterWebinar(id)}
               onOpenLogin={() => navigateToTab('masuk')}

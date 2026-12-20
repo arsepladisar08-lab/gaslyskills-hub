@@ -30,6 +30,7 @@ import { useModalA11y } from '../lib/useModalA11y';
 
 interface WebinarSectionProps {
   registeredWebinarIds: string[];
+  isLoggedIn?: boolean;
   hasActiveMembership: boolean;
   onRegisterWebinar: (webinarId: string) => void;
   onOpenLogin: () => void;
@@ -128,6 +129,7 @@ function resolveRecordingPlayer(rawUrl?: string | null): ResolvedPlayer {
 
 export const WebinarSection: React.FC<WebinarSectionProps> = ({
   registeredWebinarIds,
+  isLoggedIn = false,
   hasActiveMembership,
   onRegisterWebinar,
   onOpenLogin,
@@ -268,22 +270,25 @@ export const WebinarSection: React.FC<WebinarSectionProps> = ({
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <a
-                      href={MEMBER_JOIN_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
-                    >
-                      <span>Gabung Member</span>
-                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={onOpenLogin}
-                      className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-bold transition-colors"
-                    >
-                      <span>Masuk dengan Google</span>
-                    </button>
+                    {isLoggedIn ? (
+                      <a
+                        href={MEMBER_JOIN_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                      >
+                        <span>Aktifkan Member</span>
+                        <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={onOpenLogin}
+                        className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-sm font-bold shadow-sm transition-colors"
+                      >
+                        <span>Masuk dengan Google</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               ) : player.kind === 'iframe' ? (

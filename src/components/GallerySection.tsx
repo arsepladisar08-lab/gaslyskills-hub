@@ -24,6 +24,7 @@ interface GallerySectionProps {
   favoriteAppIds: string[];
   onToggleFavorite: (appId: string) => void;
   searchInputRef?: React.RefObject<HTMLInputElement>;
+  isLoggedIn?: boolean;
   hasActiveMembership: boolean;
   onOpenLogin: () => void;
   headingAs?: 'h1' | 'h2';
@@ -42,6 +43,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   favoriteAppIds,
   onToggleFavorite,
   searchInputRef,
+  isLoggedIn = false,
   hasActiveMembership,
   onOpenLogin,
   headingAs = 'h2'
@@ -305,6 +307,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       {!isLoading && !isError && items.length > 0 && (
         <ShowcaseCoverflow
           items={items}
+          isLoggedIn={isLoggedIn}
           hasActiveMembership={hasActiveMembership}
           onOpenLogin={onOpenLogin}
           onSelectItem={(item) => setSelectedSlug(item.slug)}
@@ -409,26 +412,29 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                       >
                         Tutup
                       </button>
-                      <a
-                        href={MEMBER_JOIN_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-badge-dark text-on-badge-dark hover:opacity-90 text-xs sm:text-sm font-bold shadow-sm transition-opacity"
-                      >
-                        <span>Gabung Member</span>
-                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedSlug(null);
-                          onOpenLogin();
-                        }}
-                        className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm transition-colors"
-                      >
-                        <Lock className="w-4 h-4" aria-hidden="true" />
-                        <span>Masuk Member</span>
-                      </button>
+                      {isLoggedIn ? (
+                        <a
+                          href={MEMBER_JOIN_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm transition-colors"
+                        >
+                          <span>Aktifkan Member</span>
+                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedSlug(null);
+                            onOpenLogin();
+                          }}
+                          className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-accent-tangerine text-on-accent-tangerine hover:bg-accent-tangerine-hover text-xs sm:text-sm font-bold shadow-sm transition-colors"
+                        >
+                          <Lock className="w-4 h-4" aria-hidden="true" />
+                          <span>Masuk dengan Google</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 ) : (

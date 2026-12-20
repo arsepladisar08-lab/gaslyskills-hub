@@ -53,10 +53,12 @@ export const MemberCtaSection: React.FC<MemberCtaSectionProps> = ({
   };
 
   const primaryCtaLabel = !user
-    ? 'Masuk Akun Member'
+    ? 'Masuk dengan Google'
     : activeTab === 'member'
       ? 'Jelajahi Katalog'
-      : 'Buka Area Member';
+      : hasActiveMembership
+        ? 'Buka Dashboard Member'
+        : 'Buka Halaman Akun';
 
   const firstName = (user?.full_name || user?.email || 'Member').trim().split(' ')[0];
 
@@ -139,14 +141,14 @@ export const MemberCtaSection: React.FC<MemberCtaSectionProps> = ({
                 />
               </button>
 
-              {!hasActiveMembership && (
+              {user && !hasActiveMembership && (
                 <a
                   href={MEMBER_JOIN_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 min-h-[46px] px-5 rounded-full bg-surface/90 hover:bg-surface border border-border-subtle text-text-primary text-xs sm:text-sm font-bold transition-colors"
                 >
-                  <span>Gabung Member</span>
+                  <span>Aktifkan Member</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               )}
