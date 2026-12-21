@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActiveTab, MemberProfile } from '../types/hub';
 import { BrandLogo } from './BrandLogo';
+import { TELEGRAM_PUBLIC_URL } from '../lib/defaultSiteConfig';
 
 interface FooterSectionProps {
   activeTab: ActiveTab;
@@ -136,7 +137,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               Hubungi kami
             </p>
             <a
-              href="https://t.me/gaslyskills"
+              href={TELEGRAM_PUBLIC_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#EEF7FF] dark:bg-[#24A1DE]/12 border border-[#D4E9FC] dark:border-[#38BDF8]/25 hover:border-[#7CC4FA] dark:hover:border-[#38BDF8]/50 hover:shadow-[0_10px_24px_-12px_rgba(36,161,222,0.35)] transition-all duration-200"
@@ -146,10 +147,10 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               </span>
               <span className="min-w-0">
                 <span className="block text-[13px] font-bold text-[#14263C] dark:text-text-primary leading-snug">
-                  Hubungi kami di Telegram
+                  Grup Telegram Gasly Public
                 </span>
                 <span className="block text-[11px] sm:text-xs text-[#4B6B8A] dark:text-text-secondary mt-0.5 leading-snug">
-                  Tim kami siap membalas dalam 24 jam
+                  Diskusi terbuka, inspirasi WebApp &amp; info webinar
                 </span>
               </span>
             </a>

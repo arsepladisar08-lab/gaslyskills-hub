@@ -35,6 +35,7 @@ interface EcosystemInfoSectionProps {
   webinarsCount: number;
   onNavigateTab: (tab: ActiveTab) => void;
   onOpenLogin: () => void;
+  variant?: 'full' | 'public' | 'login';
 }
 
 type ChatAiId = 'gemini' | 'chatgpt' | 'claude';
@@ -268,8 +269,11 @@ export const EcosystemInfoSection: React.FC<EcosystemInfoSectionProps> = ({
   guidesCount,
   webinarsCount,
   onNavigateTab,
-  onOpenLogin
+  onOpenLogin,
+  variant = 'full'
 }) => {
+  const showVisualIntro = variant === 'full' || variant === 'public';
+  const showAccessTable = variant === 'full' || variant === 'login';
   const [selectedChatAi, setSelectedChatAi] = useState<ChatAiId>('gemini');
   const [openFaq, setOpenFaq] = useState<number>(0);
 
@@ -303,6 +307,8 @@ export const EcosystemInfoSection: React.FC<EcosystemInfoSectionProps> = ({
   return (
     <div className="max-w-6xl mx-auto px-4 lg:px-6 py-10 lg:py-14 space-y-12 lg:space-y-16">
       {/* 1. KOMPATIBILITAS AI: VISUAL HUB ARCHITECTURE FLOW (Mobile & Desktop) */}
+      {showVisualIntro && (
+      <>
       <ScrollRevealBlock>
         <section
           aria-labelledby="ai-compat-heading"
@@ -689,7 +695,11 @@ export const EcosystemInfoSection: React.FC<EcosystemInfoSectionProps> = ({
         </section>
       </ScrollRevealBlock>
 
+      </>
+      )}
+
       {/* 3. PERBANDINGAN 3 TINGKAT AKSES: PUBLIK -> LOGIN GRATIS -> MEMBER AKTIF */}
+      {showAccessTable && (
       <ScrollRevealBlock>
         <section
           aria-labelledby="access-comparison-heading"
@@ -805,6 +815,8 @@ export const EcosystemInfoSection: React.FC<EcosystemInfoSectionProps> = ({
           </div>
         </section>
       </ScrollRevealBlock>
+
+      )}
 
       {/* 4. PEMBARUAN EKOSISTEM (BAHASA SEDERHANA) + FAQ RINGKAS */}
       <ScrollRevealBlock>

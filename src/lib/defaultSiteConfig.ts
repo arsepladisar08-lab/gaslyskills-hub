@@ -1,4 +1,11 @@
 export const MEMBER_JOIN_URL = 'https://lynk.id/levelupmedia';
+export const TELEGRAM_PUBLIC_URL = 'https://t.me/gaslypublic';
+export const JASA_WHATSAPP_NUMBER = '6285865027189';
+
+export function buildJasaWhatsappUrl(paketLabel: string): string {
+  const message = `Halo Gaslyskills, saya tertarik dengan ${paketLabel}. Boleh diskusi kebutuhan proyek saya?`;
+  return `https://wa.me/${JASA_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 import { HeroSiteConfig, TrustMarqueeConfig } from '../types/hub';
 

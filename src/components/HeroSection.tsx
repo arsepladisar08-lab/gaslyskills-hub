@@ -30,6 +30,7 @@ interface HeroSectionProps {
   onOpenGuides: () => void;
   onOpenWebinars: () => void;
   onOpenSearch?: () => void;
+  onOpenJasa?: () => void;
   config?: HeroSiteConfig;
 }
 
@@ -47,6 +48,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenGuides,
   onOpenWebinars,
   onOpenSearch,
+  onOpenJasa,
   config
 }) => {
   const [query, setQuery] = useState('');
@@ -549,10 +551,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <button
             type="button"
-            onClick={onOpenGuides}
+            onClick={onOpenJasa ?? onOpenGuides}
             className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-5 py-2.5 rounded-full bg-surface border border-border-subtle text-xs sm:text-sm font-bold text-text-primary hover:border-accent-tangerine transition-colors"
           >
-            <span>Buka Panduan &amp; UI Kit</span>
+            <span>{onOpenJasa ? 'Pesan Jasa UMKM' : 'Buka Panduan & UI Kit'}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>

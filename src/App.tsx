@@ -56,6 +56,7 @@ import { useSwipeToClose } from './lib/useSwipeToClose';
 import { useModalA11y } from './lib/useModalA11y';
 import { FoxMascot } from './components/FoxMascot';
 import { EcosystemInfoSection } from './components/EcosystemInfoSection';
+import { PaketPerdanaSection } from './components/PaketPerdanaSection';
 import { MemberCtaSection } from './components/MemberCtaSection';
 import { FooterSection } from './components/FooterSection';
 import { CommandPalette } from './components/CommandPalette';
@@ -731,67 +732,125 @@ function HubContent() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         >
-          {activeTab === 'beranda' && (
-            <>
-              <div className="quadrille-hero-band">
-                <HeroSection
+          {activeTab === 'beranda' &&
+            (user && hasActiveMembership ? (
+              /* MEMBER HOME: Langsung Dashboard Khusus Member Aktif + Alur Kerja (tanpa Hero/iklan) */
+              <>
+                <MemberSection
+                  user={user}
+                  apps={allApps}
+                  guides={allGuides}
+                  webinars={allWebinars}
+                  favoriteAppIds={favoriteAppIds}
+                  favoriteGuideIds={favoriteGuideIds}
+                  registeredWebinarIds={registeredWebinarIds}
+                  onOpenLogin={() => navigateToTab('masuk')}
+                  onToggleAppFav={(id) => void handleToggleAppFavorite(id)}
+                  onToggleGuideFav={(id) => void handleToggleGuideFavorite(id)}
+                  onNavigateTab={navigateToTab}
+                  onOpenGuide={handleOpenSpecificGuide}
+                  onOpenWebinar={handleOpenSpecificWebinar}
+                />
+                <WorkflowTimelineSection />
+              </>
+            ) : user ? (
+              /* LOGIN HOME (PENDING): Akun Gratis + Aktivasi Member + 3 Tingkat Akses + Opsi Jasa */
+              <>
+                <MemberSection
+                  user={user}
+                  apps={allApps}
+                  guides={allGuides}
+                  webinars={allWebinars}
+                  favoriteAppIds={favoriteAppIds}
+                  favoriteGuideIds={favoriteGuideIds}
+                  registeredWebinarIds={registeredWebinarIds}
+                  onOpenLogin={() => navigateToTab('masuk')}
+                  onToggleAppFav={(id) => void handleToggleAppFavorite(id)}
+                  onToggleGuideFav={(id) => void handleToggleGuideFavorite(id)}
+                  onNavigateTab={navigateToTab}
+                  onOpenGuide={handleOpenSpecificGuide}
+                  onOpenWebinar={handleOpenSpecificWebinar}
+                />
+                <EcosystemInfoSection
+                  user={user}
+                  hasActiveMembership={hasActiveMembership}
                   appsCount={allApps.length}
                   guidesCount={allGuides.length}
-                  upcomingWebinarsCount={allWebinars.filter((w) => w.status === 'upcoming').length}
-                  onExploreGallery={() => {
-                    document
-                      .getElementById('galeri-section')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  onOpenGuides={() => navigateToTab('panduan')}
-                  onOpenWebinars={() => navigateToTab('webinar')}
-                  onOpenSearch={() => setCommandOpen(true)}
-                  config={siteSettings.hero}
+                  webinarsCount={allWebinars.length}
+                  onNavigateTab={navigateToTab}
+                  onOpenLogin={() => navigateToTab('masuk')}
+                  variant="login"
                 />
-                <TrustMarqueeSection config={siteSettings.trustMarquee} />
-              </div>
-              <WorkflowTimelineSection />
-              <GallerySection
-                favoriteAppIds={favoriteAppIds}
-                onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
-                searchInputRef={gallerySearchRef}
-                isLoggedIn={Boolean(user)}
-                hasActiveMembership={hasActiveMembership}
-                onOpenLogin={() => navigateToTab('masuk')}
-              />
-              <HomeHighlightsSection
-                appsCount={allApps.length}
-                guides={allGuides}
-                webinars={allWebinars}
-                hasActiveMembership={hasActiveMembership}
-                onNavigateTab={navigateToTab}
-                onOpenGuide={handleOpenSpecificGuide}
-                onOpenWebinar={handleOpenSpecificWebinar}
-                onOpenLogin={() => navigateToTab('masuk')}
-              />
-              <EcosystemInfoSection
-                user={user}
-                hasActiveMembership={hasActiveMembership}
-                appsCount={allApps.length}
-                guidesCount={allGuides.length}
-                webinarsCount={allWebinars.length}
-                onNavigateTab={navigateToTab}
-                onOpenLogin={() => navigateToTab('masuk')}
-              />
-              <MemberCtaSection
-                activeTab={activeTab}
-                user={user}
-                hasActiveMembership={hasActiveMembership}
-                appsCount={allApps.length}
-                guidesCount={allGuides.length}
-                webinarsCount={allWebinars.length}
-                favoriteCount={favoriteAppIds.length + favoriteGuideIds.length}
-                registeredCount={registeredWebinarIds.length}
-                onNavigateTab={navigateToTab}
-                onOpenLogin={() => navigateToTab('masuk')}
-              />
-            </>
-          )}
+                <PaketPerdanaSection compact />
+              </>
+            ) : (
+              /* PUBLIC HOME: Ringkas, Fokus Karya + Jasa Paket Perdana + Visual AI Hub + Single CTA Masuk */
+              <>
+                <div className="quadrille-hero-band">
+                  <HeroSection
+                    appsCount={allApps.length}
+                    guidesCount={allGuides.length}
+                    upcomingWebinarsCount={allWebinars.filter((w) => w.status === 'upcoming').length}
+                    onExploreGallery={() => {
+                      document
+                        .getElementById('galeri-section')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    onOpenJasa={() => {
+                      document
+                        .getElementById('paket-perdana-section')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    onOpenGuides={() => navigateToTab('panduan')}
+                    onOpenWebinars={() => navigateToTab('webinar')}
+                    onOpenSearch={() => setCommandOpen(true)}
+                    config={siteSettings.hero}
+                  />
+                  <TrustMarqueeSection config={siteSettings.trustMarquee} />
+                </div>
+                <GallerySection
+                  favoriteAppIds={favoriteAppIds}
+                  onToggleFavorite={(id) => void handleToggleAppFavorite(id)}
+                  searchInputRef={gallerySearchRef}
+                  isLoggedIn={Boolean(user)}
+                  hasActiveMembership={hasActiveMembership}
+                  onOpenLogin={() => navigateToTab('masuk')}
+                />
+                <PaketPerdanaSection />
+                <EcosystemInfoSection
+                  user={user}
+                  hasActiveMembership={hasActiveMembership}
+                  appsCount={allApps.length}
+                  guidesCount={allGuides.length}
+                  webinarsCount={allWebinars.length}
+                  onNavigateTab={navigateToTab}
+                  onOpenLogin={() => navigateToTab('masuk')}
+                  variant="public"
+                />
+                <HomeHighlightsSection
+                  appsCount={allApps.length}
+                  guides={allGuides}
+                  webinars={allWebinars}
+                  hasActiveMembership={hasActiveMembership}
+                  onNavigateTab={navigateToTab}
+                  onOpenGuide={handleOpenSpecificGuide}
+                  onOpenWebinar={handleOpenSpecificWebinar}
+                  onOpenLogin={() => navigateToTab('masuk')}
+                />
+                <MemberCtaSection
+                  activeTab={activeTab}
+                  user={user}
+                  hasActiveMembership={hasActiveMembership}
+                  appsCount={allApps.length}
+                  guidesCount={allGuides.length}
+                  webinarsCount={allWebinars.length}
+                  favoriteCount={favoriteAppIds.length + favoriteGuideIds.length}
+                  registeredCount={registeredWebinarIds.length}
+                  onNavigateTab={navigateToTab}
+                  onOpenLogin={() => navigateToTab('masuk')}
+                />
+              </>
+            ))}
 
           {activeTab === 'galeri' && (
             <GallerySection
@@ -935,7 +994,7 @@ function HubContent() {
         canInstallPwa={Boolean(deferredInstall)}
         onInstallPwa={() => void handleInstallPwa()}
       />
-      {activeTab !== 'masuk' && <FoxMascot activeTab={activeTab} />}
+      {activeTab !== 'masuk' && !(user && hasActiveMembership && activeTab === 'beranda') && <FoxMascot activeTab={activeTab} />}
 
       {/* Global Command Palette (Ctrl/Cmd + K) */}
       <CommandPalette

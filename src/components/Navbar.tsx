@@ -98,10 +98,23 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </motion.button>
 
-        {/* Primary Desktop Nav */}
+        {/* Primary Desktop Nav (Disaring rapi berdasarkan role) */}
         <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-7">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
+          {NAV_ITEMS.filter((item) => {
+            if (item.id === 'member') {
+              return Boolean(user && user.membership_status !== 'ACTIVE');
+            }
+            return true;
+          }).map((item) => {
+            const label =
+              item.id === 'beranda' && user?.membership_status === 'ACTIVE'
+                ? 'Dashboard'
+                : item.id === 'member'
+                  ? 'Akun'
+                  : item.label;
+            const isActive =
+              activeTab === item.id ||
+              (item.id === 'beranda' && activeTab === 'member' && user?.membership_status === 'ACTIVE');
             return (
               <button
                 key={item.id}
@@ -114,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'font-medium text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <span>{item.label}</span>
+                <span>{label}</span>
                 {isActive && (
                   <motion.span
                     layoutId="nav-active-bar"

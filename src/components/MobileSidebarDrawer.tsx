@@ -166,11 +166,24 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
                 </button>
               </div>
 
-              {/* Daftar Navigasi Utama */}
+              {/* Daftar Navigasi Utama (Disaring berdasarkan role) */}
               <nav aria-label="Menu utama mobile" className="space-y-1">
-                {DRAWER_NAV.map((item) => {
+                {DRAWER_NAV.filter((item) => {
+                  if (item.id === 'member') {
+                    return Boolean(user && user.membership_status !== 'ACTIVE');
+                  }
+                  return true;
+                }).map((item) => {
                   const Icon = item.icon;
-                  const isActive = activeTab === item.id;
+                  const displayLabel =
+                    item.id === 'beranda' && user?.membership_status === 'ACTIVE'
+                      ? 'Dashboard Member'
+                      : item.id === 'member'
+                        ? 'Akun & Aktivasi'
+                        : item.label;
+                  const isActive =
+                    activeTab === item.id ||
+                    (item.id === 'beranda' && activeTab === 'member' && user?.membership_status === 'ACTIVE');
                   return (
                     <button
                       key={item.id}
@@ -190,7 +203,7 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
                         aria-hidden="true"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold leading-tight truncate">{item.label}</p>
+                        <p className="text-sm font-bold leading-tight truncate">{displayLabel}</p>
                         <p className="text-[11px] text-text-helper truncate mt-0.5">{item.desc}</p>
                       </div>
                       {isActive && (
